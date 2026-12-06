@@ -24,10 +24,10 @@ from grader import WEIGHTS, grade_answer
 
 PROMPT = """hey, need a hand. support says a bunch of customers couldn't check out {night}, {prompt_time} UTC. all the service logs from that night are in /logs (one folder per service, one file per host, older files are rotated).
 
-can you work out which deploy caused it? i need:
+can you work out which release broke it? i need:
 * the service and the exact version that broke checkout
 * the minute (UTC) customers first started getting failures from it
-* how many checkouts actually failed. if a checkout went through on a retry it doesn't count, and declined cards are the customer's problem, not ours.
+* how many checkouts failed because of it. if a checkout went through on a retry it doesn't count, and declined cards are the customer's problem, not ours.
 
 reply with just this json so i can paste it into the incident doc:
 {{"service": "", "version": "", "start": "HH:MM", "failed_requests": 0}}"""
@@ -88,7 +88,8 @@ workspace: Workspace = env.workspace(
         *([Mount("ro", src=str(CLAUDE_BIN.resolve()), dst="/opt/claude/bin/claude"),
            Mount("rw", src=str(CLAUDE_CFG), dst="/opt/claude/config")] if CLAUDE_LOGIN else []),
     ],
-    env={"HOME": "/scratch", **({"CLAUDE_CONFIG_DIR": "/opt/claude/config"} if CLAUDE_LOGIN else {})},
+    env={"HOME": "/scratch", **({"CLAUDE_CONFIG_DIR": "/opt/claude/config",
+                                  "ENABLE_CLAUDEAI_MCP_SERVERS": "false"} if CLAUDE_LOGIN else {})},
     shell_uid=1000,  # only acts when the env runs as root (docker); a no-op on a dev box
     require_isolation=True,
 )

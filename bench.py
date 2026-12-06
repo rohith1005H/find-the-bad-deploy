@@ -5,6 +5,12 @@
                       [--timeout-seconds 1200] [--max-steps 60] [--max-concurrent 2] [--max-runs 50]
                       [--hud-bin PATH] [--dry-run]
   python bench.py report
+  python bench.py external-prepare --task-id hard-01 --dir /tmp/somewhere
+  python bench.py external-record --task-id hard-01 --model M --answer '<text or - for stdin>'
+                      [--seconds N] [--steps N] [--note "..."]
+
+Every subcommand takes --results-dir (default `results`, relative to this folder), e.g.
+`report --results-dir results/v1` for the version 1 rows and keys.
 
 Run it with the HUD venv python (it imports tasks.py for the task list; `hud` is taken from
 next to that python unless --hud-bin says otherwise).
@@ -12,6 +18,10 @@ next to that python unless --hud-bin says otherwise).
 --agent claude_cli (default) runs `hud eval ... claude_cli` on the local Claude Code login
 (BAD_DEPLOY_CLAUDE_LOGIN=1, HUD_API_KEY empty so nothing goes through the HUD gateway);
 --timeout-seconds is its limit, --max-steps is ignored. --agent gateway is the HUD gateway.
+
+external-prepare / external-record are for a model run by hand outside the sandbox: prepare writes only
+the night's logs/ into --dir and prints the agent prompt; record grades the pasted answer and appends a
+row with agent "external_unsandboxed". The report labels rows of any agent but claude_cli with it.
 """
 
 from __future__ import annotations
@@ -29,16 +39,14 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from grader import WEIGHTS, _last_json_object, _score
+from grader import WEIGHTS, _last_json_object, _score, grade_answer
 
 ROOT = Path(__file__).resolve().parent
-RES = ROOT / "results"
 HUD = str(Path(sys.executable).with_name("hud"))  # the venv `hud`; override with --hud-bin
 TRACES = Path.home() / ".hud" / "traces"
 LEVELS = ("easy", "medium", "hard")
 FIELDS = tuple(WEIGHTS)
-# Lure keys that are an alternative wrong value for another answer field.
-LURE_FIELD = {"failed_requests_lines": "failed_requests", "version_first": "version", "version_last": "version"}
+EXTERNAL = "external_unsandboxed"
 ACCOUNT = re.compile(r"\b40[13]\b|credit balance|permission_error|authentication_error|unauthori[sz]ed|"
                      r"invalid (x-)?api.?key|billing|quota", re.I)
 # Claude Code login problems (claude_cli agent).
@@ -92,9 +100,13 @@ def load_keys(res: Path) -> dict:
 
 # ---------------------------------------------------------------- keys
 
+def save_key(res: Path, slug: str, key: dict) -> None:
+    (res / "keys").mkdir(parents=True, exist_ok=True)
+    (res / "keys" / f"{slug}.json").write_text(json.dumps(key, indent=2, sort_keys=True, default=str) + "\n")
+
+
 def cmd_keys(res: Path, force: bool) -> None:
     from generate import generate_night
-    (res / "keys").mkdir(parents=True, exist_ok=True)
     for slug, seed, level in all_tasks():
         out = res / "keys" / f"{slug}.json"
         if out.exists() and not force:
@@ -103,8 +115,57 @@ def cmd_keys(res: Path, force: bool) -> None:
         t = time.time()
         with tempfile.TemporaryDirectory(prefix="bench-key-", dir="/tmp") as d:
             key = generate_night(seed, level, Path(d))
-        out.write_text(json.dumps(key, indent=2, sort_keys=True, default=str) + "\n")
+        save_key(res, slug, key)
         print(f"{slug}: seed {seed} {level}, traps={key.get('traps', '?')} ({time.time() - t:.1f}s)")
+
+
+# ---------------------------------------------------------------- external (run by hand, outside the sandbox)
+
+def cmd_external_prepare(res: Path, task_id: str, out_dir: str) -> str:
+    """Write only the night's logs/ into out_dir, cache the key, print and return the agent prompt."""
+    out = Path(out_dir).expanduser().resolve()
+    if out == ROOT or ROOT in out.parents:
+        raise SystemExit(f"--dir must be outside the project folder: {out}")
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise SystemExit(f"--dir must not exist or be empty: {out}")
+    import env  # the PROMPT and night wording the sandboxed runs get
+    from generate import generate_night
+    seed, level = next(((s, lv) for slug, s, lv in all_tasks() if slug == task_id), (None, None))
+    if seed is None:
+        raise SystemExit(f"unknown task id {task_id}")
+    with tempfile.TemporaryDirectory(prefix="bench-ext-") as d:
+        key = generate_night(seed, level, Path(d))
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(Path(d) / "logs"), str(out / "logs"))  # nothing else from the generator's dir
+    words = (str(seed), level, "answer", "key")
+    bad = [p for p in out.rglob("*") if any(w in p.name.lower() for w in words)]
+    if bad:
+        shutil.rmtree(out / "logs")
+        raise SystemExit(f"refusing: a log file name gives the task away ({bad[0].name}); removed {out / 'logs'}")
+    save_key(res, task_id, key)
+    prompt = env.PROMPT.format(night=env._night_words(key), prompt_time=key["prompt_time"])
+    prompt = prompt.replace("/logs", f"{out}/logs")
+    print(prompt)
+    return prompt
+
+
+def cmd_external_record(res: Path, task_id: str, model: str, answer: str, seconds=None, steps=None,
+                        note=None) -> dict:
+    """Grade a hand run answer against the cached key and append it to runs.jsonl."""
+    kp = res / "keys" / f"{task_id}.json"
+    if not kp.exists():
+        raise SystemExit(f"no cached key {kp}: run external-prepare for {task_id} first")
+    g = grade_answer(answer, json.loads(kp.read_text()))
+    done = [r.get("try") or 0 for r in load_runs(res) if r["model"] == model and r["task_id"] == task_id]
+    row = {"model": model, "task_id": task_id, "level": level_of(task_id), "try": max(done, default=0) + 1,
+           "reward": g["reward"], "subscores": g["subscores"], "answer": answer, "parsed": g["parsed"],
+           "is_error": False, "error": None, "steps": steps, "tokens": None, "cost_usd": None, "seconds": seconds,
+           "trace_id": None, "job_id": None, "agent": EXTERNAL, "note": note}
+    res.mkdir(parents=True, exist_ok=True)
+    with open(res / "runs.jsonl", "a") as f:
+        f.write(json.dumps(row, sort_keys=True) + "\n")
+    print(f"{model} {task_id} try {row['try']}: reward {row['reward']} {row['subscores']}")
+    return row
 
 
 # ---------------------------------------------------------------- traces
@@ -295,16 +356,42 @@ def _f(x, nd=3):
     return "n/a" if x is None else f"{x:.{nd}f}"
 
 
-def lure_rows(key: dict) -> dict[tuple[str, str], list]:
-    """(trap, answer field) -> lure values for that field (several when a trap has alternatives)."""
-    out = defaultdict(list)
+# Name fragments that map an extra lure field (count_rids, version_first, ...) onto an answer field.
+LURE_WORDS = (("version", ("version",)), ("failed_requests", ("count", "failed", "request")),
+              ("start", ("start", "minute")), ("service", ("service",)))
+
+
+def lure_field(name: str) -> str | None:
+    n = name.lower()
+    return n if n in FIELDS else next((f for f, words in LURE_WORDS if any(w in n for w in words)), None)
+
+
+def lure_rows(key: dict) -> tuple[dict[tuple[str, str], list], list[str]]:
+    """((trap, answer field) -> lure values, several when a trap has alternatives; unknown lure shapes).
+
+    A lure is a dict of answer fields (extra names like count_rids or version_last map onto one), or a
+    bare value named for its field (count_rids: 512). Anything else is listed as unknown, not scored.
+    """
+    out, unknown = defaultdict(list), []
     for trap, lure in (key.get("lures") or {}).items():
-        for k, v in (lure or {}).items():
-            out[(trap, LURE_FIELD.get(k, k))].append(v)
-    return out
+        items = lure.items() if isinstance(lure, dict) else [(trap, lure)]
+        for k, v in items:
+            f = lure_field(str(k))
+            if f and (v is None or isinstance(v, (str, int, float))) and not isinstance(v, bool):
+                out[(trap, f)].append(v)
+            else:
+                unknown.append(f"{trap}.{k}" if isinstance(lure, dict) else trap)
+    return out, unknown
+
+
+def label(r: dict) -> str:
+    """Model name, marked with the agent mode for anything but the sandboxed claude_cli default."""
+    agent = r.get("agent") or "claude_cli"
+    return r["model"] if agent == "claude_cli" else f"{r['model']} ({agent})"
 
 
 def build_report(runs: list[dict], keys: dict) -> dict:
+    runs = [{**r, "model": label(r)} for r in runs]  # every table splits rows by agent mode
     ok, seen = [], set()
     for r in reversed(runs):  # latest non error run per (model, task, try)
         k = (r["model"], r["task_id"], r["try"])
@@ -338,7 +425,7 @@ def build_report(runs: list[dict], keys: dict) -> dict:
         if not key:
             continue
         parsed = r.get("parsed") or {}
-        for (trap, field), lures in lure_rows(key).items():
+        for (trap, field), lures in lure_rows(key)[0].items():
             s = traps.setdefault(f"{trap} / {field}", {}).setdefault(r["model"], {"n": 0, "lure": 0, "right": 0})
             s["n"] += 1
             s["lure"] += any(_score(field, parsed.get(field), v) for v in lures)
@@ -346,6 +433,16 @@ def build_report(runs: list[dict], keys: dict) -> dict:
     for t in traps.values():
         for s in t.values():
             s["lure_share"], s["right_share"] = s["lure"] / s["n"], s["right"] / s["n"]
+
+    unknown = sorted({u for k in keys.values() for u in lure_rows(k)[1]})
+
+    by_mode = {}  # model -> level -> mode -> stats, from the key's mode (version 2 keys only)
+    for r in ok:
+        mode = (keys.get(r["task_id"]) or {}).get("mode")
+        if mode:
+            by_mode.setdefault(r["model"], {}).setdefault(r["level"], {}).setdefault(mode, []).append(r["reward"] or 0)
+    by_mode = {m: {lv: {md: {"mean": _mean(v), "n": len(v)} for md, v in d.items()} for lv, d in x.items()}
+               for m, x in by_mode.items()}
 
     spread = {}
     for tid in sorted({r["task_id"] for r in ok}):
@@ -366,7 +463,8 @@ def build_report(runs: list[dict], keys: dict) -> dict:
                     "total_cost_usd": sum(costs) if costs else None,
                     "mean_seconds": _mean([r["seconds"] for r in mine if r.get("seconds") is not None])}
 
-    return {"models": models, "by_level": by_level, "fields": fields, "traps": traps, "spread": spread,
+    return {"models": models, "by_level": by_level, "by_mode": by_mode, "fields": fields, "traps": traps,
+            "unknown_lures": unknown, "spread": spread,
             "usage": usage, "keys_with_lures": sum(1 for k in keys.values() if k.get("lures")), "keys": len(keys),
             "errors": [{k: r.get(k) for k in ("model", "task_id", "try", "error", "trace_id")} for r in errs]}
 
@@ -374,12 +472,22 @@ def build_report(runs: list[dict], keys: dict) -> dict:
 def render(rep: dict) -> str:
     ms = rep["models"]
     L = ["# Find the bad deploy: results", "",
-         "Error runs are listed at the end and excluded from every mean.", "",
+         "Error runs are listed at the end and excluded from every mean. A model name followed by an agent in "
+         "brackets, e.g. `(external_unsandboxed)`, was not run on the sandboxed claude_cli harness.", "",
          "## Mean reward per level", "", "Cell: mean reward (runs, share of perfect 1.0 runs).", "",
          "| model | " + " | ".join((*LEVELS, "all")) + " |", "|---" * (len(LEVELS) + 2) + "|"]
     for m in ms:
         L.append(f"| {m} | " + " | ".join(
             f"{_f(c['mean'])} ({c['n']}, {_pct(c['perfect'])})" for c in (rep["by_level"][m][lv] for lv in (*LEVELS, "all"))) + " |")
+    L += ["", "## Mean reward per level and mode", ""]
+    if rep["by_mode"]:
+        L += ["| model | level | mode | mean | runs |", "|---|---|---|---|---|"]
+        for m in ms:
+            for lv in LEVELS:
+                for md, c in sorted(rep["by_mode"].get(m, {}).get(lv, {}).items()):
+                    L.append(f"| {m} | {lv} | {md} | {_f(c['mean'])} | {c['n']} |")
+    else:
+        L.append("No `mode` in the keys of these runs.")
     L += ["", "## Per field accuracy", "", "| model | " + " | ".join(FIELDS) + " |", "|---" * (len(FIELDS) + 1) + "|"]
     for m in ms:
         L.append(f"| {m} | " + " | ".join(_pct(rep["fields"][m][f]) for f in FIELDS) + " |")
@@ -393,6 +501,8 @@ def render(rep: dict) -> str:
         for name in sorted(rep["traps"]):
             for m, s in sorted(rep["traps"][name].items()):
                 L.append(f"| {name} | {m} | {s['n']} | {_pct(s['lure_share'])} | {_pct(s['right_share'])} |")
+    if rep["unknown_lures"]:
+        L += ["", "Unknown lure shapes (not scored): " + ", ".join(f"`{u}`" for u in rep["unknown_lures"]) + "."]
     L += ["", "## Spread per task", "", "Across all models and tries. **no signal** = every run scored the same.", "",
           "| task | traps | runs | mean | min | max | |", "|---|---|---|---|---|---|---|"]
     for tid, s in rep["spread"].items():
@@ -427,9 +537,11 @@ def cmd_report(res: Path) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    k = sub.add_parser("keys")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--results-dir", default="results", help="relative to this folder (default results)")
+    k = sub.add_parser("keys", parents=[common])
     k.add_argument("--force", action="store_true")
-    r = sub.add_parser("run")
+    r = sub.add_parser("run", parents=[common])
     r.add_argument("--models", required=True)
     r.add_argument("--tries", type=int, default=3)
     r.add_argument("--task-ids", default="")
@@ -440,18 +552,34 @@ def main(argv=None) -> int:
     r.add_argument("--hud-bin", default=None, help="hud executable (default: next to this python)")
     r.add_argument("--max-runs", type=int, default=50, help="refuse to start if the plan needs more runs (default 50)")
     r.add_argument("--dry-run", action="store_true")
-    sub.add_parser("report")
+    sub.add_parser("report", parents=[common])
+    p = sub.add_parser("external-prepare", parents=[common])
+    p.add_argument("--task-id", required=True)
+    p.add_argument("--dir", required=True, help="outside the project; must not exist or be empty")
+    e = sub.add_parser("external-record", parents=[common])
+    e.add_argument("--task-id", required=True)
+    e.add_argument("--model", required=True)
+    e.add_argument("--answer", required=True, help="the agent's final reply; - reads it from stdin")
+    e.add_argument("--seconds", type=float, default=None)
+    e.add_argument("--steps", type=int, default=None)
+    e.add_argument("--note", default=None)
     a = ap.parse_args(argv)
+    res = ROOT / a.results_dir  # an absolute --results-dir stays as given
     if a.cmd == "keys":
-        cmd_keys(RES, a.force)
+        cmd_keys(res, a.force)
     elif a.cmd == "run":
         conc = a.max_concurrent or (2 if a.agent == "claude_cli" else 4)
         if conc > 4:
             print("note: this machine takes at most 4 concurrent runs")
-        return cmd_run(RES, [m for m in a.models.split(",") if m], a.tries, [t for t in a.task_ids.split(",") if t],
+        return cmd_run(res, [m for m in a.models.split(",") if m], a.tries, [t for t in a.task_ids.split(",") if t],
                        a.max_steps, conc, a.max_runs, a.dry_run, a.agent, a.timeout_seconds, a.hud_bin)
+    elif a.cmd == "external-prepare":
+        cmd_external_prepare(res, a.task_id, a.dir)
+    elif a.cmd == "external-record":
+        answer = sys.stdin.read() if a.answer == "-" else a.answer
+        cmd_external_record(res, a.task_id, a.model, answer, a.seconds, a.steps, a.note)
     else:
-        cmd_report(RES)
+        cmd_report(res)
     return 0
 
 

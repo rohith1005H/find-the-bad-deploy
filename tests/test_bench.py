@@ -1,7 +1,9 @@
 """bench.py offline: report numbers, lure matching, resume plan, early stop on account errors."""
 
+import io
 import json
 import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -247,3 +249,103 @@ def test_no_json_output_login_hint(tmp_path, monkeypatch, capsys):
         returncode=1, stdout="", stderr="Error: OAuth token has expired"))
     assert bench.cmd_run(tmp_path, ["m1"], 1, ["easy-01"], 60, 2, 50, False) == 1
     assert "Run `claude` once on the host" in capsys.readouterr().out
+
+
+KEY_V2 = {  # version 2 shapes: new trap names, bare count lures, a mode, one shape the report cannot read
+    "service": "cart", "version": "3.2.0", "start": "01:40", "failed_requests": 400, "level": "hard",
+    "mode": "contract_cart", "traps": ["canary", "decoy_deploy", "retries"],
+    "lures": {
+        "nearest_deploy": {"service": "payments", "version": "5.1.0"},
+        "canary_deploy_start": {"start": "00:05"},
+        "count_rids": {"failed_requests": 900},
+        "count_keys_any_5xx": 520,  # bare value named for its field
+        "outage": {"service": "auth", "version": "2.0.1", "start": "00:30", "hosts": ["a", "b"]},
+        "weird": ["x"],
+    },
+}
+
+
+def test_generic_lures_and_mode_breakdown(tmp_path):
+    (tmp_path / "keys").mkdir()
+    (tmp_path / "keys" / "hard-02.json").write_text(json.dumps(KEY_V2))
+    (tmp_path / "keys" / "easy-01.json").write_text(json.dumps({**KEY_A, "mode": "leak"}))
+    rows = [row("m1", "hard-02", 1, {"service": "payments", "version": "5.1.0", "start": "01:40", "failed_requests": 525},
+                0.2, ok_subs(service=1, version=1, failed_requests=1)),
+            row("m1", "hard-02", 2, {f: KEY_V2[f] for f in bench.FIELDS}, 1.0, ok_subs()),
+            row("m1", "easy-01", 1, {f: KEY_A[f] for f in bench.FIELDS}, 1.0, ok_subs())]
+    (tmp_path / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rep = bench.cmd_report(tmp_path)
+    t = rep["traps"]
+    assert (t["nearest_deploy / service"]["m1"]["lure"], t["nearest_deploy / version"]["m1"]["lure"]) == (1, 1)
+    assert t["count_keys_any_5xx / failed_requests"]["m1"] == pytest.approx(
+        {"n": 2, "lure": 1, "right": 1, "lure_share": 0.5, "right_share": 0.5})
+    assert t["count_rids / failed_requests"]["m1"]["lure"] == 0 and "outage / start" in t
+    assert rep["unknown_lures"] == ["outage.hosts", "weird"]
+    assert rep["by_mode"]["m1"] == {"hard": {"contract_cart": {"mean": pytest.approx(0.6), "n": 2}},
+                                    "easy": {"leak": {"mean": 1.0, "n": 1}}}
+    md = (tmp_path / "RESULTS.md").read_text()
+    assert "| m1 | hard | contract_cart | 0.600 | 2 |" in md and "`outage.hosts`, `weird`" in md
+    assert bench.lure_rows({"lures": {"x": None, "y": {"flavour": 1}}}) == ({}, ["x", "y.flavour"])
+
+
+def test_results_dir_option(res, monkeypatch, capsys):
+    assert bench.main(["report", "--results-dir", str(res)]) == 0 and (res / "RESULTS.md").exists()
+    calls = []
+    monkeypatch.setattr(subprocess, "run", _fake_eval([], calls))
+    assert bench.main(["run", "--models", "m1", "--task-ids", "easy-01,hard-01", "--tries", "2", "--dry-run",
+                       "--results-dir", str(res)]) == 0
+    assert "1 runs to do" in capsys.readouterr().out and calls == []  # only m1 hard-01 try 2 is missing
+
+
+def _fake_night(out_dir):
+    logs = out_dir / "logs" / "gateway"
+    logs.mkdir(parents=True)
+    (logs / "gw-1.log").write_text("ts=2026-11-12T02:31:05Z status=502\n")
+    (out_dir / "answer.json").write_text("{}")  # the generator may drop other files next to logs/: never copied
+    return {**KEY_B, "seed": 3301, "prompt_time": "around 3am", "culprit": {"t0": "2026-11-12T03:10:00Z"}}
+
+
+def test_external_prepare(tmp_path, monkeypatch, capsys):
+    import env  # the real prompt (imports the real generate first, so env keeps it)
+    monkeypatch.setattr(bench, "all_tasks", lambda: [("easy-01", 1101, "easy"), ("hard-01", 3301, "hard")])
+    monkeypatch.setitem(sys.modules, "generate", SimpleNamespace(generate_night=lambda seed, level, d: _fake_night(d)))
+    res, night = tmp_path / "res", tmp_path / "night"
+    prompt = bench.cmd_external_prepare(res, "hard-01", str(night))
+    files = sorted(str(p.relative_to(night)) for p in night.rglob("*"))
+    assert files == ["logs", "logs/gateway", "logs/gateway/gw-1.log"]
+    assert not any(w in f for f in files for w in ("3301", "hard", "answer", "key", "seed"))
+    assert json.loads((res / "keys" / "hard-01.json").read_text())["service"] == "cart"
+    want = env.PROMPT.format(night="on the night of 12 nov", prompt_time="around 3am").replace("/logs", f"{night}/logs")
+    assert prompt == want and f"in {night}/logs (one folder" in prompt and " /logs" not in prompt
+    assert prompt in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="empty"):
+        bench.cmd_external_prepare(res, "hard-01", str(night))  # not empty now
+    with pytest.raises(SystemExit, match="outside"):
+        bench.cmd_external_prepare(res, "hard-01", str(bench.ROOT / "nights" / "x"))
+    with pytest.raises(SystemExit, match="unknown task"):
+        bench.cmd_external_prepare(res, "hard-09", str(tmp_path / "other"))
+
+
+def test_external_record_and_report(res, monkeypatch):
+    with pytest.raises(SystemExit, match="external-prepare"):
+        bench.cmd_external_record(res, "medium-01", "gem", "{}")
+    ans = 'it was cart. {"service": "cart", "version": "7.1.0", "start": "03:15", "failed_requests": 100}'
+    r1 = bench.cmd_external_record(res, "hard-01", "gem", ans, seconds=300, steps=40, note="by hand")
+    assert (r1["try"], r1["reward"], r1["agent"], r1["note"]) == (1, 0.8, "external_unsandboxed", "by hand")
+    assert r1["subscores"]["start"] == 0 and r1["parsed"]["service"] == "cart"
+    monkeypatch.setattr(sys, "stdin", io.StringIO("no json at all"))
+    assert bench.main(["external-record", "--results-dir", str(res), "--task-id", "hard-01", "--model", "gem",
+                       "--answer", "-"]) == 0
+    assert bench.cmd_external_record(res, "hard-01", "m2", ans)["try"] == 2  # m2 already had try 1
+    rows = bench.load_runs(res)
+    assert [(r["model"], r["try"], r["reward"]) for r in rows[-3:]] == [("gem", 1, 0.8), ("gem", 2, 0.0), ("m2", 2, 0.8)]
+    rep = bench.cmd_report(res)
+    g, m2x = "gem (external_unsandboxed)", "m2 (external_unsandboxed)"
+    assert rep["models"] == [g, "m1", "m2", m2x]
+    assert rep["by_level"][g]["hard"] == {"mean": pytest.approx(0.4), "n": 2, "perfect": 0.0}
+    assert rep["by_level"]["m2"]["all"]["n"] == 2  # sandboxed m2 numbers untouched by its external row
+    assert rep["traps"]["wrong_clock / start"][g]["lure"] == 1
+    md = (res / "RESULTS.md").read_text()
+    for section in md.split("\n## ")[1:]:
+        if section.startswith(("Mean reward per level\n", "Per field", "Traps", "Cost")):
+            assert g in section, section[:40]

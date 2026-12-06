@@ -5,5 +5,7 @@ __pycache__/
 .gemini/
 *.pyc
 results/raw/
+results/*/raw/
 results/traces/
+results/*/traces/
 CONTEXT.md
