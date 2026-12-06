@@ -68,6 +68,10 @@ def test_agent_cannot_see_key_or_sources(key):
     assert str(SEED) not in visible
     for f in ("version", "start"):
         assert str(key[f]) not in json.dumps(started), f
+    # a task id is a function of its level and its position among that level's nights only, so nothing
+    # about the seed can be read back from it (a plain substring test trips on seed 3 vs "hard-03")
     import tasks as taskmod
-    for t in taskmod.tasks:
-        assert str(t.args["seed"]) not in t.slug
+    nth = {}
+    for (seed, level), t in zip(taskmod.NIGHTS, taskmod.tasks):
+        nth[level] = nth.get(level, 0) + 1
+        assert t.args["seed"] == seed and t.slug == f"{level}-{nth[level]:02d}", t.slug

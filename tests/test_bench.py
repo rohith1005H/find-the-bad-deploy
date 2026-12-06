@@ -104,7 +104,7 @@ def test_report_numbers(res):
     assert u["mean_steps"] == 15 and u["mean_prompt_tokens"] == 2000 and u["total_cost_usd"] == pytest.approx(0.04)
     assert rep["usage"]["m2"]["total_cost_usd"] is None
     md = (res / "RESULTS.md").read_text()
-    assert "| m1 | 0.600 (2, 50%) | n/a (0, n/a) | 0.300 (1, 0%) | 0.500 (3, 33%) |" in md
+    assert "| m1 | 0.600 (2, 50%) | n/a (0, n/a) | 0.300 (1, 0%) | n/a (0, n/a) | 0.500 (3, 33%) |" in md  # expert column empty
 
 
 def test_no_signal_and_missing_lures(tmp_path):
@@ -297,23 +297,24 @@ def test_results_dir_option(res, monkeypatch, capsys):
     assert "1 runs to do" in capsys.readouterr().out and calls == []  # only m1 hard-01 try 2 is missing
 
 
-def _fake_night(out_dir):
+def _fake_night(out_dir, extra=None):
     logs = out_dir / "logs" / "gateway"
     logs.mkdir(parents=True)
-    (logs / "gw-1.log").write_text("ts=2026-11-12T02:31:05Z status=502\n")
+    for name in ("gw-01.log", "gw-01.log.1") + ((extra,) if extra else ()):
+        (logs / name).write_text("ts=2026-11-12T02:31:05Z status=502\n")
     (out_dir / "answer.json").write_text("{}")  # the generator may drop other files next to logs/: never copied
-    return {**KEY_B, "seed": 3301, "prompt_time": "around 3am", "culprit": {"t0": "2026-11-12T03:10:00Z"}}
+    return {**KEY_B, "seed": 1, "prompt_time": "around 3am", "culprit": {"t0": "2026-11-12T03:10:00Z"}}
 
 
 def test_external_prepare(tmp_path, monkeypatch, capsys):
     import env  # the real prompt (imports the real generate first, so env keeps it)
-    monkeypatch.setattr(bench, "all_tasks", lambda: [("easy-01", 1101, "easy"), ("hard-01", 3301, "hard")])
+    # seed 1 sits inside "gw-01.log.1" as a substring; names that follow the fixed log scheme are still fine
+    monkeypatch.setattr(bench, "all_tasks", lambda: [("easy-01", 1101, "easy"), ("hard-01", 1, "hard")])
     monkeypatch.setitem(sys.modules, "generate", SimpleNamespace(generate_night=lambda seed, level, d: _fake_night(d)))
     res, night = tmp_path / "res", tmp_path / "night"
     prompt = bench.cmd_external_prepare(res, "hard-01", str(night))
     files = sorted(str(p.relative_to(night)) for p in night.rglob("*"))
-    assert files == ["logs", "logs/gateway", "logs/gateway/gw-1.log"]
-    assert not any(w in f for f in files for w in ("3301", "hard", "answer", "key", "seed"))
+    assert files == ["logs", "logs/gateway", "logs/gateway/gw-01.log", "logs/gateway/gw-01.log.1"]
     assert json.loads((res / "keys" / "hard-01.json").read_text())["service"] == "cart"
     want = env.PROMPT.format(night="on the night of 12 nov", prompt_time="around 3am").replace("/logs", f"{night}/logs")
     assert prompt == want and f"in {night}/logs (one folder" in prompt and " /logs" not in prompt
@@ -324,6 +325,11 @@ def test_external_prepare(tmp_path, monkeypatch, capsys):
         bench.cmd_external_prepare(res, "hard-01", str(bench.ROOT / "nights" / "x"))
     with pytest.raises(SystemExit, match="unknown task"):
         bench.cmd_external_prepare(res, "hard-09", str(tmp_path / "other"))
+    monkeypatch.setitem(sys.modules, "generate",
+                        SimpleNamespace(generate_night=lambda seed, level, d: _fake_night(d, "seed-1-hard.log")))
+    with pytest.raises(SystemExit, match="gives the task away"):
+        bench.cmd_external_prepare(res, "hard-01", str(tmp_path / "third"))
+    assert not (tmp_path / "third" / "logs").exists()
 
 
 def test_external_record_and_report(res, monkeypatch):

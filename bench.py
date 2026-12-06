@@ -137,8 +137,10 @@ def cmd_external_prepare(res: Path, task_id: str, out_dir: str) -> str:
         key = generate_night(seed, level, Path(d))
         out.mkdir(parents=True, exist_ok=True)
         shutil.move(str(Path(d) / "logs"), str(out / "logs"))  # nothing else from the generator's dir
-    words = (str(seed), level, "answer", "key")
-    bad = [p for p in out.rglob("*") if any(w in p.name.lower() for w in words)]
+    # every name under logs/ must be <service>/<host>.log[.k][.gz]: a fixed scheme carries nothing about the
+    # seed or the answer (a substring test on the seed trips on small seeds, e.g. 1 in "gw-01.log.1")
+    name = re.compile(r"(gateway|auth|cart|payments|search|notify)(/(gw|auth|cart|payments|search|notify)-\d\d\.log(\.\d+)?(\.gz)?)?")
+    bad = [p for p in (out / "logs").rglob("*") if not name.fullmatch(p.relative_to(out / "logs").as_posix())]
     if bad:
         shutil.rmtree(out / "logs")
         raise SystemExit(f"refusing: a log file name gives the task away ({bad[0].name}); removed {out / 'logs'}")

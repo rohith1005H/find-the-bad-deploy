@@ -375,6 +375,18 @@ def test_loud_auth_rollback_redeploy(tmp_path):
     assert notes["address_map"]["10.0.2.22"] == "auth/auth-02"
 
 
+def test_generated_expert_night(tmp_path):
+    """A real expert night (AM2: the incident code also on transient singles and a partner burst, the bad host's
+    own clock off): the blind chain matches the key and sets aside the partner client only."""
+    from generate import generate_night
+    key = generate_night(3, "expert", tmp_path)
+    out = solve_night(tmp_path / "logs")
+    notes = out.pop("notes")
+    assert out == {f: key[f] for f in out}, notes
+    assert [u for u, c in notes["clients"].items() if c["excluded"]] == [key["client_burst"]["user_agent"]]
+    assert notes["clock"][key["culprit"]["canary_host"]]["wrong_clock"]  # AM2.2 is on for seed 3
+
+
 def test_validator_leak_words_are_whole_words():
     from validate import LEAK_RE
     assert not LEAK_RE.search("checkout failed, payments failure; seedling trapdoor")

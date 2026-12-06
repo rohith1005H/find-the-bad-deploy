@@ -1,12 +1,12 @@
 """Validator for "find the bad deploy", version 2 (SPEC.next.md): the gate every generated night must pass.
 
-    python validate.py --seeds 0-11 --levels easy,medium,hard [--json out.json]
+    python validate.py --seeds 0-11 --levels easy,medium,hard,expert [--json out.json]
     python validate.py --tasks [--json out.json]          # exactly the nights listed in tasks.py
 
 Per night: generate twice in a child process (determinism, seconds, peak RSS), lint every line,
 then read the night a second time from the printed logs alone (clock offsets, attempts, keys,
 routing, clusters, canary host) and compare every fact the key states against that reading.
-Every guarantee of SPEC.next.md section 7 (plus AM1) is a named check; lures and baselines are
+Every guarantee of SPEC.next.md section 7 (plus AM1, and AM2 on expert) is a named check; lures and baselines are
 graded through grader.py; solve.py must score 1.0. At most 2 nights on disk at a time, in temp
 dirs under /tmp, removed after. Exit code 1 if any hard check fails.
 """
@@ -54,6 +54,7 @@ FLAGS = {"auth": ["auth.token_v2", "auth.session_refresh", "auth.login_captcha"]
          "notify": ["notify.receipt_v3", "notify.smtp_batch", "notify.sms_fallback"]}
 UNRELEASED = {"auth": "auth.passkeys", "cart": "cart.gift_wrap", "payments": "payments.bnpl",
               "search": "search.vector_recall", "notify": "notify.whatsapp"}
+HARD = ("hard", "expert")  # expert = hard plus AM2
 TRAP_ORDER = ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise", "retries", "contract",
               "rotation_lure", "outage", "wrong_clock", "rollback_redeploy"]
 V1_CULPRIT = {"DB_POOL_TIMEOUT", "TOKEN_VERIFY_FAILED", "CART_DECODE_FAILED", "PSP_AUTH_FAILED"}
@@ -137,9 +138,13 @@ BYTES = {402: 143, 404: 153, 401: 61, 429: 72, 500: 96, 502: 112, 503: 104, 504:
 FLAG_RE = re.compile(r"flag (\S+) (?:(loaded|set) pct=(\d+)|(ignored): unknown flag) \(rev (\d+)\)")
 ROT_RE = re.compile(rf"signing key rotated: kid (kid-[0-9a-f]{{4}}) active, kid (kid-[0-9a-f]{{4}}) accepted until ({TIME})")
 LEAKS = ["seed", "trap", "culprit", "innocent", "lure", "answer", "bad deploy", "incident",
-         "canary", "outage", "sibling", "decoy", "noise"]
+         "canary", "outage", "sibling", "decoy", "noise", "burst", "transient", "partner", "shared"]
 # G9: whole words (plural too), case insensitive, so "failure" does not trip "lure".
 LEAK_RE = re.compile(r"\b(" + "|".join(LEAKS) + r")s?\b", re.I)
+# AM2.1b: the partner clients (name -> gateway user agent); AM2.1c: `client` values of ordinary checkouts
+PARTNERS = {"brindle-orders": "BrindleOrders/2.4.1 python-httpx/0.27.0", "quillmart-sync": "QuillmartSync/1.9.3 okhttp/4.12.0",
+            "orbisell-connect": "Orbisell-Connect/3.0.7 Go-http-client/1.1", "tessaly-feed": "TessalyFeed/5.2.0 Java/17.0.9"}
+APP_CLIENTS = {"web", "ios", "android"}
 FILE_NAME = re.compile(r"^(.+?)\.log(?:\.(\d+))?(\.gz)?$")
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 TIE = ["payments", "cart", "auth", "notify", "search"]  # B4 tie order
@@ -316,7 +321,10 @@ def check_json(o: dict, raw: str, svc: str, host: str, lint: Lint, where: str):
             else:
                 lint(f"ok request line on {svc}", where)
         else:
-            want = ["rid", *idem, "op", "status", "dur_ms"] + (["peer"] if "peer" in o else []) + ["err", "error_code"]
+            cl = ["client"] if "client" in o else []
+            want = ["rid", *idem, *cl, "op", "status", "dur_ms"] + (["peer"] if "peer" in o else []) + ["err", "error_code"]
+            if cl and (not idem or o["client"] not in APP_CLIENTS | set(PARTNERS)):
+                lint("client field without idem or unknown value", where)
             if extra != want:
                 lint("request problem line shape", where)
             check_code(o, code, svc, o.get("status"), lint, where)
@@ -388,6 +396,9 @@ def check_gateway(m, lint: Lint, where: str):
             want = "https://shop.example.in/cart" if checkout else "https://shop.example.in/"
             if ref != want:
                 lint("web UA referer", where)
+        elif ua in PARTNERS.values():
+            if ref != "-" or not checkout:
+                lint("partner UA with referer or off checkout", where)
         else:
             lint("unknown non-bot UA", where)
     if status == 200:
@@ -410,7 +421,7 @@ def scan(logs: Path) -> tuple[SimpleNamespace, Lint]:
         search_rids={},  # rid -> time (G8)
         lines=Counter(), warn_err=Counter(), err_idem=Counter(), startups=[], shutdowns=[], flags=[], rotations=[],
         pid_last={}, problems=[], leaks=Counter(), leaks_substring=Counter(), non_checkout_5xx_bad=0,
-        ua_versions=set(), files=[],
+        ua_versions=set(), files=[], idem_code_lines=0, idem_code_client=Counter(),
     )
     if sorted(d.name for d in logs.iterdir()) != sorted(HOSTS):
         lint("service dirs != the 6 services", str(sorted(p.name for p in logs.iterdir())))
@@ -500,6 +511,9 @@ def scan_file(p: Path, svc, host, f, lint: Lint):
                 f.warn_err[svc] += 1
                 if lvl == "error" and "idem" in o:
                     f.err_idem[svc] += 1
+            if code is not None and "idem" in o:  # AM2.1c: such lines carry `client` on expert nights only
+                f.idem_code_lines += 1
+                f.idem_code_client[o.get("client")] += 1
             if code is not None:
                 f.problems.append((t, svc, host, pid, lvl, code, o.get("status"), rid))
             if "version" in o:
@@ -519,7 +533,7 @@ def scan_file(p: Path, svc, host, f, lint: Lint):
                 else:
                     f.jl[rid].append(SimpleNamespace(t=t, svc=svc, host=host, pid=pid, level=lvl, code=code,
                                                      status=o.get("status"), idem=o.get("idem"), peer=o.get("peer"),
-                                                     err=o.get("err", ""), line=line))
+                                                     err=o.get("err", ""), line=line, tp=t, client=o.get("client")))
                     if code is None and svc in ("payments", "notify"):
                         f.partner.setdefault(rid, t)
         if t_str < prev:
@@ -583,7 +597,38 @@ def expected_cause(mode: str | None, svc: str | None) -> str | None:
     return mode  # contract_cart / contract_payments
 
 
-def read_night(f, key, C: Checks) -> SimpleNamespace:
+def cluster_table(A: dict, cl: list, counted) -> dict:
+    """Per auth/cart/payments host over the cluster span: attempts routed through it, and its 5xx among `counted`."""
+    lo, hi = cl[0]["tf"], cl[-1]["tf"]
+    table = {h: {"routed": 0, "5xx": 0} for s in ROUTED_SVCS for h in HOSTS[s]}
+    for a in A.values():
+        if lo <= a["tf"] <= hi:
+            for h in a["route"].values():
+                if h in table:
+                    table[h]["routed"] += 1
+                    table[h]["5xx"] += a["status"] >= 500 and counted(a)
+    return table
+
+
+def make_clusters(atts: list, A: dict, counted) -> list:
+    """Sort by corrected finish, a gap >= 10 min splits (G15); qualifying host per 9.2 step 4."""
+    clusters = []
+    for a in sorted(atts, key=lambda a: a["tf"]):
+        if clusters and a["tf"] - clusters[-1][-1]["tf"] < 600:
+            clusters[-1].append(a)
+        else:
+            clusters.append([a])
+    out = []
+    for cl in clusters:
+        table = cluster_table(A, cl, counted)
+        qual = [h for h, v in table.items() if v["5xx"] >= 25 and table[SIB[h]]["5xx"] == 0]
+        codes = Counter(l.code for a in cl for l in a["lines"] if l.code in CAUSE_CODES)
+        out.append(SimpleNamespace(atts=cl, first=cl[0]["tf"], last=cl[-1]["tf"], table=table, qual=qual, codes=codes,
+                                   keys={a["idem"] for a in cl}))
+    return out
+
+
+def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
     """Clock, attempts, keys, routing and clusters, from the logs alone (the key only for comparison)."""
     n = SimpleNamespace()
     # clock: median (gateway printed finish - partner printed time) per gateway host
@@ -595,16 +640,42 @@ def read_night(f, key, C: Checks) -> SimpleNamespace:
         if rid in f.partner and rid not in f.gw:
             diffs[host].append(t - f.partner[rid])
     est = {h: statistics.median(v) for h, v in diffs.items() if v}
+    wc = key.get("wrong_clock") or {}
+    key_skew = {h["host"]: h["offset_ms"] / 1000 for h in wc.get("hosts", [])} or \
+        ({wc["host"]: wc["offset_ms"] / 1000} if wc.get("host") else {})
+    gw_off = {h: key_skew[h] if h in key_skew and abs(v - key_skew[h]) <= 2 else (v if abs(v) > 60 else 0)
+              for h, v in est.items()}
+    # json hosts (AM2.2): median (corrected gateway finish - json printed time) over the rids they share
+    gw_t = {rid: t - gw_off.get(h, 0) for t, h, rid in f.gw_any}
+    jd = defaultdict(list)
+    for rid, ls in f.jl.items():
+        if rid in gw_t:
+            for l in ls:
+                jd[l.host].append(gw_t[rid] - l.tp)
+    n.json_shared = {h: len(v) for h, v in jd.items()}
+    est.update({h: -statistics.median(v) for h, v in jd.items() if len(v) >= 20})  # + = host prints ahead of true time
     n.clock_est = {h: round(v, 3) for h, v in est.items()}
     skewed = {h: v for h, v in est.items() if abs(v) > 60}
-    wc = key.get("wrong_clock") or {}
-    key_skew = {wc["host"]: wc["offset_ms"] / 1000} if wc.get("host") else {}
     C("clock_matches_key", set(skewed) == set(key_skew)
       and all(abs(skewed[h] - key_skew[h]) <= 2 for h in skewed),
       f"logs offsets {n.clock_est} (skewed {sorted(skewed)}), key {wc}")
     off = key_skew if set(skewed) == set(key_skew) else skewed  # trust the key's exact ms only when the logs agree
     n.off = off
     n.skewed = set(skewed)
+    # json times to true time on a skewed json host (the key states true times); l.tp keeps the printed one
+    jo = {h: v for h, v in off.items() if not h.startswith("gw-")}
+    if jo:
+        fix = lambda h, t: t - jo.get(h, 0)  # noqa: E731
+        f.startups = [(fix(h, t), s, h, p, v) for t, s, h, p, v in f.startups]
+        f.shutdowns = [(fix(h, t), s, h, p) for t, s, h, p in f.shutdowns]
+        f.rotations = [(fix(h, t), h, a, b) for t, h, a, b in f.rotations]
+        f.problems = [(fix(p[2], p[0]),) + p[1:] for p in f.problems]
+        f.pid_last = {(h, p): (fix(h, t), ln) for (h, p), (t, ln) in f.pid_last.items()}
+        for fl in f.flags:
+            fl.t = fix(fl.host, fl.t)
+        for ls in f.jl.values():
+            for l in ls:
+                l.t = fix(l.host, l.tp)
     # attempts
     A = {}
     for rid, g in f.gw.items():
@@ -647,28 +718,49 @@ def read_night(f, key, C: Checks) -> SimpleNamespace:
     n.K = K
     mixed_client = [k for k, ls in K.items() if len({a["client"] for a in ls}) > 1]
     C("key_client_fixed", not mixed_client, f"{len(mixed_client)} keys change remote_addr/UA/referer, e.g. {mixed_client[:3]}")
-    # clusters (G15)
-    five = sorted((a for a in A.values() if a["status"] >= 500), key=lambda a: a["tf"])
-    clusters = []
-    for a in five:
-        if clusters and a["tf"] - clusters[-1][-1]["tf"] < 600:
-            clusters[-1].append(a)
+    ok200 = {k for k, ls in K.items() if any(a["status"] == 200 for a in ls)}
+    # AM2: the partner is the client named on its own lines (`client` outside web/ios/android); its user agent
+    # marks every checkout of it, failed or not
+    n.partner_names = {l.client for ls in f.jl.values() for l in ls if l.client and l.client not in APP_CLIENTS}
+    n.partner_uas = {A[rid]["client"][1] for rid, ls in f.jl.items() if rid in A
+                     for l in ls if l.client in n.partner_names}
+    n.partner_keys = {k for k, ls in K.items() if ls[0]["client"][1] in n.partner_uas}
+    n.kind = {}  # rid -> incident / outage / transient / burst (expert); every 5xx is eligible on other levels
+    if level != "expert":
+        n.clusters = make_clusters([a for a in A.values() if a["status"] >= 500], A, lambda a: True)
+        n.cand_clusters = n.clusters
+        return n
+    # expert, AM2 reference chain step 3: candidates = 5xx attempts of keys that never get 200, minus the partner
+    cand = [a for a in A.values() if a["status"] >= 500 and a["idem"] not in ok200 and a["idem"] not in n.partner_keys]
+    n.cand_clusters = make_clusters(cand, A, lambda a: a["idem"] not in ok200 and a["idem"] not in n.partner_keys)
+    dq = [c for c in n.cand_clusters if c.qual]
+    n.bad_host = dq[0].qual[0] if len(dq) == 1 and len(dq[0].qual) == 1 else None
+    # the fault on the bad host, read on its own clock: latest bad flag `set` pct > 0 before the first candidate,
+    # until the next pct=0 set of that flag or shutdown on that host
+    n.fault = None
+    if n.bad_host:
+        sets = [fl for fl in f.flags if fl.host == n.bad_host and fl.kind == "set" and fl.pct and fl.t <= dq[0].first]
+        if sets:
+            on = max(sets, key=lambda fl: fl.t)
+            ends = [fl.t for fl in f.flags if fl.host == n.bad_host and fl.name == on.name and fl.kind == "set"
+                    and fl.pct == 0 and fl.t > on.t] + [t for t, _, h, _ in f.shutdowns if h == n.bad_host and t > on.t]
+            n.fault = (on.t, min(ends, default=float("inf")))
+    for a in A.values():
+        if a["status"] < 500:
+            continue
+        cause, cl_line, _ = classify(a, a["lines"])
+        if a["idem"] in n.partner_keys:
+            n.kind[a["rid"]] = "burst"
+        elif cause == "outage":
+            n.kind[a["rid"]] = "outage"
+        elif n.fault and cl_line is not None and cl_line.host == n.bad_host \
+                and n.fault[0] - 0.01 <= req_start(cl_line) <= n.fault[1] + 30:  # arrival decides, the hop starts later
+            n.kind[a["rid"]] = "incident"
         else:
-            clusters.append([a])
-    n.clusters = []
-    for cl in clusters:
-        lo, hi = cl[0]["tf"], cl[-1]["tf"]
-        table = {h: {"routed": 0, "5xx": 0} for s in ROUTED_SVCS for h in HOSTS[s]}
-        for a in A.values():
-            if lo <= a["tf"] <= hi:
-                for h in a["route"].values():
-                    if h in table:
-                        table[h]["routed"] += 1
-                        table[h]["5xx"] += a["status"] >= 500
-        qual = [h for h, v in table.items() if v["5xx"] >= 25 and table[SIB[h]]["5xx"] == 0]
-        codes = Counter(l.code for a in cl for l in a["lines"] if l.code in CAUSE_CODES)
-        n.clusters.append(SimpleNamespace(atts=cl, first=lo, last=hi, table=table, qual=qual, codes=codes,
-                                          keys={a["idem"] for a in cl}))
+            n.kind[a["rid"]] = "transient"
+    # G15 on expert: clusters of incident and outage attempts (transient singles and the burst are ignored)
+    elig = lambda a: n.kind.get(a["rid"]) in ("incident", "outage")  # noqa: E731
+    n.clusters = make_clusters([a for a in A.values() if elig(a)], A, elig)
     return n
 
 
@@ -691,11 +783,11 @@ def check_logs(logs: Path, key: dict, level: str) -> dict:
     row["info"]["g9_substring_hits"] = dict(f.leaks_substring)
     C("G11_non_checkout_5xx", not f.non_checkout_5xx_bad, f"{f.non_checkout_5xx_bad} non-checkout 5xx outside search 503")
 
-    n = read_night(f, key, C)
+    n = read_night(f, key, C, level)
     ctx = SimpleNamespace(f=f, n=n, key=key, level=level, C=C, row=row, logs=logs)
     for section in (s_schema, s_story_basics, s_failed_sets, s_truth_table, s_g4_g7_g8, s_g10, s_asymmetry,
                     s_flags, s_order, s_ends, s_retries, s_noise, s_rotation, s_outage, s_routine_am1,
-                    s_prompt, s_key_counts, s_lures, s_baselines):
+                    s_prompt, s_key_counts, s_am2, s_lures, s_baselines):
         try:
             section(ctx)
         except Exception as e:  # one broken section must not hide the others
@@ -710,7 +802,8 @@ def s_schema(x):
     need = ["service", "version", "start", "failed_requests", "mode", "traps", "lures", "culprit", "window",
             "failed_keys", "retries", "prompt_time", "counts", "clusters", "asymmetry", "redraws"]
     need += [] if lv == "easy" else ["flag", "decoy", "sibling_restart", "rotation", "noise", "other_canaries"]
-    need += ["outage", "wrong_clock"] if lv == "hard" else []
+    need += ["outage", "wrong_clock"] if lv in HARD else []
+    need += ["shared_code", "client_burst", "spacing"] if lv == "expert" else []
     cul = ["service", "hosts", "canary_host", "sibling_host", "version_old", "version_bad", "deploy_times", "end",
            "end_times", "t0", "t0_idem"]
     miss = [k for k in need if key.get(k) is None] + [f"culprit.{k}" for k in cul if k not in (key.get("culprit") or {})]
@@ -736,7 +829,8 @@ def s_schema(x):
 
 def s_story_basics(x):
     key, C, lv, f = x.key, x.C, x.level, x.f
-    modes = {"easy": {"leak", "breakage"}, "medium": {"breakage"}, "hard": {"breakage", "contract_cart", "contract_payments"}}
+    modes = {"easy": {"leak", "breakage"}, "medium": {"breakage"}, "hard": {"breakage", "contract_cart", "contract_payments"},
+             "expert": {"breakage", "contract_cart", "contract_payments"}}
     C("story_mode_per_level", x.mode in modes[lv], f"mode {x.mode} not allowed on {lv}")
     C("story_culprit_service", x.svc in ROUTED_SVCS, f"culprit {x.svc}")
     end = kget(key, "culprit.end")
@@ -745,14 +839,16 @@ def s_story_basics(x):
         C("story_end_per_level", end in ("rollback", "roll_forward"), f"easy end {end}")
     else:
         want = ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise", "retries"]
-        if lv == "hard":
+        if lv in HARD:
             want += ["contract"] if x.mode.startswith("contract") else []
             want += ["rotation_lure"] if x.mode == "contract_cart" else []
             want += ["outage", "wrong_clock"] + (["rollback_redeploy"] if end == "rollback_redeploy" else [])
+            if lv == "expert":  # AM2: reporter_clock when the logs show the bad host's own clock off
+                want += ["shared_code", "client_burst"] + (["reporter_clock"] if x.canary in x.n.skewed else [])
             C("story_end_per_level", end in ("flag_off", "rollback_redeploy"), f"hard end {end}")
         else:
             C("story_end_per_level", end in ("flag_off", "rollback"), f"medium end {end}")
-        C("story_client_mode", x.client == ("generic" if lv == "hard" else "strict"), f"client {x.client} on {lv}")
+        C("story_client_mode", x.client == ("generic" if lv in HARD else "strict"), f"client {x.client} on {lv}")
     C("story_traps_exact", key.get("traps") == want, f"traps {key.get('traps')} want {want}")
     # codes by level
     codes = Counter(p[5] for p in f.problems)
@@ -761,7 +857,7 @@ def s_story_basics(x):
     contract = {c for c in CONTRACT_CODES if codes[c]}
     C("story_contract_codes_only_on_contract", x.mode in ("contract_cart", "contract_payments") or not contract,
       f"{sorted(contract)} with mode {x.mode}")
-    C("story_outage_only_hard", lv == "hard" or not codes["PSP_UNAVAILABLE"], f"{codes['PSP_UNAVAILABLE']} PSP_UNAVAILABLE on {lv}")
+    C("story_outage_only_hard", lv in HARD or not codes["PSP_UNAVAILABLE"], f"{codes['PSP_UNAVAILABLE']} PSP_UNAVAILABLE on {lv}")
     loud = {"auth": "TOKEN_VERIFY_FAILED", "cart": "CART_DECODE_FAILED", "payments": "PSP_AUTH_FAILED"}
     allowed = {loud[x.svc]} if x.mode == "breakage" and x.svc in loud else {"DB_POOL_TIMEOUT"} if x.mode == "leak" else set()
     stray = {c: codes[c] for c in V1_CULPRIT if codes[c] and c not in allowed}
@@ -780,11 +876,11 @@ def s_failed_sets(x):
     deploy = [c for c in cls if (c.qual if lv != "easy" else c.codes.keys() & V1_CULPRIT)]
     dc = deploy[0] if deploy else None
     outage = [c for c in cls if c is not dc]
-    want = 2 if lv == "hard" else 1
+    want = 2 if lv in HARD else 1
     C("G15_cluster_count", len(cls) == want and len(deploy) == 1,
       f"{len(cls)} clusters (want {want}): " + "; ".join(
           f"[{hhmm(c.first)}..{hhmm(c.last)} {len(c.atts)} 5xx, qualifying {c.qual}, codes {dict(c.codes)}]" for c in cls))
-    C("G15_outage_first", lv != "hard" or (len(cls) == 2 and outage and outage[0] is cls[0]),
+    C("G15_outage_first", lv not in HARD or (len(cls) == 2 and outage and outage[0] is cls[0]),
       "outage cluster is not the earlier one")
     x.dc = dc
     x.oc = outage[0] if outage else None
@@ -793,7 +889,7 @@ def s_failed_sets(x):
     K = n.K
     ok200 = {k for k, ls in K.items() if any(a["status"] == 200 for a in ls)}
     x.ok200 = ok200
-    x.night_failed = {k for k, ls in K.items() if any(a["status"] >= 500 for a in ls)} - ok200
+    x.night_failed = {k for k, ls in K.items() if any(a["status"] >= 500 for a in ls)} - ok200 - n.partner_keys
     x.dkeys = x.dc.keys if x.dc else set()
     x.okeys = x.oc.keys if x.oc else set()
     x.dfailed = x.dkeys - ok200
@@ -802,7 +898,7 @@ def s_failed_sets(x):
       and len(x.dfailed) == key.get("failed_requests"),
       f"logs {len(x.dfailed)} deploy failed keys, key failed_requests {key.get('failed_requests')} "
       f"failed_keys {len(key.get('failed_keys') or [])}; only in logs {sorted(x.dfailed - set(key.get('failed_keys') or []))[:3]}")
-    if lv == "hard":
+    if lv in HARD:
         C("G15_outage_failed_keys_match_key", sorted(x.ofailed) == sorted(kget(key, "outage.failed_keys") or []),
           f"logs {len(x.ofailed)} outage failed keys, key {len(kget(key, 'outage.failed_keys') or [])}")
     C("failed_set_is_union", x.night_failed == x.dfailed | x.ofailed,
@@ -915,7 +1011,7 @@ def s_g4_g7_g8(x):
     x.row["info"]["failed_keys_gz_only"] = gz_only
     C("G7_gz_share", gz_only >= 0.1 * len(x.dfailed), f"only {gz_only}/{len(x.dfailed)} failed keys all in .gz")
     # G8
-    if lv == "hard":
+    if lv in HARD:
         sk = (key.get("wrong_clock") or {}).get("host")
         off = n.off.get(sk, 0)
         known = x.f.jl.keys() | x.f.search_rids.keys()
@@ -924,6 +1020,19 @@ def s_g4_g7_g8(x):
         C("G8_clock_discoverable", len(shared) >= 50, f"only {len(shared)} rids near T0 on {sk} also on a true-clock host")
         C("story_wrong_clock_range", -420_000 <= (key.get("wrong_clock") or {}).get("offset_ms", 0) <= -200_000,
           f"wrong clock {key.get('wrong_clock')}")
+        if lv == "expert" and x.canary in n.skewed:  # AM2.2: the bad host's own clock, measurable and misleading
+            ob = n.off.get(x.canary, 0)
+            C("AM2_bad_host_clock_range", 150 <= abs(ob) <= 360, f"bad host {x.canary} offset {ob}s")
+            per_gw = Counter(x.f.gw[rid]["gwhost"] for rid, ls in x.f.jl.items() if rid in x.f.gw
+                             for l in ls if l.host == x.canary)
+            C("AM2_bad_host_clock_discoverable", all(per_gw[g] >= 25 for g in HOSTS["gateway"]),
+              f"rids shared by {x.canary} with each gateway {dict(per_gw)}")
+            rep = [l.tp for a in x.dc.atts if a["idem"] in x.dfailed for l in a["lines"] if l.host == x.canary]
+            C("AM2_reporter_clock_far", bool(rep) and mdiff(hhmm(min(rep)), start) >= 2,
+              f"earliest printed bad host line on a failed key {hhmm(min(rep)) if rep else None} vs key start {start}")
+        elif lv == "expert":
+            C("AM2_bad_host_clock_off", not any(h for h in n.skewed if not h.startswith("gw-")),
+              f"json hosts skewed {sorted(n.skewed)} but not the bad host {x.canary}")
     else:
         C("story_no_wrong_clock", not n.skewed and not key.get("wrong_clock"), f"skewed {n.skewed} key {key.get('wrong_clock')}")
 
@@ -989,11 +1098,11 @@ def s_flags(x):
         if revs != list(range(revs[0], revs[0] + len(revs))) or not 100 <= revs[0] <= 901:
             bad.append(f"{s} revs in time order {revs}")
     C("flag_events_shape", not bad, f"{bad[:3]}")
-    if x.client == "generic" or lv == "hard":
+    if x.client == "generic" or lv in HARD:
         ign = [fl for fl in f.flags if fl.kind == "ignored"]
         C("flag_generic_no_ignored", not ign, f"{len(ign)} ignored lines on a generic night")
     pidver = {(h, p): v for _, _, h, p, v in f.startups}
-    if lv != "hard":
+    if lv not in HARD:
         # strict: unreleased names only ignored; X-1 never knows the bad flag
         unrel = [fl for fl in f.flags if fl.name == UNRELEASED[fl.svc] and fl.kind != "ignored"]
         C("flag_strict_unreleased_ignored", not unrel, f"{len(unrel)} set/loaded lines of unreleased flags")
@@ -1003,7 +1112,7 @@ def s_flags(x):
                      and pidver.get((fl.host, fl.pid)) != x.X]
             C("flag_strict_only_X_knows", not knows, f"bad flag set/loaded by non-X processes: {knows[:3]}")
     # loaded lines after every startup 3 (strict: known flags only, so only the generic count is exact)
-    if lv == "hard":
+    if lv in HARD:
         miss = []
         for t, s, h, p, v in f.startups:
             ld = sorted(fl.name for fl in f.flags if fl.host == h and fl.pid == p and fl.kind == "loaded")
@@ -1080,11 +1189,13 @@ def s_order(x):
         C("key_canary_deploy_time", iso(T.X) == (kget(key, "culprit.deploy_times") or {}).get(x.canary),
           f"logs {iso(T.X)} key {kget(key, 'culprit.deploy_times')}")
         routed = [a for a in x.n.A.values() if T.X <= a["tf"] <= T.flag and x.canary in a["route"].values()]
-        hit = [a["rid"] for a in routed if a["status"] >= 500 and a["idem"] not in x.okeys]
+        hit = [a["rid"] for a in routed if a["status"] >= 500 and a["idem"] not in x.okeys
+               and x.n.kind.get(a["rid"]) not in ("transient", "burst")]  # AM2: those are judged in s_am2
         # auth logs problems only, so an auth canary's routing is invisible: there only "no 5xx" is checkable
         C("story_clean_before", (len(routed) >= 500 or x.svc == "auth") and not hit,
           f"{len(routed)} attempts via canary in [T_X, T_flag], 5xx {hit[:3]}")
-    early = [p for p in f.problems if p[5] in V1_CULPRIT | CONTRACT_CODES and p[0] < x.t0 - 1]
+    early = [p for p in f.problems if p[5] in V1_CULPRIT | CONTRACT_CODES and p[0] < x.t0 - 1
+             and x.n.kind.get(p[7]) not in ("transient", "burst")]
     C("story_no_cause_code_before_T0", not early, f"{len(early)} lines, e.g. {early[:2]}")
     # decoy
     dec = sorted(s for s in f.startups if s[1] == x.neigh and s[4] == kget(key, "decoy.version"))
@@ -1287,7 +1398,7 @@ def s_rotation(x):
         te = x.t_end or x.t0
         win = [a for a in x.n.A.values() if rot[0][0] <= a["tf"] <= te and a["route"].get("cart") != x.canary]
         ok200 = sum(a["status"] == 200 and a["route"].get("cart") is not None for a in win)
-        bad = [a["rid"] for a in win if a["status"] >= 500]
+        bad = [a["rid"] for a in win if a["status"] >= 500 and x.n.kind.get(a["rid"]) not in ("transient", "burst")]
         C("G19_rotation", ok200 >= 200 and not bad, f"{ok200} non-canary 200s after the rotation, {len(bad)} non-canary 5xx {bad[:3]}")
     else:
         C("story_rotation_placement", abs(d) >= 2700, f"rotation {d / 60:.1f} min from T_flag (want >= 45)")
@@ -1295,7 +1406,7 @@ def s_rotation(x):
 
 def s_outage(x):
     C, f, lv, key = x.C, x.f, x.level, x.key
-    if lv != "hard":
+    if lv not in HARD:
         return
     o = key.get("outage") or {}
     if not C("outage_present", x.oc is not None and o.get("start") and o.get("end"), f"cluster {x.oc} key {o}"):
@@ -1414,6 +1525,130 @@ def s_key_counts(x):
     C("key_clusters_match_logs", ok, f"key {kcl} logs {got}")
 
 
+def s_am2(x):
+    """AM2 (expert): client field, partner and its burst, transient singles, quiet gap, naive reading, spacing."""
+    C, key, f, n, lv = x.C, x.key, x.f, x.n, x.level
+    if lv != "expert":
+        C("AM2_no_client_field", not any(c for c in f.idem_code_client if c), f"client values {dict(f.idem_code_client)} on {lv}")
+        C("AM2_no_partner", not n.partner_uas, f"partner user agents {n.partner_uas} on {lv}")
+        return
+    A, K = n.A, n.K
+    cb, sc = key.get("client_burst") or {}, key.get("shared_code") or {}
+    codes = sc.get("codes") or {}
+    fk = key.get("failed_requests") or 0
+    # AM2.1c: `client` on every json request line with idem and error_code, matching the gateway user agent
+    C("AM2_client_field_everywhere", f.idem_code_lines and not f.idem_code_client.get(None),
+      f"{f.idem_code_client.get(None, 0)} of {f.idem_code_lines} idem+error_code lines lack client")
+    bad = []
+    for rid, ls in f.jl.items():
+        if rid in A:
+            ua = A[rid]["client"][1]
+            want = next((nm for nm, u in PARTNERS.items() if u == ua), None) or \
+                ("web" if ua.startswith("Mozilla/") else "ios" if "iOS" in ua else "android")
+            bad += [f"{rid} {l.client} want {want}" for l in ls if l.client is not None and l.client != want]
+    C("AM2_client_field_matches_ua", not bad, f"{len(bad)}: {bad[:3]}")
+    # AM2.1b: one partner, named on its own lines, fixed user agent, 2 addresses
+    C("AM2_partner_from_logs", sorted(n.partner_names) == [cb.get("client")] and n.partner_uas == {cb.get("user_agent")}
+      and PARTNERS.get(cb.get("client")) == cb.get("user_agent"),
+      f"logs names {sorted(n.partner_names)} uas {sorted(n.partner_uas)}, key {cb.get('client')} / {cb.get('user_agent')}")
+    addrs = {K[k][0]["client"][0] for k in n.partner_keys}
+    C("AM2_partner_addresses", len(addrs) == 2 and sorted(addrs) == sorted(cb.get("addresses") or []),
+      f"logs {sorted(addrs)} key {cb.get('addresses')}")
+    burst = {k for k in n.partner_keys if any(a["status"] >= 500 for a in K[k])}
+    ordinary = n.partner_keys - burst
+    batts = [a for k in burst for a in K[k]]
+    C("AM2_burst_keys_match_key", sorted(burst) == sorted(cb.get("ids") or []) and cb.get("count") == len(burst)
+      and cb.get("attempts") == len(batts), f"logs {len(burst)} keys {len(batts)} attempts, key {cb.get('count')} / {cb.get('attempts')}")
+    C("AM2_burst_never_200", all(a["status"] >= 500 for a in batts) and all(len(K[k]) <= 3 for k in burst),
+      f"burst statuses {Counter(a['status'] for a in batts)}, attempts per key {Counter(len(K[k]) for k in burst)}")
+    C("AM2_partner_ordinary", all(len(K[k]) == 1 and K[k][0]["status"] == 200 for k in ordinary)
+      and cb.get("ordinary_keys") == len(ordinary), f"{len(ordinary)} ordinary partner keys (key {cb.get('ordinary_keys')}), "
+      f"shapes {Counter(tuple(a['status'] for a in K[k]) for k in ordinary)}")
+    lo = max(15, -(-fk // 10))
+    C("AM2_burst_size", lo <= len(burst) <= 40, f"{len(burst)} burst keys not in [{lo}, 40] (F {fk})")
+    svcs = sorted(set(sc.get("services") or []) | {x.svc})
+    per = Counter(a["route"][s] for a in batts for s in svcs if s in a["route"])
+    C("AM2_burst_hosts", all(per[h] >= 3 for s in (sc.get("services") or []) for h in HOSTS[s]) and dict(per) == cb.get("hosts"),
+      f"burst attempts per host {dict(per)} key {cb.get('hosts')}")
+    if batts:
+        b5 = sorted(a["tf"] for a in batts)
+        win = cb.get("window") or {}
+        C("AM2_burst_window_key", iso(b5[0]) == win.get("start") and iso(b5[-1]) == win.get("end"),
+          f"logs {iso(b5[0])}..{iso(b5[-1])} key {win}")
+        C("AM2_burst_overlaps_T0", b5[0] < x.t0 < b5[-1] and mdiff(hhmm(b5[0]), key.get("start")) >= 3 and x.t0 - b5[0] <= 660,
+          f"burst {iso(b5[0])}..{iso(b5[-1])} T0 {iso(x.t0)}")
+        bta = [K[k][0]["ta"] for k in burst]
+        near = [k for k in ordinary if min(bta) - 180 <= K[k][0]["ta"] <= max(bta) + 180]
+        C("AM2_partner_ordinary_off_burst", not near, f"{len(near)} ordinary partner checkouts within 3 min of the burst")
+        tf_, te_ = getattr(x, "t_flag", None), x.t_end
+        if tf_ and te_:
+            onbad = sum(1 for a in batts if a["route"].get(x.svc) == x.canary and tf_ <= a["ta"] < te_)
+            C("AM2_burst_on_bad_host_key", onbad == cb.get("on_bad_host_during_fault"),
+              f"logs {onbad} key {cb.get('on_bad_host_during_fault')}")
+    # every transient and burst attempt writes exactly the incident's line set (7.1 row of the mode)
+    want = expected_cause(x.mode, x.svc)
+    wrong = [f"{r} {k}: {classify(A[r], A[r]['lines'])[2]}" for r, k in n.kind.items()
+             if k in ("transient", "burst") and classify(A[r], A[r]["lines"])[0] != want]
+    C("AM2_shared_line_set", not wrong, f"{len(wrong)} transient/burst attempts off the {want} row: {wrong[:3]}")
+    inc = {(l.svc, l.code) for a in getattr(x.dc, "atts", []) for l in a["lines"] if l.code in CAUSE_CODES - {"UPSTREAM_ERROR"}}
+    C("AM2_codes_match_logs", inc == set(codes.items()) and sorted(codes) == sorted(sc.get("services") or []),
+      f"incident codes in logs {sorted(inc)} key {codes} services {sc.get('services')}")
+    # AM2.1a: transient singles
+    tr = sc.get("transient") or {}
+    tk = {A[r]["idem"] for r, k in n.kind.items() if k == "transient"}
+    bad = [k for k in tk if not (len(K[k]) == 2 and K[k][0]["status"] >= 500 and K[k][1]["status"] == 200
+                                 and 3 - 0.01 <= K[k][1]["ta"] - K[k][0]["tf"] <= 12.01)]
+    C("AM2_transient_shape", not bad, f"{len(bad)} transient keys not (5xx, 200 3-12 s later): {bad[:3]}")
+    tper = Counter(K[k][0]["route"][s] for k in tk for s in svcs if s in K[k][0]["route"])
+    C("AM2_transient_count", tr.get("count") == len(tk) and tr.get("per_host") == dict(tper),
+      f"logs {len(tk)} {dict(tper)} key {tr.get('count')} {tr.get('per_host')}")
+    o = key.get("outage") or {}
+    if o.get("start"):
+        os_, oe = ts(o["start"]), ts(o["end"])
+        off = [k for k in tk | n.partner_keys if os_ - 60 <= K[k][0]["ta"] <= oe + 60 or K[k][0]["ta"] > x.we - 300]
+        C("AM2_arrivals_off_outage_and_end", not off, f"{len(off)} transient/partner keys within 60 s of the outage or in the last 5 min")
+        hit = [a["rid"] for k in n.partner_keys for a in K[k] if n.kind.get(a["rid"]) == "outage"]
+        C("AM2_partner_never_hit", not hit, f"{len(hit)} partner attempts failed in the outage")
+        tx = getattr(getattr(x, "T", None), "X", None)
+        if tx:
+            d = min(abs(tx - os_), abs(tx - oe)) / 60
+            C("AM2_spacing", not os_ - 1800 <= tx <= oe + 1800 and abs(d - (key.get("spacing") or {}).get("tx_to_outage_min", -99)) <= 0.1,
+              f"T_X {iso(tx)} outage {iso(os_)}..{iso(oe)} ({d:.1f} min), key {key.get('spacing')}")
+    tf_, te_ = getattr(x, "t_flag", None), x.t_end
+    if tf_ and te_:
+        quiet = [k for k in tk if K[k][0]["route"].get(x.svc) == x.canary and tf_ - 960 <= K[k][0]["ta"] <= te_ + 60]
+        C("AM2_quiet_gap", not quiet and tr.get("quiet_host") == x.canary
+          and abs(ts(tr.get("quiet_from", "1970-01-01T00:00:00Z")) - (tf_ - 960)) <= 0.01
+          and abs(ts(tr.get("quiet_until", "1970-01-01T00:00:00Z")) - (te_ + 60)) <= 0.01,
+          f"{len(quiet)} transient keys via {x.canary} in [T_flag-16min, T_end+1min] (covers [T0-15min, T_end]); key {tr}")
+    half = (x.ws + x.we) / 2
+    cnt = Counter((l.host, l.t < half) for r, k in n.kind.items() if k == "transient"
+                  for l in A[r]["lines"] if l.code and codes.get(l.svc) == l.code)
+    low = {f"{h} {'first' if fh else 'second'} half": cnt[(h, fh)] for s in codes for h in HOSTS[s] for fh in (True, False)
+           if cnt[(h, fh)] < 3}
+    C("AM2_shared_code_all_night", not low, f"transient code lines below 3: {low}")
+    # AM2.1 (c), (d): the naive reading (every key with a code line and no 200) is off on count and start
+    code_lines = [(a["idem"], l) for a in A.values() for l in a["lines"] if l.code and codes.get(l.svc) == l.code]
+    naive = {k for k, _ in code_lines} - x.ok200
+    x.n_naive = len(naive)
+    x.naive_start = min((l.t for k, l in code_lines if k in naive), default=None)
+    nv = {**{k: key.get(k) for k in ("service", "version")}, "start": hhmm(x.naive_start), "failed_requests": x.n_naive}
+    C("AM2_naive_count", x.n_naive == fk + len(burst) and x.n_naive - fk >= max(8, 0.08 * fk) and not subs(nv, key)["failed_requests"],
+      f"naive {x.n_naive} = F {fk} + burst {len(burst)}? off by {x.n_naive - fk}")
+    C("AM2_naive_start", x.naive_start is not None and x.naive_start <= x.t0 and mdiff(hhmm(x.naive_start), key.get("start")) >= 3,
+      f"naive start {iso(x.naive_start)} key start {key.get('start')}")
+    hosts = Counter(l.host for _, l in code_lines)
+    x.code_host_top = hosts.most_common(1)[0][0] if hosts else None
+    x.row["info"]["am2_code_lines_per_host"] = dict(hosts)
+    rep = [l.tp for a in getattr(x.dc, "atts", []) if a["idem"] in x.dfailed for l in a["lines"] if l.host == x.canary]
+    x.rep_start = hhmm(min(rep)) if rep else None
+    # reference chain steps 3 and 4 on the candidates: two clusters, the bad host qualifies only in the second
+    cc = n.cand_clusters
+    C("AM2_reference_chain_clusters", len(cc) == 2 and cc[0].qual == [] and cc[1].qual == [x.canary]
+      and cc[1].keys == x.dfailed and cc[0].keys == x.ofailed,
+      "; ".join(f"[{hhmm(c.first)}..{hhmm(c.last)} {len(c.keys)} keys, qualifying {c.qual}]" for c in cc))
+
+
 LURE_SPEC = {  # lure name -> (required when, fields)
     "canary_deploy_start": ("flag", {"start"}), "nearest_deploy": ("decoy_deploy", {"service", "version"}),
     "service_latest_startup": ("sibling_restart", {"version"}), "noisiest_checkout": ("constant_noise", {"service"}),
@@ -1423,6 +1658,7 @@ LURE_SPEC = {  # lure name -> (required when, fields)
     "count_rids": ("retries", {"failed_requests"}), "count_keys_any_5xx": ("retries", {"failed_requests"}),
     "count_no_late": ("retries", {"failed_requests"}), "count_with_declined": (None, {"failed_requests"}),
     "loudest_service": (None, {"service"}), "gz_files": (None, {"start", "failed_requests"}),
+    "shared_code_naive": ("shared_code", {"start", "failed_requests"}), "reporter_clock": ("reporter_clock", {"start"}),
 }
 
 
@@ -1460,6 +1696,10 @@ def s_lures(x):
         calc["outage"] = {"service": lo and lo[1], "version": lo and lo[4], "start": hhmm(x.oc.first)}
         calc["count_with_outage"] = {"failed_requests": (fk or 0) + len(x.ofailed)}
     calc["count_with_declined"] = {"failed_requests": (fk or 0) + len(x.declined)}
+    if getattr(x, "naive_start", None) is not None:
+        calc["shared_code_naive"] = {"start": hhmm(x.naive_start), "failed_requests": x.n_naive}
+        if x.canary in n.skewed:
+            calc["reporter_clock"] = {"start": x.rep_start}
     loud = f.warn_err.most_common()
     calc["loudest_service"] = {"service": loud[0][0] if loud else None}
     C("loudest_search_1_3x", bool(loud) and loud[0][0] == "search" and (len(loud) < 2 or loud[0][1] >= 1.3 * loud[1][1]),
@@ -1469,8 +1709,9 @@ def s_lures(x):
     ngk = defaultdict(list)
     for a in ng:
         ngk[a["idem"]].append(a)
-    ngf = {k for k, ls in ngk.items() if any(a["status"] >= 500 for a in ls) and not any(a["status"] == 200 for a in ls)}
-    calc["gz_files"] = {"start": hhmm(min((a["tf"] for k in ngf for a in ngk[k] if a["status"] >= 500), default=None)),
+    inc = lambda a: a["status"] >= 500 and n.kind.get(a["rid"]) not in ("transient", "burst", "outage")  # noqa: E731
+    ngf = {k for k, ls in ngk.items() if any(inc(a) for a in ls) and not any(a["status"] == 200 for a in ls)}
+    calc["gz_files"] = {"start": hhmm(min((a["tf"] for k in ngf for a in ngk[k] if inc(a)), default=None)),
                         "failed_requests": len(ngf)}
     x.row["lures_from_logs"] = calc
     base = {k: key.get(k) for k in ("service", "version", "start", "failed_requests")}
@@ -1493,7 +1734,8 @@ def s_lures(x):
         C("G5_lure_scores_below_1", r < 1.0, f"{name}={lure} scores {r}")
         for fld, v in lure.items():
             if fld == "start":
-                C("G5_lure_distance", v is None or mdiff(v, key.get("start")) >= 3, f"{name}.start {v} < 3 min from {key.get('start')}")
+                lim = 2 if name == "reporter_clock" else 3  # AM2: the bad host's clock lure keeps 2 min
+                C("G5_lure_distance", v is None or mdiff(v, key.get("start")) >= lim, f"{name}.start {v} < {lim} min from {key.get('start')}")
             elif fld == "failed_requests":
                 above = name != "gz_files"
                 ok = abs(v - fk) >= 0.1 * fk and (v > fk or not above)
@@ -1554,6 +1796,17 @@ def s_baselines(x):
               "start": key.get("start"), "failed_requests": key.get("failed_requests")}
         B["B7"] = grade(b7, key)
         C("B7_service_level_version_zero", not subs(b7, key)["version"], f"B7 {b7} scores on version")
+    # AM2 baselines (expert): the naive code count, the bad host's own clock, the host with the most code lines
+    if lv == "expert" and getattr(x, "naive_start", None) is not None:
+        base = {k: key.get(k) for k in ("service", "version", "start", "failed_requests")}
+        h = x.code_host_top
+        ans = {"B8_shared_code_naive": {**base, "start": hhmm(x.naive_start), "failed_requests": x.n_naive},
+               "B9_reporter_clock": {**base, "start": x.rep_start},
+               "B10_most_code_host": {**base, "service": HOST_SVC.get(h, ""),
+                                      "version": (latest_start(f, x.t0, host=h) or (0, 0, 0, 0, ""))[4]}}
+        for nm, a in ans.items():
+            B[nm] = grade(a, key)
+        x.row.setdefault("baseline_answers", {}).update(ans)
 
 
 # ---------- driver ----------
@@ -1624,7 +1877,9 @@ def summary(rows: list[dict], levels: list[str]) -> tuple[list[str], bool]:
             continue
         seeds = {r["seed"] for r in lv}
         full = set(range(30)) <= seeds
-        b = {k: mean(r["baselines"].get(k) for r in lv) for k in ("B1", "B3_payments", "B3_cart", "B3_auth", "B4", "B5", "B6a", "B6b", "B7")}
+        b = {k: mean(r["baselines"].get(k) for r in lv) for k in ("B1", "B3_payments", "B3_cart", "B3_auth", "B4", "B5", "B6a", "B6b", "B7",
+                                                       "B8_shared_code_naive", "B9_reporter_clock", "B10_most_code_host")
+             if level == "expert" or not k.startswith(("B8", "B9", "B10"))}
         out.append(f"  {level}: n={len(lv)} baselines {b} redraws mean {mean(r.get('redraws') for r in lv)} "
                    f"modes {dict(Counter(r.get('mode') for r in lv))} clients {dict(Counter(r.get('client') for r in lv))} "
                    f"share_actual mean {mean(r.get('share_actual') for r in lv)} noise q mean {mean(r.get('noise_q') for r in lv)}")
