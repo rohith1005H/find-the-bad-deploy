@@ -1,0 +1,282 @@
+{
+  "asymmetry": {
+    "auth-01": {
+      "5xx": 4,
+      "routed": 9
+    },
+    "auth-02": {
+      "5xx": 2,
+      "routed": 3
+    },
+    "cart-01": {
+      "5xx": 248,
+      "routed": 546
+    },
+    "cart-02": {
+      "5xx": 242,
+      "routed": 538
+    },
+    "payments-01": {
+      "5xx": 0,
+      "routed": 302
+    },
+    "payments-02": {
+      "5xx": 0,
+      "routed": 292
+    }
+  },
+  "clusters": [
+    {
+      "attempts_5xx": 490,
+      "failed_keys": 127,
+      "first": "2026-11-23T02:31:13.615Z",
+      "keys_any_5xx": 329,
+      "kind": "deploy",
+      "last": "2026-11-23T03:09:31.125Z"
+    }
+  ],
+  "counts": {
+    "declined_keys": 241,
+    "failed_keys_gz_only": 127,
+    "keys_any_5xx": 329,
+    "keys_no_late": 159,
+    "lines_per_service": {
+      "auth": 1496,
+      "cart": 1826,
+      "gateway": 103591,
+      "notify": 12785,
+      "payments": 13281,
+      "search": 66953
+    },
+    "outage_failed_keys": 0,
+    "rids_5xx": 490,
+    "total_lines": 199932
+  },
+  "culprit": {
+    "canary_host": null,
+    "deploy_times": {
+      "cart-01": "2026-11-23T02:31:08.864Z",
+      "cart-02": "2026-11-23T02:31:53.389Z"
+    },
+    "end": "roll_forward",
+    "end_times": {
+      "cart-01": "2026-11-23T03:09:35.752Z",
+      "cart-02": "2026-11-23T03:08:43.233Z"
+    },
+    "hosts": [
+      "cart-01",
+      "cart-02"
+    ],
+    "p": 0.4933,
+    "redeploy_times": null,
+    "service": "cart",
+    "share_actual": null,
+    "share_target": null,
+    "sibling_host": null,
+    "t0": "2026-11-23T02:31:13.615Z",
+    "t0_idem": "ck_l673fecqxaj6qu",
+    "t0_rid": "4d80fac4fee0bb94",
+    "version_bad": "4.11.0",
+    "version_fix": "4.11.1",
+    "version_old": "4.10.6"
+  },
+  "decoy": null,
+  "failed_keys": [
+    "ck_066fbfpe88pdga",
+    "ck_0dfi7225pexzvp",
+    "ck_0etxyvl72cqyjr",
+    "ck_0f77tv2bksf1xp",
+    "ck_1d84ioppaulbvf",
+    "ck_1rkcvus5ujf2nb",
+    "ck_2c2m92s22uxdzp",
+    "ck_2og6el8a2mrpgj",
+    "ck_2pr4856pehyv6x",
+    "ck_33r0b7zrpqp6ln",
+    "ck_3c7l8g7ce9e3r3",
+    "ck_3gbd78u7df7o01",
+    "ck_3gwl7r3axg4hlm",
+    "ck_3jsc55roukswc1",
+    "ck_536fzrr1o8i75j",
+    "ck_53gkttteguxzsu",
+    "ck_53uwbnz65cnxvg",
+    "ck_5b6xtupowcbyw6",
+    "ck_5sv1t2p5zycxwt",
+    "ck_6jkclvu92t1svj",
+    "ck_72xmsr042nrx4t",
+    "ck_7aeio2y1fj43e0",
+    "ck_7cgmjxsfy7c0h1",
+    "ck_7jxkucda99j63x",
+    "ck_7nfdgxwkj1scif",
+    "ck_84ry44d4b7cl8b",
+    "ck_8h2gelzowbamxa",
+    "ck_8q7mtkmzysdmuh",
+    "ck_96hsldxhuto92q",
+    "ck_9ftazvyv7jvecw",
+    "ck_9gfi7w71j8u019",
+    "ck_9tfgjck02i44y8",
+    "ck_9v39sbf5i4lyks",
+    "ck_9vzsguky0juq6q",
+    "ck_9xs7ysncjgfgm6",
+    "ck_a6tj7ycwq23bk9",
+    "ck_a8uppmnsnhdh5y",
+    "ck_bzh7a9fwg604ba",
+    "ck_c4ircp3rrrhaix",
+    "ck_c6v40unktr6zkv",
+    "ck_cpnlrisgqa6qfq",
+    "ck_cvb5ozn1rvovv9",
+    "ck_ddvg1vvecmhsze",
+    "ck_dowck3o2qy856x",
+    "ck_ecdawawjxeqn2s",
+    "ck_ecrlho0hua1wxd",
+    "ck_eid6x7wdjpi6qb",
+    "ck_eoy13v6yp3c0q3",
+    "ck_ep6xr1gjzz3tq6",
+    "ck_ev20tws55cbua6",
+    "ck_exmqeapdrt80h9",
+    "ck_f4xtai2a6i7y4u",
+    "ck_fabazp13a7imo0",
+    "ck_fdzbeurwo5azjb",
+    "ck_g27xzkkxk563k5",
+    "ck_g2ab2ix02u9crx",
+    "ck_gvhhkzyrpr9nqp",
+    "ck_gw85731qewp0y8",
+    "ck_h4owpk3x714z90",
+    "ck_h4wpm1fl3147w9",
+    "ck_hf224v7ovf3yps",
+    "ck_hfwsdzadzb5iiu",
+    "ck_hgr44p1w0qedcv",
+    "ck_j7yc30338md3e5",
+    "ck_k2m9e412jkdxmn",
+    "ck_k61e75bjs34i92",
+    "ck_k9fyyv2pjvotkf",
+    "ck_kf4mblxu1tsq6u",
+    "ck_knmqcvef27lucf",
+    "ck_kr2x31na79xm07",
+    "ck_ku9i9ili23pc6p",
+    "ck_l673fecqxaj6qu",
+    "ck_lb9syj747v8hiv",
+    "ck_ljgga8rivrqs6m",
+    "ck_lxxgafyx38yoxx",
+    "ck_m8bg7g1rgry1bc",
+    "ck_meb8pf5knz0mje",
+    "ck_mnokjaxwzk6vuc",
+    "ck_n57rcdsaw6ytli",
+    "ck_noa5nuwlyp9q77",
+    "ck_nvbnjsfa7ve3m2",
+    "ck_o7t6t0djow7kil",
+    "ck_of4sj3wsdmxdjd",
+    "ck_ofzpfzdjiescuk",
+    "ck_oyjexnn2m24oky",
+    "ck_p3ur8bpml1d9x4",
+    "ck_p514tnqkapyfrm",
+    "ck_pjekd57cgafxhy",
+    "ck_psa1pwg7oh4mm4",
+    "ck_qbsx3rmunrtdx7",
+    "ck_qdubte1j2u7xtw",
+    "ck_qep7e378o3u6o4",
+    "ck_qy23je00ihy6wg",
+    "ck_r1voxyk4h623yy",
+    "ck_r3xdtdr72ws188",
+    "ck_r72wpmiqwtl0hl",
+    "ck_s4de7rpelfmpte",
+    "ck_sstpc2rfz71lkl",
+    "ck_sw217062y7rhh7",
+    "ck_sxeuaupfbek7br",
+    "ck_t8mubcu0xkaj5q",
+    "ck_t992ugjb9b0qvk",
+    "ck_tbucqup7x5ok5m",
+    "ck_tecb6ppuw4bnzi",
+    "ck_tp8g16kniv1pmz",
+    "ck_tuj421ebs8khmj",
+    "ck_ty04f1qqtz1j59",
+    "ck_ubeohoe4eqgsw7",
+    "ck_ucevbl0fdfmo4d",
+    "ck_umez4b2ljtrg5r",
+    "ck_usw04mjpn02bwk",
+    "ck_v5uwr1w0pcpzvr",
+    "ck_wdfkei9mjk8sj0",
+    "ck_wh46wnhw0ry7nh",
+    "ck_wh8zivnjo8ccg0",
+    "ck_wuflqzbwyk289t",
+    "ck_xmygnuoht41x80",
+    "ck_xoxy51r0axy0xn",
+    "ck_y5605bjejl10zh",
+    "ck_yfk5j0qfhtaa0w",
+    "ck_ysc24skj1f5pwu",
+    "ck_yv2qanf81w471j",
+    "ck_z4ckn8i258j6jk",
+    "ck_zhxnemsgbj30q5",
+    "ck_zi02us6wntzphj",
+    "ck_zuz2w00vmpk1ii",
+    "ck_zvuxxvficjv0jb"
+  ],
+  "failed_requests": 127,
+  "flag": null,
+  "level": "easy",
+  "lures": {
+    "count_keys_any_5xx": {
+      "failed_requests": 329
+    },
+    "count_no_late": {
+      "failed_requests": 159
+    },
+    "count_rids": {
+      "failed_requests": 490
+    },
+    "count_with_declined": {
+      "failed_requests": 368
+    },
+    "gz_files": {
+      "failed_requests": 0,
+      "start": null
+    },
+    "loudest_service": {
+      "service": "search"
+    }
+  },
+  "mode": "breakage",
+  "noise": null,
+  "other_canaries": [],
+  "outage": null,
+  "prompt_time": "around 2:30am",
+  "redraws": 0,
+  "retries": {
+    "f": 0.2196,
+    "late_successes": 32,
+    "r": 0.7533
+  },
+  "rotation": null,
+  "routine_deploys": [
+    {
+      "host": "payments-01",
+      "service": "payments",
+      "time": "2026-11-22T23:19:05.007Z",
+      "version": "5.5.8"
+    },
+    {
+      "host": "payments-02",
+      "service": "payments",
+      "time": "2026-11-22T23:19:53.052Z",
+      "version": "5.5.8"
+    },
+    {
+      "host": "notify-01",
+      "service": "notify",
+      "time": "2026-11-23T04:11:15.200Z",
+      "version": "1.3.6"
+    }
+  ],
+  "seed": 1102,
+  "service": "cart",
+  "sibling_restart": null,
+  "start": "02:31",
+  "traps": [
+    "retries"
+  ],
+  "version": "4.11.0",
+  "window": {
+    "end": "2026-11-23T07:40:00.000Z",
+    "start": "2026-11-22T22:45:00.000Z"
+  },
+  "wrong_clock": null
+}

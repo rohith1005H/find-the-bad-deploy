@@ -9,7 +9,7 @@ Terms:
 * **key**: the idempotency key (`idem`), shared by all attempts of one checkout. A **checkout** is a key.
 * **failed checkout**: a key with at least one 5xx attempt and no 200 attempt at any time in the night. **5xx attempt**: checkout gateway line with status ≥ 500.
 * **X**: the bad version. **X−1**: the culprit service's previous version. **canary**: the culprit host that runs X during the incident. **sibling**: the culprit service's other host.
-* **T_X**: true time of the canary's `starting` line with X. **T_flag**: true time of the canary's flag line that turns the fault on. **T0**: true finish of the earliest 5xx attempt of a failed key in the deploy cluster. **T_end**: true time failures stop on the canary.
+* **T_X**: true time of the canary's `starting` line with X. **T_flag**: true time of the canary's flag line that turns the fault on. **T0**: true finish of the earliest 5xx attempt of a failed key in the deploy cluster. **T_end**: true time failures stop on the canary (a request already in flight at T_end, i.e. whose line's `time − dur_ms` is before it, may still fail; the validator judges flag state and T_end at that start).
 * **neighbour**: payments for a cart culprit, cart for a payments or auth culprit.
 * **deploy cluster** / **outage cluster**: groups of 5xx attempts (9, step 3).
 
@@ -117,7 +117,7 @@ Gateway status per affected attempt: loud v1 (auth breakage 500, cart breakage 5
 
 ### 3.5 Restarts
 * **drain**: v1 sequence (shutdown, startup 1/2/3), then one `flag loaded` line per flag (3.7) at startup 3 + 5 to 50 ms each, in name order.
-* **oom**: no shutdown line; the old pid simply stops (its last line is a normal heartbeat or request line); startup 1 comes 3 to 8 s later. Host down from the old pid's last line to startup 3.
+* **oom**: no shutdown line; the old pid simply stops at T_stop, writing nothing (its last line is a normal heartbeat or request line at or before T_stop, so up to one heartbeat interval earlier); startup 1 comes 3 to 8 s after T_stop. Host down from T_stop to startup 3. In the logs the gap from the old pid's last line to startup 1 is therefore 3 to 68 s.
 * Rolling: second host 20 to 60 s after the first. While a host is down its traffic goes to the other host (notify waits, v1).
 
 ### 3.6 Heartbeats: v1.
@@ -127,7 +127,7 @@ Names, 3 per service (bad flag = one of the culprit's, uniform; scenery uses the
 * `rev`: per service counter starting uniform 100 to 900, +1 per flag set event on that service. pct of every flag starts 0.
 * A **flag event** on service S writes one line per S host, host order uniform, the second 0.5 to 3 s after the first.
 * **Client mode** (per night): `strict` (easy, medium): a process logs `set` (and `loaded` at startup) only for flags its version knows; for others it logs `ignored` (and nothing at startup). X knows the bad flag, X−1 does not. `generic` (hard): every process logs `set` for every flag event on its service and `loaded` for all 3 released names at startup, whatever its version; no `ignored` lines on hard.
-* **Scenery** (every night): 6 to 15 flag events, services uniform, pct uniform from {0, 5, 10, 25, 50, 100}, times uniform over the window but none in (T_flag − 20 s, T_flag + 15 min], and exactly one **near event** in [T_flag − 10 min, T_flag − 20 s] on a service uniform from {neighbour, search, notify}. In strict mode 1 to 2 of the scenery events use the service's unreleased name (all hosts log `ignored`). The bad flag is never set before T_flag. Easy has no T_flag: scenery events only, no near event.
+* **Scenery** (every night): 6 to 15 flag events, services uniform, pct uniform from {0, 5, 10, 25, 50, 100}, times uniform over the window but none in (T_flag − 20 s, T_flag + 15 min], and exactly one **near event** in [T_flag − 10 min, T_flag − 20 s] on a service uniform from {neighbour, search, notify}. In strict mode 1 to 2 of the scenery events use the service's unreleased name (all hosts log `ignored`). The bad flag is never set before T_flag by any earlier flag event (the T_flag event's own line on the sibling may precede the canary's by 0.5 to 3 s, since host order is uniform). The near event is one designated event; plain scenery events may also land in [T_flag − 10 min, T_flag − 20 s], so the logs can show more than one flag event there. Easy has no T_flag: scenery events only, no near event.
 
 ## 4. Files and rotation: v1 (hourly by printed hour, `.log`, `.log.1`, `.gz` from 2 up, gzip mtime=0, end minute 10 to 50, T0 ≤ floor_hour(window end) − 1h15m).
 
@@ -159,7 +159,7 @@ Key `traps` lists, in this order, those on: `canary, flag, decoy_deploy, sibling
 | flag activation | T_flag = T0 target − 5 to 45 s. Bad flag event at T_flag (canary `set pct=100`; sibling `ignored` in strict, `set` in generic). Failures on the canary start with its first attempt after T_flag; MUST: T0 − T_flag ≤ 60 s |
 | p (failure probability per canary attempt while fault on) | draw target share s uniform 0.06 to 0.14; p = value in [0.3, 0.95] whose expected failed-checkout share (canary takes half the attempts; quick retries `r`; late retries `f`) equals s, by bisection; no solution → redraw |
 | failure share | MUST: failed keys / keys whose first attempt arrives in [T0, T_end] in [0.05, 0.15] |
-| clean before | MUST: between T_X and T_flag ≥ 500 checkout attempts went through the canary (by the 1.3 routing rule) and none was culprit-affected; no culprit code or contract code on any host before T0 |
+| clean before | MUST: between T_X and T_flag ≥ 500 checkout attempts went through the canary (by the 1.3 routing rule for a cart or payments canary; an auth canary's routing is not visible since auth logs problems only, so there the generator counts true routing and the validator checks only that none failed) and none was culprit-affected; no culprit code or contract code on any host before T0 |
 | end (medium) | `flag_off` (flag event pct=0 at T_end) or `rollback` (drain restart of canary to X−1 at T_end), 50/50 |
 | end (hard) | `flag_off` 0.5, `rollback_redeploy` 0.5: canary drain restart to X−1 at T_end; at T_end + 28 to 58 min a flag event pct=0 on the culprit service; at T_end + 30 to 60 min drain restart to X on BOTH culprit hosts, rolling, whose `loaded` line shows the bad flag pct=0; ≥ 15 min of window left after it; no failures after T_end |
 | failure count | MUST medium/hard: deploy cluster failed keys 30 to 400 |
@@ -262,7 +262,7 @@ Reported, no MUST: B4/B5/B6 means per level and per mode.
 | `traps` | list[str] | 5.3 order |
 | `mode` | str | `leak`, `breakage`, `contract_cart`, `contract_payments` |
 | `lures` | dict | section 6 names and shapes |
-| `culprit` | dict | `service, hosts, canary_host, sibling_host, version_old (X−1), version_bad (X), version_fix (easy roll_forward else null), deploy_times {host: ISO}, end` (`rollback`/`roll_forward`/`flag_off`/`rollback_redeploy`), `end_times {host: ISO}`, `redeploy_times {host: ISO}` or null, `t0` (ISO ms), `t0_rid`, `t0_idem`, `p`, `share_target`, `share_actual` |
+| `culprit` | dict | `service, hosts, canary_host, sibling_host, version_old (X−1), version_bad (X), version_fix (easy roll_forward else null), deploy_times {host: ISO}, end` (`rollback`/`roll_forward`/`flag_off`/`rollback_redeploy`), `end_times {host: ISO}` (the end event's first line on that host: the drain's shutdown line for a restart, the flag `set` line for `flag_off`; requests already in flight at a shutdown drain on the old pid and may still fail until startup 1), `redeploy_times {host: ISO}` or null, `t0` (ISO ms), `t0_rid`, `t0_idem`, `p`, `share_target`, `share_actual` |
 | `flag` | dict or null | `name, pct, rev, time` (canary set line ISO), `client` (`strict`/`generic`), `near_event {service, name, time}`, `scenery [{service, name, pct, time}]` |
 | `decoy` | dict or null | `service, version, deploy_times` |
 | `sibling_restart` | dict or null | `host, version, kind` (`oom`/`drain`), `time` |

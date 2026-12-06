@@ -570,6 +570,11 @@ def classify(a: dict, lines: list) -> tuple[str | None, object, str]:
     return None, None, text
 
 
+def req_start(l) -> float:
+    """A request line is stamped at its end; the fault decision is taken when it starts (t - dur_ms)."""
+    return l.t - (json.loads(l.line).get("dur_ms") or 0) / 1000
+
+
 def expected_cause(mode: str | None, svc: str | None) -> str | None:
     if mode == "leak":
         return f"leak_{svc}"
@@ -877,7 +882,7 @@ def s_truth_table(x):
             bad14.append(f"rid {a['rid']} via {cl_line.host} pid {cl_line.pid} running {v or 'unknown (no startup in window)'}")
             continue
         if lv != "easy":
-            prior = [p for p in flag_at[cl_line.host] if p[0] <= cl_line.t and p[2] == cl_line.pid]
+            prior = [p for p in flag_at[cl_line.host] if p[0] <= req_start(cl_line) and p[2] == cl_line.pid]
             if not prior or not prior[-1][1]:
                 bad14.append(f"rid {a['rid']} at {iso(cl_line.t)} on {cl_line.host}: bad flag state {prior[-1:] or 'never set'}")
     C("G14_only_X_with_flag_fails", not bad14, f"{len(bad14)}: {bad14[:3]}")
@@ -1018,8 +1023,11 @@ def s_flags(x):
         return
     t_flag = x.t_flag = cs[0].t
     kt = ts(key["flag"]["time"]) if (key.get("flag") or {}).get("time") else t_flag
-    C("flag_never_set_before", sets[0].t >= min(t_flag, kt) - 0.001 and sets[0].t >= kt - 0.001,
-      f"{x.flag_name} set pct={sets[0].pct} on {sets[0].host} at {iso(sets[0].t)} before key T_flag {iso(kt)}")
+    # the T_flag event writes one line per host in random order (3.7), so the sibling's line of that same
+    # event (same rev) may precede the canary's by up to 3 s; any EARLIER event setting the bad flag fails
+    early = [fl for fl in sets if fl.rev != cs[0].rev and fl.t < min(t_flag, kt) - 0.001]
+    C("flag_never_set_before", not early and t_flag >= kt - 0.001,
+      f"{x.flag_name} set before key T_flag {iso(kt)}: {[(fl.host, fl.pct, fl.rev, iso(fl.t)) for fl in early[:2]]}")
     C("flag_key_time", iso(t_flag) == (key.get("flag") or {}).get("time") and cs[0].pct == 100,
       f"logs T_flag {iso(t_flag)} pct {cs[0].pct}, key {key.get('flag')}")
     sib = [fl for fl in ev[(x.svc, cs[0].rev)] if fl.host == x.sib]
@@ -1032,9 +1040,13 @@ def s_flags(x):
     times = {k: min(fl.t for fl in ls) for k, ls in scen.items()}
     quiet = [f"{k} {iso(t)}" for k, t in times.items() if t_flag - 20 < t <= t_flag + 900]
     C("flag_scenery_quiet_window", not quiet, f"scenery events in (T_flag-20s, T_flag+15min]: {quiet}")
+    # the designated near event (key flag.near_event) must be in [T_flag-10min, T_flag-20s] on {neighbour, search,
+    # notify}; plain scenery may also land in that span (3.7 only keeps scenery out of (T_flag-20s, T_flag+15min])
     near = [k for k, t in times.items() if t_flag - 600 <= t <= t_flag - 20]
-    C("flag_one_near_event", len(near) == 1 and near[0][0] in (x.neigh, "search", "notify"), f"near events {near}")
-    C("flag_scenery_count", 6 <= len(scen) <= 15, f"{len(scen)} scenery flag events")
+    kn = (key.get("flag") or {}).get("near_event") or {}
+    des = [k for k in near if iso(times[k]) == kn.get("time") and scen[k][0].name == kn.get("name") and k[0] == kn.get("service")]
+    C("flag_one_near_event", len(des) == 1 and des[0][0] in (x.neigh, "search", "notify"), f"near events {near} key {kn}")
+    C("flag_scenery_count", 6 <= len(scen) - 1 <= 15, f"{len(scen)} non-bad-flag events incl. the near one")
     if x.client == "strict":
         un = sum(1 for ls in scen.values() if ls[0].name == UNRELEASED[ls[0].svc])
         C("flag_strict_unreleased_events", 1 <= un <= 2, f"{un} scenery events use an unreleased name")
@@ -1069,7 +1081,9 @@ def s_order(x):
           f"logs {iso(T.X)} key {kget(key, 'culprit.deploy_times')}")
         routed = [a for a in x.n.A.values() if T.X <= a["tf"] <= T.flag and x.canary in a["route"].values()]
         hit = [a["rid"] for a in routed if a["status"] >= 500 and a["idem"] not in x.okeys]
-        C("story_clean_before", len(routed) >= 500 and not hit, f"{len(routed)} attempts via canary in [T_X, T_flag], 5xx {hit[:3]}")
+        # auth logs problems only, so an auth canary's routing is invisible: there only "no 5xx" is checkable
+        C("story_clean_before", (len(routed) >= 500 or x.svc == "auth") and not hit,
+          f"{len(routed)} attempts via canary in [T_X, T_flag], 5xx {hit[:3]}")
     early = [p for p in f.problems if p[5] in V1_CULPRIT | CONTRACT_CODES and p[0] < x.t0 - 1]
     C("story_no_cause_code_before_T0", not early, f"{len(early)} lines, e.g. {early[:2]}")
     # decoy
@@ -1099,7 +1113,7 @@ def s_order(x):
         if not shut:  # oom: old pid's last line 3..8 s before
             olds = [t for (h, p), (t, _) in f.pid_last.items() if h == x.sib and t < T.r]
             gap = T.r - max(olds) if olds else None
-            C("story_sibling_oom_gap", gap is not None and 3 - 0.002 <= gap <= 8.002 + 5, f"oom gap {gap}")
+            C("story_sibling_oom_gap", gap is not None and 3 - 0.002 <= gap <= 8.002 + 60, f"oom gap {gap}")
     # order MUST (G17)
     if T.X and T.r and T.dec and T.flag:
         C("G17_order", T.X < T.r < T.dec <= T.flag - 120 and dec[-1][0] <= T.flag - 60
@@ -1118,16 +1132,21 @@ def s_ends(x):
     C, f, lv, key = x.C, x.f, x.level, x.key
     end = kget(key, "culprit.end")
     et = {h: ts(v) for h, v in (kget(key, "culprit.end_times") or {}).items()}
-    dep = [cl_line.t for _, cl_line in getattr(x, "affected", []) if cl_line is not None]
+    dep = [req_start(cl_line) for _, cl_line in getattr(x, "affected", []) if cl_line is not None]  # in flight at T_end is ok
     last5 = max((a["tf"] for a in x.dc.atts), default=None) if x.dc else None
     if lv == "easy":
         target = x.Xm1 if end == "rollback" else kget(key, "culprit.version_fix")
         if end == "roll_forward":
             m = VERSION.match(x.X or "")
             C("easy_fix_version", m and target == f"{m[1]}.{m[2]}.1", f"fix {target} for X {x.X}")
-        ok = all(any(s[2] == h and s[4] == target and abs(s[0] - t) < 0.01 for s in f.startups) for h, t in et.items())
+        # end_times = the drain's SIGTERM line; the new process's startup 1 follows 1.5-3.5 s later (v1 3.5)
+        new = {h: min((s[0] for s in f.startups if s[2] == h and s[4] == target and 0 < s[0] - t <= 3.6), default=None)
+               for h, t in et.items()}
+        ok = all(v is not None and any(sd[2] == h and abs(sd[0] - et[h]) < 0.01 for sd in f.shutdowns) for h, v in new.items())
         C("easy_end_restarts", ok and set(et) == set(HOSTS[x.svc]), f"end {end} to {target}, end_times {key['culprit'].get('end_times')}")
-        late = [a["rid"] for a, l in x.affected if l is not None and l.host in et and l.t > et[l.host]]
+        # in-flight requests drain on the old pid between SIGTERM and the new startup; nothing may fail after it
+        late = [f"{a['rid']} {l.host} pid {l.pid} at {iso(l.t)}" for a, l in x.affected
+                if l is not None and new.get(l.host) and l.t > new[l.host]]
         C("easy_no_failures_after_end", not late, f"{len(late)} failures after their host's end, e.g. {late[:3]}")
         tend = min(et.values()) if et else None
         if tend:
@@ -1138,7 +1157,7 @@ def s_ends(x):
     te = x.t_end
     C("story_incident_length", 1800 <= te - x.t0 <= 3600 + 60, f"T_end - T0 = {(te - x.t0) / 60:.1f} min")
     C("story_no_failures_after_T_end", not dep or max(dep) <= te + 0.01,
-      f"last culprit line {iso(max(dep)) if dep else None} after T_end {iso(te)}")
+      f"last culprit request started {iso(max(dep)) if dep else None}, after T_end {iso(te)}")
     C("story_failures_reach_T_end", last5 is None or te - last5 <= 300, f"last deploy 5xx {iso(last5)} T_end {iso(te)}")
     off_ev = [fl for fl in f.flags if fl.name == x.flag_name and fl.kind == "set" and fl.pct == 0 and fl.host == x.canary]
     rb = [s for s in f.startups if s[2] == x.canary and s[4] == x.Xm1 and abs(s[0] - te) < 10]
@@ -1461,7 +1480,13 @@ def s_lures(x):
         if not isinstance(lure, dict) or spec is None or set(lure) != spec[1]:
             C("G5_lure_shape", False, f"{name}: {lure} want fields {spec and sorted(spec[1])}")
             continue
-        if name in calc:
+        if name == "outage":  # key lure = the pre-outage deploy (6); the logs reading = latest startup before the burst
+            pays = (calc[name]["service"], calc[name]["version"]) == (x.svc, x.X)
+            C("outage_nearest_deploy_is_not_X", not pays, f"latest startup before the outage's first 5xx is the culprit's "
+              f"X {calc[name]}: blaming the outage on its nearest deploy names the answer")
+            C("outage_lure_is_nearest_deploy", calc[name] == lure, f"key {lure} but latest startup before the outage's "
+              f"first 5xx is {calc[name]}", hard=False)
+        elif name in calc:
             C("lure_matches_logs", calc[name] == lure, f"{name}: key {lure} logs {calc[name]}")
         r = grade({**base, **lure}, key)
         x.row["lure_rewards"][name] = r

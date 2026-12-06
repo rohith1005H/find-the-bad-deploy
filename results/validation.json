@@ -1,0 +1,7338 @@
+{
+ "version": 2,
+ "sets": {
+  "frozen_tasks": {
+   "nights": [
+    [
+     1101,
+     "easy"
+    ],
+    [
+     1102,
+     "easy"
+    ],
+    [
+     1103,
+     "easy"
+    ],
+    [
+     1104,
+     "easy"
+    ],
+    [
+     2201,
+     "medium"
+    ],
+    [
+     2202,
+     "medium"
+    ],
+    [
+     2203,
+     "medium"
+    ],
+    [
+     2204,
+     "medium"
+    ],
+    [
+     3301,
+     "hard"
+    ],
+    [
+     3,
+     "hard"
+    ],
+    [
+     0,
+     "hard"
+    ],
+    [
+     4,
+     "hard"
+    ]
+   ],
+   "groups": {
+    "easy/all": {
+     "nights": 4,
+     "pass_all": 3,
+     "solver_1.0": 4,
+     "lines": [
+      158077,
+      220889
+     ],
+     "failed_requests": [
+      127,
+      217
+     ],
+     "redraws_mean": 2.5,
+     "redraws_max": 7,
+     "gen_s_max": 4.92,
+     "rss_mb_max": 254,
+     "fails": [
+      "G14_only_X_with_flag_fails",
+      "easy_no_failures_after_end"
+     ],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.15,
+      "B3_payments": 0.15,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "easy/breakage": {
+     "nights": 2,
+     "pass_all": 2,
+     "solver_1.0": 2,
+     "lines": [
+      199932,
+      218127
+     ],
+     "failed_requests": [
+      127,
+      188
+     ],
+     "redraws_mean": 1.0,
+     "redraws_max": 2,
+     "gen_s_max": 3.1,
+     "rss_mb_max": 250,
+     "fails": [],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "easy/leak": {
+     "nights": 2,
+     "pass_all": 1,
+     "solver_1.0": 2,
+     "lines": [
+      158077,
+      220889
+     ],
+     "failed_requests": [
+      201,
+      217
+     ],
+     "redraws_mean": 4.0,
+     "redraws_max": 7,
+     "gen_s_max": 4.92,
+     "rss_mb_max": 254,
+     "fails": [
+      "G14_only_X_with_flag_fails",
+      "easy_no_failures_after_end"
+     ],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "medium/all": {
+     "nights": 4,
+     "pass_all": 4,
+     "solver_1.0": 4,
+     "lines": [
+      161615,
+      207402
+     ],
+     "failed_requests": [
+      66,
+      124
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 2.82,
+     "rss_mb_max": 239,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "service_latest_startup": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.075,
+      "B3_cart": 0.075,
+      "B3_payments": 0.15,
+      "B4": 0.425,
+      "B5": 0.4,
+      "B6a": 0.625,
+      "B7": 0.7
+     }
+    },
+    "medium/breakage": {
+     "nights": 4,
+     "pass_all": 4,
+     "solver_1.0": 4,
+     "lines": [
+      161615,
+      207402
+     ],
+     "failed_requests": [
+      66,
+      124
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 2.82,
+     "rss_mb_max": 239,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "service_latest_startup": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.075,
+      "B3_cart": 0.075,
+      "B3_payments": 0.15,
+      "B4": 0.425,
+      "B5": 0.4,
+      "B6a": 0.625,
+      "B7": 0.7
+     }
+    },
+    "hard/all": {
+     "nights": 4,
+     "pass_all": 3,
+     "solver_1.0": 4,
+     "lines": [
+      170864,
+      201718
+     ],
+     "failed_requests": [
+      69,
+      141
+     ],
+     "redraws_mean": 0.25,
+     "redraws_max": 1,
+     "gen_s_max": 2.76,
+     "rss_mb_max": 233,
+     "fails": [
+      "outage_nearest_deploy_is_not_X"
+     ],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "ending": 0.4,
+      "error_text": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.075,
+      "B3_cart": 0.075,
+      "B3_payments": 0.15,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.475,
+      "B6b": 0.4,
+      "B7": 0.7
+     }
+    },
+    "hard/breakage": {
+     "nights": 1,
+     "pass_all": 0,
+     "solver_1.0": 1,
+     "lines": [
+      186774,
+      186774
+     ],
+     "failed_requests": [
+      96,
+      96
+     ],
+     "redraws_mean": 1.0,
+     "redraws_max": 1,
+     "gen_s_max": 2.53,
+     "rss_mb_max": 216,
+     "fails": [
+      "outage_nearest_deploy_is_not_X"
+     ],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     }
+    },
+    "hard/contract_cart": {
+     "nights": 1,
+     "pass_all": 1,
+     "solver_1.0": 1,
+     "lines": [
+      182520,
+      182520
+     ],
+     "failed_requests": [
+      106,
+      106
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 2.76,
+     "rss_mb_max": 214,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "error_text": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     }
+    },
+    "hard/contract_payments": {
+     "nights": 2,
+     "pass_all": 2,
+     "solver_1.0": 2,
+     "lines": [
+      170864,
+      201718
+     ],
+     "failed_requests": [
+      69,
+      141
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 2.72,
+     "rss_mb_max": 233,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "ending": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     }
+    }
+   },
+   "per_night": [
+    {
+     "seed": 1101,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 220889,
+     "redraws": 7,
+     "key": {
+      "service": "payments",
+      "version": "4.15.0",
+      "start": "01:55",
+      "failed_requests": 217,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.8,
+      "g9_substring_hits": {
+       "lure": 3
+      },
+      "g4": {
+       "a_key_t0": "01:55",
+       "b_any_5xx_corrected": "01:55",
+       "c_any_5xx_arrival": "01:55",
+       "d_first_json_line_on_cluster_rid": "01:55",
+       "f_first_culprit_code": "01:55"
+      },
+      "failed_keys_gz_only": 217,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 10,
+        "5xx": 5
+       },
+       "auth-02": {
+        "routed": 9,
+        "5xx": 4
+       },
+       "cart-01": {
+        "routed": 914,
+        "5xx": 538
+       },
+       "cart-02": {
+        "routed": 958,
+        "5xx": 575
+       },
+       "payments-01": {
+        "routed": 949,
+        "5xx": 561
+       },
+       "payments-02": {
+        "routed": 923,
+        "5xx": 552
+       }
+      },
+      "flag_events": 7,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "01:55",
+        "last": "02:38",
+        "attempts_5xx": 1113,
+        "keys_any_5xx": 592,
+        "failed_keys": 217
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1102,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 199932,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "4.11.0",
+      "start": "02:31",
+      "failed_requests": 127,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.3,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:31",
+       "b_any_5xx_corrected": "02:31",
+       "c_any_5xx_arrival": "02:31",
+       "d_first_json_line_on_cluster_rid": "02:31",
+       "f_first_culprit_code": "02:31"
+      },
+      "failed_keys_gz_only": 127,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 9,
+        "5xx": 4
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 546,
+        "5xx": 248
+       },
+       "cart-02": {
+        "routed": 538,
+        "5xx": 242
+       },
+       "payments-01": {
+        "routed": 302,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 292,
+        "5xx": 0
+       }
+      },
+      "flag_events": 6,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:31",
+        "last": "03:09",
+        "attempts_5xx": 490,
+        "keys_any_5xx": 329,
+        "failed_keys": 127
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1103,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 158077,
+     "redraws": 1,
+     "key": {
+      "service": "payments",
+      "version": "3.8.0",
+      "start": "04:31",
+      "failed_requests": 201,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [
+      "G14_only_X_with_flag_fails: 1: ['rid 55aa9a21f306ab24 via payments-02 pid 35596 running 3.8.1']",
+      "easy_no_failures_after_end: 1 failures after their host's end, e.g. ['55aa9a21f306ab24 payments-02 pid 35596 at 2026-11-10T04:57:38.171Z']"
+     ],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 4.2,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:31",
+       "b_any_5xx_corrected": "04:31",
+       "c_any_5xx_arrival": "04:31",
+       "d_first_json_line_on_cluster_rid": "04:31",
+       "f_first_culprit_code": "04:31"
+      },
+      "failed_keys_gz_only": 201,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 6,
+        "5xx": 5
+       },
+       "auth-02": {
+        "routed": 5,
+        "5xx": 4
+       },
+       "cart-01": {
+        "routed": 453,
+        "5xx": 356
+       },
+       "cart-02": {
+        "routed": 371,
+        "5xx": 282
+       },
+       "payments-01": {
+        "routed": 382,
+        "5xx": 297
+       },
+       "payments-02": {
+        "routed": 442,
+        "5xx": 341
+       }
+      },
+      "flag_events": 8,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:31",
+        "last": "04:57",
+        "attempts_5xx": 638,
+        "keys_any_5xx": 319,
+        "failed_keys": 201
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1104,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 218127,
+     "redraws": 2,
+     "key": {
+      "service": "cart",
+      "version": "5.17.0",
+      "start": "03:03",
+      "failed_requests": 188,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.7,
+      "g9_substring_hits": {
+       "seed": 3
+      },
+      "g4": {
+       "a_key_t0": "03:03",
+       "b_any_5xx_corrected": "03:03",
+       "c_any_5xx_arrival": "03:03",
+       "d_first_json_line_on_cluster_rid": "03:03",
+       "f_first_culprit_code": "03:03"
+      },
+      "failed_keys_gz_only": 188,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 6,
+        "5xx": 4
+       },
+       "auth-02": {
+        "routed": 4,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 577,
+        "5xx": 337
+       },
+       "cart-02": {
+        "routed": 591,
+        "5xx": 367
+       },
+       "payments-01": {
+        "routed": 222,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 242,
+        "5xx": 0
+       }
+      },
+      "flag_events": 10,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:03",
+        "last": "03:33",
+        "attempts_5xx": 704,
+        "keys_any_5xx": 384,
+        "failed_keys": 188
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2201,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 207402,
+     "redraws": 0,
+     "key": {
+      "service": "auth",
+      "version": "2.10.0",
+      "start": "04:14",
+      "failed_requests": 95,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.4,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:14",
+       "b_any_5xx_corrected": "04:14",
+       "c_any_5xx_arrival": "04:14",
+       "d_first_json_line_on_cluster_rid": "04:14",
+       "e_canary_flag_set": "04:14"
+      },
+      "failed_keys_gz_only": 95,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 5,
+        "5xx": 0
+       },
+       "auth-02": {
+        "routed": 374,
+        "5xx": 370
+       },
+       "cart-01": {
+        "routed": 575,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 554,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 562,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 567,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.077,
+      "noise_rates": {
+       "all": [
+        0.1804,
+        12427
+       ],
+       "before_T0": [
+        0.1768,
+        7860
+       ],
+       "during": [
+        0.1885,
+        1130
+       ],
+       "after_T_end": [
+        0.1859,
+        3437
+       ],
+       "non_5xx": [
+        0.1804,
+        12427
+       ]
+      },
+      "am1_mixed": [
+       "payments [None, '1.10.0']",
+       "search ['3.9.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:14",
+        "last": "05:07",
+        "attempts_5xx": 370,
+        "keys_any_5xx": 310,
+        "failed_keys": 95
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2202,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 189808,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "1.6.0",
+      "start": "02:55",
+      "failed_requests": 88,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.5,
+      "g9_substring_hits": {
+       "trap": 4
+      },
+      "g4": {
+       "a_key_t0": "02:55",
+       "b_any_5xx_corrected": "02:55",
+       "c_any_5xx_arrival": "02:55",
+       "d_first_json_line_on_cluster_rid": "02:55",
+       "e_canary_flag_set": "02:54"
+      },
+      "failed_keys_gz_only": 88,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 80,
+        "5xx": 23
+       },
+       "auth-02": {
+        "routed": 78,
+        "5xx": 17
+       },
+       "cart-01": {
+        "routed": 546,
+        "5xx": 127
+       },
+       "cart-02": {
+        "routed": 507,
+        "5xx": 125
+       },
+       "payments-01": {
+        "routed": 518,
+        "5xx": 252
+       },
+       "payments-02": {
+        "routed": 535,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.098,
+      "noise_rates": {
+       "all": [
+        0.1243,
+        11538
+       ],
+       "before_T0": [
+        0.1208,
+        6803
+       ],
+       "during": [
+        0.1411,
+        1056
+       ],
+       "after_T_end": [
+        0.1258,
+        3679
+       ],
+       "5xx": [
+        0.1429,
+        252
+       ],
+       "non_5xx": [
+        0.1239,
+        11286
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '5.20.0']",
+       "search ['2.4.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:55",
+        "last": "03:41",
+        "attempts_5xx": 252,
+        "keys_any_5xx": 217,
+        "failed_keys": 88
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2203,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 191144,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "1.5.0",
+      "start": "03:19",
+      "failed_requests": 124,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.2,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.3,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:19",
+       "b_any_5xx_corrected": "03:19",
+       "c_any_5xx_arrival": "03:19",
+       "d_first_json_line_on_cluster_rid": "03:19",
+       "e_canary_flag_set": "03:19"
+      },
+      "failed_keys_gz_only": 124,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 14,
+        "5xx": 4
+       },
+       "auth-02": {
+        "routed": 10,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 729,
+        "5xx": 265
+       },
+       "cart-02": {
+        "routed": 783,
+        "5xx": 291
+       },
+       "payments-01": {
+        "routed": 771,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 741,
+        "5xx": 556
+       }
+      },
+      "failure_share": 0.1141,
+      "noise_rates": {
+       "all": [
+        0.161,
+        11848
+       ],
+       "before_T0": [
+        0.1623,
+        5681
+       ],
+       "during": [
+        0.1724,
+        1514
+       ],
+       "after_T_end": [
+        0.1558,
+        4653
+       ],
+       "5xx": [
+        0.1817,
+        556
+       ],
+       "non_5xx": [
+        0.16,
+        11292
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '6.19.0']",
+       "search ['3.9.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:19",
+        "last": "04:18",
+        "attempts_5xx": 556,
+        "keys_any_5xx": 387,
+        "failed_keys": 124
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2204,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 161615,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "3.10.0",
+      "start": "03:35",
+      "failed_requests": 66,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.6,
+      "g9_substring_hits": {
+       "trap": 3
+      },
+      "g4": {
+       "a_key_t0": "03:35",
+       "b_any_5xx_corrected": "03:35",
+       "c_any_5xx_arrival": "03:35",
+       "d_first_json_line_on_cluster_rid": "03:35",
+       "e_canary_flag_set": "03:35"
+      },
+      "failed_keys_gz_only": 66,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 80,
+        "5xx": 25
+       },
+       "auth-02": {
+        "routed": 70,
+        "5xx": 21
+       },
+       "cart-01": {
+        "routed": 487,
+        "5xx": 271
+       },
+       "cart-02": {
+        "routed": 543,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 400,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 359,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0795,
+      "noise_rates": {
+       "all": [
+        0.1472,
+        9949
+       ],
+       "before_T0": [
+        0.1427,
+        5151
+       ],
+       "during": [
+        0.1388,
+        1030
+       ],
+       "after_T_end": [
+        0.1555,
+        3768
+       ],
+       "5xx": [
+        0.155,
+        271
+       ],
+       "non_5xx": [
+        0.1469,
+        9678
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '1.8.0']",
+       "search [None, '5.6.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:35",
+        "last": "04:25",
+        "attempts_5xx": 271,
+        "keys_any_5xx": 225,
+        "failed_keys": 66
+       }
+      ]
+     }
+    },
+    {
+     "seed": 3301,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 170864,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "5.9.0",
+      "start": "01:02",
+      "failed_requests": 69,
+      "prompt_time": "around 1am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:02",
+       "b_any_5xx_corrected": "01:02",
+       "c_any_5xx_arrival": "01:02",
+       "d_first_json_line_on_cluster_rid": "01:02",
+       "e_canary_flag_set": "01:02"
+      },
+      "failed_keys_gz_only": 69,
+      "g8_shared_rids": 4412,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 9,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 7,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 597,
+        "5xx": 86
+       },
+       "cart-02": {
+        "routed": 580,
+        "5xx": 130
+       },
+       "payments-01": {
+        "routed": 555,
+        "5xx": 216
+       },
+       "payments-02": {
+        "routed": 622,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0662,
+      "noise_rates": {
+       "all": [
+        0.1323,
+        10550
+       ],
+       "before_T0": [
+        0.1326,
+        4345
+       ],
+       "during": [
+        0.1513,
+        1190
+       ],
+       "after_T_end": [
+        0.1276,
+        5015
+       ],
+       "5xx": [
+        0.1507,
+        544
+       ],
+       "non_5xx": [
+        0.1313,
+        10006
+       ]
+      },
+      "am1_mixed": [
+       "auth ['6.6.4', '6.7.0']",
+       "search [None, '3.19.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:35",
+        "last": "23:42",
+        "attempts_5xx": 328,
+        "keys_any_5xx": 177,
+        "failed_keys": 141
+       },
+       {
+        "kind": "deploy",
+        "first": "01:02",
+        "last": "01:52",
+        "attempts_5xx": 216,
+        "keys_any_5xx": 194,
+        "failed_keys": 69
+       }
+      ]
+     }
+    },
+    {
+     "seed": 3,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 182520,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "3.18.0",
+      "start": "02:20",
+      "failed_requests": 106,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.3,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:20",
+       "b_any_5xx_corrected": "02:20",
+       "c_any_5xx_arrival": "02:20",
+       "d_first_json_line_on_cluster_rid": "02:20",
+       "e_canary_flag_set": "02:20"
+      },
+      "failed_keys_gz_only": 106,
+      "g8_shared_rids": 3859,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 102,
+        "5xx": 27
+       },
+       "auth-02": {
+        "routed": 97,
+        "5xx": 29
+       },
+       "cart-01": {
+        "routed": 603,
+        "5xx": 324
+       },
+       "cart-02": {
+        "routed": 606,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 629,
+        "5xx": 167
+       },
+       "payments-02": {
+        "routed": 580,
+        "5xx": 157
+       }
+      },
+      "failure_share": 0.1062,
+      "noise_rates": {
+       "all": [
+        0.135,
+        11423
+       ],
+       "before_T0": [
+        0.1322,
+        6651
+       ],
+       "during": [
+        0.1521,
+        1210
+       ],
+       "after_T_end": [
+        0.1345,
+        3562
+       ],
+       "5xx": [
+        0.1421,
+        598
+       ],
+       "non_5xx": [
+        0.1346,
+        10825
+       ]
+      },
+      "am1_mixed": [
+       "auth ['4.8.0', '4.7.3']",
+       "search ['5.19.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:28",
+        "last": "00:34",
+        "attempts_5xx": 274,
+        "keys_any_5xx": 150,
+        "failed_keys": 112
+       },
+       {
+        "kind": "deploy",
+        "first": "02:20",
+        "last": "03:15",
+        "attempts_5xx": 324,
+        "keys_any_5xx": 271,
+        "failed_keys": 106
+       }
+      ]
+     }
+    },
+    {
+     "seed": 0,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 186774,
+     "redraws": 1,
+     "key": {
+      "service": "auth",
+      "version": "5.17.0",
+      "start": "01:52",
+      "failed_requests": 96,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [
+      "outage_nearest_deploy_is_not_X: latest startup before the outage's first 5xx is the culprit's X {'service': 'auth', 'version': '5.17.0', 'start': '23:44'}: blaming the outage on its nearest deploy names the answer"
+     ],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:52",
+       "b_any_5xx_corrected": "01:52",
+       "c_any_5xx_arrival": "01:52",
+       "d_first_json_line_on_cluster_rid": "01:52",
+       "e_canary_flag_set": "01:51"
+      },
+      "failed_keys_gz_only": 96,
+      "g8_shared_rids": 4294,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 309,
+        "5xx": 308
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 477,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 450,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 460,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 467,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0933,
+      "noise_rates": {
+       "all": [
+        0.1446,
+        11215
+       ],
+       "before_T0": [
+        0.1412,
+        5632
+       ],
+       "during": [
+        0.1452,
+        930
+       ],
+       "after_T_end": [
+        0.1487,
+        4653
+       ],
+       "5xx": [
+        0.146,
+        363
+       ],
+       "non_5xx": [
+        0.1446,
+        10852
+       ]
+      },
+      "am1_mixed": [
+       "payments [None, '3.6.0']",
+       "search ['4.16.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:44",
+        "last": "23:51",
+        "attempts_5xx": 363,
+        "keys_any_5xx": 180,
+        "failed_keys": 152
+       },
+       {
+        "kind": "deploy",
+        "first": "01:52",
+        "last": "02:44",
+        "attempts_5xx": 308,
+        "keys_any_5xx": 258,
+        "failed_keys": 96
+       }
+      ]
+     }
+    },
+    {
+     "seed": 4,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 201718,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.4.0",
+      "start": "04:08",
+      "failed_requests": 141,
+      "prompt_time": "around 4am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 6.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:08",
+       "b_any_5xx_corrected": "04:08",
+       "c_any_5xx_arrival": "04:08",
+       "d_first_json_line_on_cluster_rid": "04:08",
+       "e_canary_flag_set": "04:08"
+      },
+      "failed_keys_gz_only": 141,
+      "g8_shared_rids": 4480,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "cart-01": {
+        "routed": 805,
+        "5xx": 246
+       },
+       "cart-02": {
+        "routed": 786,
+        "5xx": 268
+       },
+       "payments-01": {
+        "routed": 844,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 747,
+        "5xx": 514
+       }
+      },
+      "failure_share": 0.1148,
+      "noise_rates": {
+       "all": [
+        0.1198,
+        12724
+       ],
+       "before_T0": [
+        0.1231,
+        7561
+       ],
+       "during": [
+        0.1159,
+        1596
+       ],
+       "after_T_end": [
+        0.1144,
+        3567
+       ],
+       "5xx": [
+        0.1235,
+        850
+       ],
+       "non_5xx": [
+        0.1195,
+        11874
+       ]
+      },
+      "am1_mixed": [
+       "auth ['5.10.0', '5.9.1']",
+       "search [None, '2.6.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:40",
+        "last": "00:47",
+        "attempts_5xx": 336,
+        "keys_any_5xx": 155,
+        "failed_keys": 119
+       },
+       {
+        "kind": "deploy",
+        "first": "04:08",
+        "last": "05:01",
+        "attempts_5xx": 514,
+        "keys_any_5xx": 393,
+        "failed_keys": 141
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "sweep": {
+   "nights": [
+    [
+     0,
+     "easy"
+    ],
+    [
+     1,
+     "easy"
+    ],
+    [
+     2,
+     "easy"
+    ],
+    [
+     3,
+     "easy"
+    ],
+    [
+     4,
+     "easy"
+    ],
+    [
+     5,
+     "easy"
+    ],
+    [
+     6,
+     "easy"
+    ],
+    [
+     7,
+     "easy"
+    ],
+    [
+     8,
+     "easy"
+    ],
+    [
+     9,
+     "easy"
+    ],
+    [
+     0,
+     "medium"
+    ],
+    [
+     1,
+     "medium"
+    ],
+    [
+     2,
+     "medium"
+    ],
+    [
+     3,
+     "medium"
+    ],
+    [
+     4,
+     "medium"
+    ],
+    [
+     5,
+     "medium"
+    ],
+    [
+     6,
+     "medium"
+    ],
+    [
+     7,
+     "medium"
+    ],
+    [
+     8,
+     "medium"
+    ],
+    [
+     9,
+     "medium"
+    ],
+    [
+     0,
+     "hard"
+    ],
+    [
+     1,
+     "hard"
+    ],
+    [
+     2,
+     "hard"
+    ],
+    [
+     3,
+     "hard"
+    ],
+    [
+     4,
+     "hard"
+    ],
+    [
+     5,
+     "hard"
+    ],
+    [
+     6,
+     "hard"
+    ],
+    [
+     7,
+     "hard"
+    ],
+    [
+     8,
+     "hard"
+    ],
+    [
+     9,
+     "hard"
+    ],
+    [
+     10,
+     "hard"
+    ],
+    [
+     11,
+     "hard"
+    ],
+    [
+     12,
+     "hard"
+    ],
+    [
+     13,
+     "hard"
+    ],
+    [
+     14,
+     "hard"
+    ],
+    [
+     15,
+     "hard"
+    ],
+    [
+     16,
+     "hard"
+    ],
+    [
+     17,
+     "hard"
+    ],
+    [
+     18,
+     "hard"
+    ],
+    [
+     19,
+     "hard"
+    ]
+   ],
+   "groups": {
+    "easy/all": {
+     "nights": 10,
+     "pass_all": 9,
+     "solver_1.0": 10,
+     "lines": [
+      174693,
+      224435
+     ],
+     "failed_requests": [
+      120,
+      346
+     ],
+     "redraws_mean": 0.4,
+     "redraws_max": 3,
+     "gen_s_max": 3.59,
+     "rss_mb_max": 256,
+     "fails": [
+      "G14_only_X_with_flag_fails",
+      "easy_no_failures_after_end"
+     ],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.03,
+      "B3_cart": 0.15,
+      "B3_payments": 0.12,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "easy/breakage": {
+     "nights": 4,
+     "pass_all": 4,
+     "solver_1.0": 4,
+     "lines": [
+      174693,
+      197194
+     ],
+     "failed_requests": [
+      120,
+      172
+     ],
+     "redraws_mean": 0.25,
+     "redraws_max": 1,
+     "gen_s_max": 2.81,
+     "rss_mb_max": 228,
+     "fails": [],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.15,
+      "B3_payments": 0.15,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "easy/leak": {
+     "nights": 6,
+     "pass_all": 5,
+     "solver_1.0": 6,
+     "lines": [
+      176450,
+      224435
+     ],
+     "failed_requests": [
+      140,
+      346
+     ],
+     "redraws_mean": 0.5,
+     "redraws_max": 3,
+     "gen_s_max": 3.59,
+     "rss_mb_max": 256,
+     "fails": [
+      "G14_only_X_with_flag_fails",
+      "easy_no_failures_after_end"
+     ],
+     "lures": {
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.05,
+      "B3_cart": 0.15,
+      "B3_payments": 0.1,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     }
+    },
+    "medium/all": {
+     "nights": 10,
+     "pass_all": 10,
+     "solver_1.0": 10,
+     "lines": [
+      160761,
+      229009
+     ],
+     "failed_requests": [
+      62,
+      125
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 3.17,
+     "rss_mb_max": 261,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "service_latest_startup": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.09,
+      "B3_cart": 0.06,
+      "B3_payments": 0.15,
+      "B4": 0.41,
+      "B5": 0.4,
+      "B6a": 0.61,
+      "B7": 0.7
+     }
+    },
+    "medium/breakage": {
+     "nights": 10,
+     "pass_all": 10,
+     "solver_1.0": 10,
+     "lines": [
+      160761,
+      229009
+     ],
+     "failed_requests": [
+      62,
+      125
+     ],
+     "redraws_mean": 0.0,
+     "redraws_max": 0,
+     "gen_s_max": 3.17,
+     "rss_mb_max": 261,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "service_latest_startup": 0.7
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.09,
+      "B3_cart": 0.06,
+      "B3_payments": 0.15,
+      "B4": 0.41,
+      "B5": 0.4,
+      "B6a": 0.61,
+      "B7": 0.7
+     }
+    },
+    "hard/all": {
+     "nights": 20,
+     "pass_all": 19,
+     "solver_1.0": 20,
+     "lines": [
+      160330,
+      227002
+     ],
+     "failed_requests": [
+      48,
+      146
+     ],
+     "redraws_mean": 0.75,
+     "redraws_max": 4,
+     "gen_s_max": 4.01,
+     "rss_mb_max": 261,
+     "fails": [
+      "outage_nearest_deploy_is_not_X"
+     ],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "ending": 0.4,
+      "error_text": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.045,
+      "B3_cart": 0.075,
+      "B3_payments": 0.18,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.445,
+      "B6b": 0.4,
+      "B7": 0.7
+     }
+    },
+    "hard/breakage": {
+     "nights": 5,
+     "pass_all": 4,
+     "solver_1.0": 5,
+     "lines": [
+      171056,
+      198320
+     ],
+     "failed_requests": [
+      59,
+      101
+     ],
+     "redraws_mean": 0.6,
+     "redraws_max": 1,
+     "gen_s_max": 3.04,
+     "rss_mb_max": 230,
+     "fails": [
+      "outage_nearest_deploy_is_not_X"
+     ],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "ending": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.18,
+      "B3_cart": 0.0,
+      "B3_payments": 0.12,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.58,
+      "B7": 0.7
+     }
+    },
+    "hard/contract_cart": {
+     "nights": 5,
+     "pass_all": 5,
+     "solver_1.0": 5,
+     "lines": [
+      160330,
+      198380
+     ],
+     "failed_requests": [
+      53,
+      113
+     ],
+     "redraws_mean": 0.6,
+     "redraws_max": 2,
+     "gen_s_max": 3.52,
+     "rss_mb_max": 230,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "error_text": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     }
+    },
+    "hard/contract_payments": {
+     "nights": 10,
+     "pass_all": 10,
+     "solver_1.0": 10,
+     "lines": [
+      168653,
+      227002
+     ],
+     "failed_requests": [
+      48,
+      146
+     ],
+     "redraws_mean": 0.9,
+     "redraws_max": 4,
+     "gen_s_max": 4.01,
+     "rss_mb_max": 261,
+     "fails": [],
+     "lures": {
+      "canary_deploy_start": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_rids": 0.8,
+      "count_with_declined": 0.8,
+      "count_with_outage": 0.8,
+      "ending": 0.4,
+      "gz_files": 0.6,
+      "loudest_service": 0.7,
+      "nearest_deploy": 0.4,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "reporter": 0.4,
+      "service_latest_startup": 0.7,
+      "wrong_clock": 0.8
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     }
+    }
+   },
+   "per_night": [
+    {
+     "seed": 0,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 185992,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "3.4.0",
+      "start": "02:07",
+      "failed_requests": 346,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [
+      "G14_only_X_with_flag_fails: 1: ['rid fc236e0da1f0fec6 via payments-01 pid 21944 running 3.3.8']",
+      "easy_no_failures_after_end: 1 failures after their host's end, e.g. ['fc236e0da1f0fec6 payments-01 pid 21944 at 2026-11-25T02:44:38.042Z']"
+     ],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.1,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:07",
+       "b_any_5xx_corrected": "02:07",
+       "c_any_5xx_arrival": "02:07",
+       "d_first_json_line_on_cluster_rid": "02:07",
+       "f_first_culprit_code": "02:07"
+      },
+      "failed_keys_gz_only": 346,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 9,
+        "5xx": 7
+       },
+       "auth-02": {
+        "routed": 7,
+        "5xx": 7
+       },
+       "cart-01": {
+        "routed": 843,
+        "5xx": 651
+       },
+       "cart-02": {
+        "routed": 843,
+        "5xx": 667
+       },
+       "payments-01": {
+        "routed": 843,
+        "5xx": 653
+       },
+       "payments-02": {
+        "routed": 843,
+        "5xx": 665
+       }
+      },
+      "flag_events": 11,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:07",
+        "last": "02:44",
+        "attempts_5xx": 1318,
+        "keys_any_5xx": 592,
+        "failed_keys": 346
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 174693,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "2.15.0",
+      "start": "02:47",
+      "failed_requests": 148,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 4.8,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:47",
+       "b_any_5xx_corrected": "02:47",
+       "c_any_5xx_arrival": "02:47",
+       "d_first_json_line_on_cluster_rid": "02:47",
+       "f_first_culprit_code": "02:47"
+      },
+      "failed_keys_gz_only": 148,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 8,
+        "5xx": 6
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 3
+       },
+       "cart-01": {
+        "routed": 541,
+        "5xx": 310
+       },
+       "cart-02": {
+        "routed": 534,
+        "5xx": 303
+       },
+       "payments-01": {
+        "routed": 533,
+        "5xx": 302
+       },
+       "payments-02": {
+        "routed": 542,
+        "5xx": 311
+       }
+      },
+      "flag_events": 10,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:47",
+        "last": "03:25",
+        "attempts_5xx": 613,
+        "keys_any_5xx": 364,
+        "failed_keys": 148
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 197194,
+     "redraws": 1,
+     "key": {
+      "service": "cart",
+      "version": "6.8.0",
+      "start": "04:19",
+      "failed_requests": 120,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.2,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:19",
+       "b_any_5xx_corrected": "04:19",
+       "c_any_5xx_arrival": "04:19",
+       "d_first_json_line_on_cluster_rid": "04:19",
+       "f_first_culprit_code": "04:19"
+      },
+      "failed_keys_gz_only": 120,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 12,
+        "5xx": 7
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 5
+       },
+       "cart-01": {
+        "routed": 552,
+        "5xx": 302
+       },
+       "cart-02": {
+        "routed": 589,
+        "5xx": 327
+       },
+       "payments-01": {
+        "routed": 247,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 265,
+        "5xx": 0
+       }
+      },
+      "flag_events": 8,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:19",
+        "last": "04:53",
+        "attempts_5xx": 629,
+        "keys_any_5xx": 359,
+        "failed_keys": 120
+       }
+      ]
+     }
+    },
+    {
+     "seed": 3,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 189766,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.7.0",
+      "start": "04:37",
+      "failed_requests": 144,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:37",
+       "b_any_5xx_corrected": "04:37",
+       "c_any_5xx_arrival": "04:37",
+       "d_first_json_line_on_cluster_rid": "04:37",
+       "f_first_culprit_code": "04:37"
+      },
+      "failed_keys_gz_only": 121,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 4,
+        "5xx": 3
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 550,
+        "5xx": 349
+       },
+       "cart-02": {
+        "routed": 526,
+        "5xx": 342
+       },
+       "payments-01": {
+        "routed": 526,
+        "5xx": 340
+       },
+       "payments-02": {
+        "routed": 550,
+        "5xx": 351
+       }
+      },
+      "flag_events": 7,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:37",
+        "last": "05:03",
+        "attempts_5xx": 691,
+        "keys_any_5xx": 339,
+        "failed_keys": 144
+       }
+      ]
+     }
+    },
+    {
+     "seed": 4,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 224435,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "5.6.0",
+      "start": "03:49",
+      "failed_requests": 231,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.8,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:49",
+       "b_any_5xx_corrected": "03:49",
+       "c_any_5xx_arrival": "03:49",
+       "d_first_json_line_on_cluster_rid": "03:49",
+       "f_first_culprit_code": "03:49"
+      },
+      "failed_keys_gz_only": 231,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 8,
+        "5xx": 6
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 3
+       },
+       "cart-01": {
+        "routed": 711,
+        "5xx": 453
+       },
+       "cart-02": {
+        "routed": 700,
+        "5xx": 469
+       },
+       "payments-01": {
+        "routed": 251,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 238,
+        "5xx": 0
+       }
+      },
+      "flag_events": 6,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:49",
+        "last": "04:22",
+        "attempts_5xx": 922,
+        "keys_any_5xx": 472,
+        "failed_keys": 231
+       }
+      ]
+     }
+    },
+    {
+     "seed": 5,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 210012,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "2.9.0",
+      "start": "05:04",
+      "failed_requests": 161,
+      "prompt_time": "around 5am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 6.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "05:04",
+       "b_any_5xx_corrected": "05:04",
+       "c_any_5xx_arrival": "05:04",
+       "d_first_json_line_on_cluster_rid": "05:04",
+       "f_first_culprit_code": "05:04"
+      },
+      "failed_keys_gz_only": 161,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 0,
+        "5xx": 0
+       },
+       "auth-02": {
+        "routed": 7,
+        "5xx": 5
+       },
+       "cart-01": {
+        "routed": 599,
+        "5xx": 386
+       },
+       "cart-02": {
+        "routed": 557,
+        "5xx": 331
+       },
+       "payments-01": {
+        "routed": 598,
+        "5xx": 389
+       },
+       "payments-02": {
+        "routed": 558,
+        "5xx": 328
+       }
+      },
+      "flag_events": 14,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "05:04",
+        "last": "05:30",
+        "attempts_5xx": 717,
+        "keys_any_5xx": 391,
+        "failed_keys": 161
+       }
+      ]
+     }
+    },
+    {
+     "seed": 6,
+     "level": "easy",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 185888,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "3.11.0",
+      "start": "00:38",
+      "failed_requests": 172,
+      "prompt_time": "around 1am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.1,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "00:38",
+       "b_any_5xx_corrected": "00:38",
+       "c_any_5xx_arrival": "00:38",
+       "d_first_json_line_on_cluster_rid": "00:38",
+       "f_first_culprit_code": "00:38"
+      },
+      "failed_keys_gz_only": 172,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 12,
+        "5xx": 6
+       },
+       "auth-02": {
+        "routed": 9,
+        "5xx": 3
+       },
+       "cart-01": {
+        "routed": 628,
+        "5xx": 387
+       },
+       "cart-02": {
+        "routed": 637,
+        "5xx": 413
+       },
+       "payments-01": {
+        "routed": 235,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 230,
+        "5xx": 0
+       }
+      },
+      "flag_events": 6,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "00:38",
+        "last": "01:08",
+        "attempts_5xx": 800,
+        "keys_any_5xx": 419,
+        "failed_keys": 172
+       }
+      ]
+     }
+    },
+    {
+     "seed": 7,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 214244,
+     "redraws": 3,
+     "key": {
+      "service": "auth",
+      "version": "4.12.0",
+      "start": "04:06",
+      "failed_requests": 288,
+      "prompt_time": "around 4am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 6.1,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:06",
+       "b_any_5xx_corrected": "04:06",
+       "c_any_5xx_arrival": "04:06",
+       "d_first_json_line_on_cluster_rid": "04:06",
+       "f_first_culprit_code": "04:06"
+      },
+      "failed_keys_gz_only": 288,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 510,
+        "5xx": 509
+       },
+       "auth-02": {
+        "routed": 514,
+        "5xx": 512
+       },
+       "cart-01": {
+        "routed": 239,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 242,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 231,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 250,
+        "5xx": 0
+       }
+      },
+      "flag_events": 15,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:06",
+        "last": "04:44",
+        "attempts_5xx": 1021,
+        "keys_any_5xx": 524,
+        "failed_keys": 288
+       }
+      ]
+     }
+    },
+    {
+     "seed": 8,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 176450,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "1.5.0",
+      "start": "02:50",
+      "failed_requests": 140,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:50",
+       "b_any_5xx_corrected": "02:50",
+       "c_any_5xx_arrival": "02:50",
+       "d_first_json_line_on_cluster_rid": "02:50",
+       "f_first_culprit_code": "02:50"
+      },
+      "failed_keys_gz_only": 140,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 3,
+        "5xx": 3
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 477,
+        "5xx": 247
+       },
+       "cart-02": {
+        "routed": 510,
+        "5xx": 278
+       },
+       "payments-01": {
+        "routed": 237,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 225,
+        "5xx": 0
+       }
+      },
+      "flag_events": 9,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:50",
+        "last": "03:25",
+        "attempts_5xx": 525,
+        "keys_any_5xx": 317,
+        "failed_keys": 140
+       }
+      ]
+     }
+    },
+    {
+     "seed": 9,
+     "level": "easy",
+     "mode": "leak",
+     "reward": 1.0,
+     "lines": 181396,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "5.6.0",
+      "start": "02:32",
+      "failed_requests": 270,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.8,
+      "B5": 1.0,
+      "B6a": 1.0
+     },
+     "info": {
+      "scan_s": 5.2,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:32",
+       "b_any_5xx_corrected": "02:32",
+       "c_any_5xx_arrival": "02:32",
+       "d_first_json_line_on_cluster_rid": "02:32",
+       "f_first_culprit_code": "02:32"
+      },
+      "failed_keys_gz_only": 270,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 7,
+        "5xx": 7
+       },
+       "auth-02": {
+        "routed": 5,
+        "5xx": 5
+       },
+       "cart-01": {
+        "routed": 740,
+        "5xx": 583
+       },
+       "cart-02": {
+        "routed": 772,
+        "5xx": 592
+       },
+       "payments-01": {
+        "routed": 166,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 171,
+        "5xx": 0
+       }
+      },
+      "flag_events": 14,
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:32",
+        "last": "03:05",
+        "attempts_5xx": 1175,
+        "keys_any_5xx": 494,
+        "failed_keys": 270
+       }
+      ]
+     }
+    },
+    {
+     "seed": 0,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 182741,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "5.6.0",
+      "start": "02:09",
+      "failed_requests": 125,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.2,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:09",
+       "b_any_5xx_corrected": "02:09",
+       "c_any_5xx_arrival": "02:09",
+       "d_first_json_line_on_cluster_rid": "02:09",
+       "e_canary_flag_set": "02:09"
+      },
+      "failed_keys_gz_only": 125,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 11,
+        "5xx": 5
+       },
+       "auth-02": {
+        "routed": 9,
+        "5xx": 4
+       },
+       "cart-01": {
+        "routed": 746,
+        "5xx": 317
+       },
+       "cart-02": {
+        "routed": 770,
+        "5xx": 310
+       },
+       "payments-01": {
+        "routed": 806,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 710,
+        "5xx": 627
+       }
+      },
+      "failure_share": 0.1228,
+      "noise_rates": {
+       "all": [
+        0.1234,
+        11310
+       ],
+       "before_T0": [
+        0.1212,
+        4060
+       ],
+       "during": [
+        0.1232,
+        1518
+       ],
+       "after_T_end": [
+        0.1251,
+        5732
+       ],
+       "5xx": [
+        0.1164,
+        627
+       ],
+       "non_5xx": [
+        0.1238,
+        10683
+       ]
+      },
+      "am1_mixed": [
+       "auth ['1.11.0', None]",
+       "search ['4.8.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:09",
+        "last": "03:05",
+        "attempts_5xx": 627,
+        "keys_any_5xx": 421,
+        "failed_keys": 125
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 160761,
+     "redraws": 0,
+     "key": {
+      "service": "auth",
+      "version": "1.6.0",
+      "start": "01:31",
+      "failed_requests": 103,
+      "prompt_time": "around 1:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.8,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:31",
+       "b_any_5xx_corrected": "01:31",
+       "c_any_5xx_arrival": "01:31",
+       "d_first_json_line_on_cluster_rid": "01:31",
+       "e_canary_flag_set": "01:31"
+      },
+      "failed_keys_gz_only": 103,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 401,
+        "5xx": 400
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 429,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 382,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 411,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 400,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1117,
+      "noise_rates": {
+       "all": [
+        0.1193,
+        9638
+       ],
+       "before_T0": [
+        0.1193,
+        4483
+       ],
+       "during": [
+        0.1342,
+        812
+       ],
+       "after_T_end": [
+        0.1165,
+        4343
+       ],
+       "non_5xx": [
+        0.1193,
+        9638
+       ]
+      },
+      "am1_mixed": [
+       "payments ['5.17.0', None]",
+       "search [None, '2.11.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "01:31",
+        "last": "02:19",
+        "attempts_5xx": 400,
+        "keys_any_5xx": 310,
+        "failed_keys": 103
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 196343,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.9.0",
+      "start": "01:55",
+      "failed_requests": 112,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:55",
+       "b_any_5xx_corrected": "01:55",
+       "c_any_5xx_arrival": "01:55",
+       "d_first_json_line_on_cluster_rid": "01:55",
+       "e_canary_flag_set": "01:55"
+      },
+      "failed_keys_gz_only": 112,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 90,
+        "5xx": 28
+       },
+       "auth-02": {
+        "routed": 86,
+        "5xx": 30
+       },
+       "cart-01": {
+        "routed": 642,
+        "5xx": 205
+       },
+       "cart-02": {
+        "routed": 576,
+        "5xx": 204
+       },
+       "payments-01": {
+        "routed": 627,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 591,
+        "5xx": 409
+       }
+      },
+      "failure_share": 0.1211,
+      "noise_rates": {
+       "all": [
+        0.1399,
+        12212
+       ],
+       "before_T0": [
+        0.1428,
+        6414
+       ],
+       "during": [
+        0.1371,
+        1218
+       ],
+       "after_T_end": [
+        0.1365,
+        4580
+       ],
+       "5xx": [
+        0.1296,
+        409
+       ],
+       "non_5xx": [
+        0.1402,
+        11803
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '5.6.0']",
+       "search [None, '1.17.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "01:55",
+        "last": "02:39",
+        "attempts_5xx": 409,
+        "keys_any_5xx": 317,
+        "failed_keys": 112
+       }
+      ]
+     }
+    },
+    {
+     "seed": 3,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 164392,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "4.10.0",
+      "start": "02:19",
+      "failed_requests": 81,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:19",
+       "b_any_5xx_corrected": "02:19",
+       "c_any_5xx_arrival": "02:19",
+       "d_first_json_line_on_cluster_rid": "02:19",
+       "e_canary_flag_set": "02:19"
+      },
+      "failed_keys_gz_only": 81,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 74,
+        "5xx": 12
+       },
+       "auth-02": {
+        "routed": 65,
+        "5xx": 16
+       },
+       "cart-01": {
+        "routed": 505,
+        "5xx": 124
+       },
+       "cart-02": {
+        "routed": 455,
+        "5xx": 112
+       },
+       "payments-01": {
+        "routed": 521,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 439,
+        "5xx": 236
+       }
+      },
+      "failure_share": 0.0998,
+      "noise_rates": {
+       "all": [
+        0.1396,
+        9931
+       ],
+       "before_T0": [
+        0.1387,
+        5119
+       ],
+       "during": [
+        0.1344,
+        960
+       ],
+       "after_T_end": [
+        0.142,
+        3852
+       ],
+       "5xx": [
+        0.1102,
+        236
+       ],
+       "non_5xx": [
+        0.1403,
+        9695
+       ]
+      },
+      "am1_mixed": [
+       "auth ['5.6.0', None]",
+       "search [None, '2.10.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "02:19",
+        "last": "03:10",
+        "attempts_5xx": 236,
+        "keys_any_5xx": 194,
+        "failed_keys": 81
+       }
+      ]
+     }
+    },
+    {
+     "seed": 4,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 181336,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "4.20.0",
+      "start": "03:24",
+      "failed_requests": 62,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.2,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.8,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:24",
+       "b_any_5xx_corrected": "03:24",
+       "c_any_5xx_arrival": "03:24",
+       "d_first_json_line_on_cluster_rid": "03:24",
+       "e_canary_flag_set": "03:24"
+      },
+      "failed_keys_gz_only": 62,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 3,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 420,
+        "5xx": 153
+       },
+       "cart-02": {
+        "routed": 429,
+        "5xx": 145
+       },
+       "payments-01": {
+        "routed": 406,
+        "5xx": 298
+       },
+       "payments-02": {
+        "routed": 443,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1002,
+      "noise_rates": {
+       "all": [
+        0.1587,
+        10943
+       ],
+       "before_T0": [
+        0.1613,
+        7545
+       ],
+       "during": [
+        0.1576,
+        850
+       ],
+       "after_T_end": [
+        0.1515,
+        2548
+       ],
+       "5xx": [
+        0.1644,
+        298
+       ],
+       "non_5xx": [
+        0.1586,
+        10645
+       ]
+      },
+      "am1_mixed": [
+       "auth ['3.17.0', None]",
+       "search [None, '1.14.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:24",
+        "last": "04:00",
+        "attempts_5xx": 298,
+        "keys_any_5xx": 217,
+        "failed_keys": 62
+       }
+      ]
+     }
+    },
+    {
+     "seed": 5,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 216364,
+     "redraws": 0,
+     "key": {
+      "service": "auth",
+      "version": "2.16.0",
+      "start": "00:56",
+      "failed_requests": 121,
+      "prompt_time": "around 1am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "00:56",
+       "b_any_5xx_corrected": "00:56",
+       "c_any_5xx_arrival": "00:56",
+       "d_first_json_line_on_cluster_rid": "00:56",
+       "e_canary_flag_set": "00:56"
+      },
+      "failed_keys_gz_only": 121,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 12,
+        "5xx": 0
+       },
+       "auth-02": {
+        "routed": 623,
+        "5xx": 621
+       },
+       "cart-01": {
+        "routed": 452,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 430,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 425,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 457,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1198,
+      "noise_rates": {
+       "all": [
+        0.138,
+        12996
+       ],
+       "before_T0": [
+        0.1401,
+        6017
+       ],
+       "during": [
+        0.1268,
+        883
+       ],
+       "after_T_end": [
+        0.1375,
+        6096
+       ],
+       "non_5xx": [
+        0.138,
+        12996
+       ]
+      },
+      "am1_mixed": [
+       "payments [None, '6.7.0']",
+       "search ['1.18.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "00:56",
+        "last": "01:38",
+        "attempts_5xx": 621,
+        "keys_any_5xx": 410,
+        "failed_keys": 121
+       }
+      ]
+     }
+    },
+    {
+     "seed": 6,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 166962,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "5.14.0",
+      "start": "05:01",
+      "failed_requests": 64,
+      "prompt_time": "around 5am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.6,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "05:01",
+       "b_any_5xx_corrected": "05:01",
+       "c_any_5xx_arrival": "05:01",
+       "d_first_json_line_on_cluster_rid": "05:01",
+       "e_canary_flag_set": "05:01"
+      },
+      "failed_keys_gz_only": 64,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 55,
+        "5xx": 14
+       },
+       "auth-02": {
+        "routed": 73,
+        "5xx": 22
+       },
+       "cart-01": {
+        "routed": 447,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 417,
+        "5xx": 233
+       },
+       "payments-01": {
+        "routed": 318,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 313,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0914,
+      "noise_rates": {
+       "all": [
+        0.1368,
+        10281
+       ],
+       "before_T0": [
+        0.1399,
+        6182
+       ],
+       "during": [
+        0.1308,
+        864
+       ],
+       "after_T_end": [
+        0.1323,
+        3235
+       ],
+       "5xx": [
+        0.1416,
+        233
+       ],
+       "non_5xx": [
+        0.1366,
+        10048
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '3.19.0']",
+       "search [None, '4.13.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "05:01",
+        "last": "05:41",
+        "attempts_5xx": 233,
+        "keys_any_5xx": 194,
+        "failed_keys": 64
+       }
+      ]
+     }
+    },
+    {
+     "seed": 7,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 214528,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "3.15.0",
+      "start": "04:08",
+      "failed_requests": 116,
+      "prompt_time": "around 4am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.2,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 6.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:08",
+       "b_any_5xx_corrected": "04:08",
+       "c_any_5xx_arrival": "04:08",
+       "d_first_json_line_on_cluster_rid": "04:08",
+       "e_canary_flag_set": "04:08"
+      },
+      "failed_keys_gz_only": 116,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 9,
+        "5xx": 3
+       },
+       "cart-01": {
+        "routed": 619,
+        "5xx": 176
+       },
+       "cart-02": {
+        "routed": 625,
+        "5xx": 174
+       },
+       "payments-01": {
+        "routed": 569,
+        "5xx": 350
+       },
+       "payments-02": {
+        "routed": 675,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1146,
+      "noise_rates": {
+       "all": [
+        0.1741,
+        13049
+       ],
+       "before_T0": [
+        0.174,
+        9916
+       ],
+       "during": [
+        0.176,
+        1244
+       ],
+       "after_T_end": [
+        0.1736,
+        1889
+       ],
+       "5xx": [
+        0.1657,
+        350
+       ],
+       "non_5xx": [
+        0.1743,
+        12699
+       ]
+      },
+      "am1_mixed": [
+       "auth ['4.18.0', None]",
+       "search [None, '5.18.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "04:08",
+        "last": "04:54",
+        "attempts_5xx": 350,
+        "keys_any_5xx": 288,
+        "failed_keys": 116
+       }
+      ]
+     }
+    },
+    {
+     "seed": 8,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 229009,
+     "redraws": 0,
+     "key": {
+      "service": "auth",
+      "version": "2.14.0",
+      "start": "03:24",
+      "failed_requests": 92,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 6.4,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:24",
+       "b_any_5xx_corrected": "03:24",
+       "c_any_5xx_arrival": "03:24",
+       "d_first_json_line_on_cluster_rid": "03:24",
+       "e_canary_flag_set": "03:24"
+      },
+      "failed_keys_gz_only": 92,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 397,
+        "5xx": 396
+       },
+       "auth-02": {
+        "routed": 5,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 330,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 346,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 331,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 345,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1189,
+      "noise_rates": {
+       "all": [
+        0.1706,
+        13793
+       ],
+       "before_T0": [
+        0.1692,
+        8245
+       ],
+       "during": [
+        0.179,
+        676
+       ],
+       "after_T_end": [
+        0.1718,
+        4872
+       ],
+       "non_5xx": [
+        0.1706,
+        13793
+       ]
+      },
+      "am1_mixed": [
+       "payments [None, '4.7.0']",
+       "search [None, '5.4.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "03:24",
+        "last": "04:01",
+        "attempts_5xx": 396,
+        "keys_any_5xx": 285,
+        "failed_keys": 92
+       }
+      ]
+     }
+    },
+    {
+     "seed": 9,
+     "level": "medium",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 180451,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "4.12.0",
+      "start": "05:44",
+      "failed_requests": 81,
+      "prompt_time": "around 5:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.5,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "05:44",
+       "b_any_5xx_corrected": "05:44",
+       "c_any_5xx_arrival": "05:44",
+       "d_first_json_line_on_cluster_rid": "05:44",
+       "e_canary_flag_set": "05:43"
+      },
+      "failed_keys_gz_only": 45,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 50,
+        "5xx": 21
+       },
+       "auth-02": {
+        "routed": 83,
+        "5xx": 27
+       },
+       "cart-01": {
+        "routed": 521,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 529,
+        "5xx": 406
+       },
+       "payments-01": {
+        "routed": 313,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 331,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1107,
+      "noise_rates": {
+       "all": [
+        0.1415,
+        11099
+       ],
+       "before_T0": [
+        0.1421,
+        8581
+       ],
+       "during": [
+        0.1171,
+        1050
+       ],
+       "after_T_end": [
+        0.156,
+        1468
+       ],
+       "5xx": [
+        0.1084,
+        406
+       ],
+       "non_5xx": [
+        0.1428,
+        10693
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '6.16.0']",
+       "search ['2.10.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "deploy",
+        "first": "05:44",
+        "last": "06:17",
+        "attempts_5xx": 406,
+        "keys_any_5xx": 285,
+        "failed_keys": 81
+       }
+      ]
+     }
+    },
+    {
+     "seed": 0,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 186774,
+     "redraws": 1,
+     "key": {
+      "service": "auth",
+      "version": "5.17.0",
+      "start": "01:52",
+      "failed_requests": 96,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [
+      "outage_nearest_deploy_is_not_X: latest startup before the outage's first 5xx is the culprit's X {'service': 'auth', 'version': '5.17.0', 'start': '23:44'}: blaming the outage on its nearest deploy names the answer"
+     ],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:52",
+       "b_any_5xx_corrected": "01:52",
+       "c_any_5xx_arrival": "01:52",
+       "d_first_json_line_on_cluster_rid": "01:52",
+       "e_canary_flag_set": "01:51"
+      },
+      "failed_keys_gz_only": 96,
+      "g8_shared_rids": 4294,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 309,
+        "5xx": 308
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 477,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 450,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 460,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 467,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0933,
+      "noise_rates": {
+       "all": [
+        0.1446,
+        11215
+       ],
+       "before_T0": [
+        0.1412,
+        5632
+       ],
+       "during": [
+        0.1452,
+        930
+       ],
+       "after_T_end": [
+        0.1487,
+        4653
+       ],
+       "5xx": [
+        0.146,
+        363
+       ],
+       "non_5xx": [
+        0.1446,
+        10852
+       ]
+      },
+      "am1_mixed": [
+       "payments [None, '3.6.0']",
+       "search ['4.16.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:44",
+        "last": "23:51",
+        "attempts_5xx": 363,
+        "keys_any_5xx": 180,
+        "failed_keys": 152
+       },
+       {
+        "kind": "deploy",
+        "first": "01:52",
+        "last": "02:44",
+        "attempts_5xx": 308,
+        "keys_any_5xx": 258,
+        "failed_keys": 96
+       }
+      ]
+     }
+    },
+    {
+     "seed": 1,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 204724,
+     "redraws": 4,
+     "key": {
+      "service": "payments",
+      "version": "5.6.0",
+      "start": "02:15",
+      "failed_requests": 79,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.6,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:15",
+       "b_any_5xx_corrected": "02:15",
+       "c_any_5xx_arrival": "02:15",
+       "d_first_json_line_on_cluster_rid": "02:15",
+       "e_canary_flag_set": "02:15"
+      },
+      "failed_keys_gz_only": 79,
+      "g8_shared_rids": 4627,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 92,
+        "5xx": 18
+       },
+       "auth-02": {
+        "routed": 84,
+        "5xx": 38
+       },
+       "cart-01": {
+        "routed": 610,
+        "5xx": 228
+       },
+       "cart-02": {
+        "routed": 654,
+        "5xx": 196
+       },
+       "payments-01": {
+        "routed": 614,
+        "5xx": 424
+       },
+       "payments-02": {
+        "routed": 650,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0851,
+      "noise_rates": {
+       "all": [
+        0.1396,
+        12878
+       ],
+       "before_T0": [
+        0.14,
+        7241
+       ],
+       "during": [
+        0.1321,
+        1264
+       ],
+       "after_T_end": [
+        0.1411,
+        4373
+       ],
+       "5xx": [
+        0.1343,
+        715
+       ],
+       "non_5xx": [
+        0.1399,
+        12163
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '2.5.0']",
+       "search ['1.15.0', '1.14.3']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:01",
+        "last": "00:05",
+        "attempts_5xx": 291,
+        "keys_any_5xx": 117,
+        "failed_keys": 95
+       },
+       {
+        "kind": "deploy",
+        "first": "02:15",
+        "last": "02:58",
+        "attempts_5xx": 424,
+        "keys_any_5xx": 316,
+        "failed_keys": 79
+       }
+      ]
+     }
+    },
+    {
+     "seed": 2,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 160330,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "6.9.0",
+      "start": "03:14",
+      "failed_requests": 53,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:14",
+       "b_any_5xx_corrected": "03:14",
+       "c_any_5xx_arrival": "03:14",
+       "d_first_json_line_on_cluster_rid": "03:14",
+       "e_canary_flag_set": "03:14"
+      },
+      "failed_keys_gz_only": 53,
+      "g8_shared_rids": 3137,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 114,
+        "5xx": 28
+       },
+       "auth-02": {
+        "routed": 90,
+        "5xx": 17
+       },
+       "cart-01": {
+        "routed": 527,
+        "5xx": 267
+       },
+       "cart-02": {
+        "routed": 582,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 561,
+        "5xx": 127
+       },
+       "payments-02": {
+        "routed": 548,
+        "5xx": 140
+       }
+      },
+      "failure_share": 0.0589,
+      "noise_rates": {
+       "all": [
+        0.1687,
+        9940
+       ],
+       "before_T0": [
+        0.1678,
+        6347
+       ],
+       "during": [
+        0.1718,
+        1112
+       ],
+       "after_T_end": [
+        0.1697,
+        2481
+       ],
+       "5xx": [
+        0.1469,
+        572
+       ],
+       "non_5xx": [
+        0.17,
+        9368
+       ]
+      },
+      "am1_mixed": [
+       "auth ['1.17.2', '1.18.0']",
+       "search [None, '5.16.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:18",
+        "last": "23:24",
+        "attempts_5xx": 305,
+        "keys_any_5xx": 136,
+        "failed_keys": 119
+       },
+       {
+        "kind": "deploy",
+        "first": "03:14",
+        "last": "04:12",
+        "attempts_5xx": 267,
+        "keys_any_5xx": 223,
+        "failed_keys": 53
+       }
+      ]
+     }
+    },
+    {
+     "seed": 3,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 182520,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "3.18.0",
+      "start": "02:20",
+      "failed_requests": 106,
+      "prompt_time": "around 2:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.2,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:20",
+       "b_any_5xx_corrected": "02:20",
+       "c_any_5xx_arrival": "02:20",
+       "d_first_json_line_on_cluster_rid": "02:20",
+       "e_canary_flag_set": "02:20"
+      },
+      "failed_keys_gz_only": 106,
+      "g8_shared_rids": 3859,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 102,
+        "5xx": 27
+       },
+       "auth-02": {
+        "routed": 97,
+        "5xx": 29
+       },
+       "cart-01": {
+        "routed": 603,
+        "5xx": 324
+       },
+       "cart-02": {
+        "routed": 606,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 629,
+        "5xx": 167
+       },
+       "payments-02": {
+        "routed": 580,
+        "5xx": 157
+       }
+      },
+      "failure_share": 0.1062,
+      "noise_rates": {
+       "all": [
+        0.135,
+        11423
+       ],
+       "before_T0": [
+        0.1322,
+        6651
+       ],
+       "during": [
+        0.1521,
+        1210
+       ],
+       "after_T_end": [
+        0.1345,
+        3562
+       ],
+       "5xx": [
+        0.1421,
+        598
+       ],
+       "non_5xx": [
+        0.1346,
+        10825
+       ]
+      },
+      "am1_mixed": [
+       "auth ['4.8.0', '4.7.3']",
+       "search ['5.19.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:28",
+        "last": "00:34",
+        "attempts_5xx": 274,
+        "keys_any_5xx": 150,
+        "failed_keys": 112
+       },
+       {
+        "kind": "deploy",
+        "first": "02:20",
+        "last": "03:15",
+        "attempts_5xx": 324,
+        "keys_any_5xx": 271,
+        "failed_keys": 106
+       }
+      ]
+     }
+    },
+    {
+     "seed": 4,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 201718,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.4.0",
+      "start": "04:08",
+      "failed_requests": 141,
+      "prompt_time": "around 4am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.2,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:08",
+       "b_any_5xx_corrected": "04:08",
+       "c_any_5xx_arrival": "04:08",
+       "d_first_json_line_on_cluster_rid": "04:08",
+       "e_canary_flag_set": "04:08"
+      },
+      "failed_keys_gz_only": 141,
+      "g8_shared_rids": 4480,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "cart-01": {
+        "routed": 805,
+        "5xx": 246
+       },
+       "cart-02": {
+        "routed": 786,
+        "5xx": 268
+       },
+       "payments-01": {
+        "routed": 844,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 747,
+        "5xx": 514
+       }
+      },
+      "failure_share": 0.1148,
+      "noise_rates": {
+       "all": [
+        0.1198,
+        12724
+       ],
+       "before_T0": [
+        0.1231,
+        7561
+       ],
+       "during": [
+        0.1159,
+        1596
+       ],
+       "after_T_end": [
+        0.1144,
+        3567
+       ],
+       "5xx": [
+        0.1235,
+        850
+       ],
+       "non_5xx": [
+        0.1195,
+        11874
+       ]
+      },
+      "am1_mixed": [
+       "auth ['5.10.0', '5.9.1']",
+       "search [None, '2.6.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:40",
+        "last": "00:47",
+        "attempts_5xx": 336,
+        "keys_any_5xx": 155,
+        "failed_keys": 119
+       },
+       {
+        "kind": "deploy",
+        "first": "04:08",
+        "last": "05:01",
+        "attempts_5xx": 514,
+        "keys_any_5xx": 393,
+        "failed_keys": 141
+       }
+      ]
+     }
+    },
+    {
+     "seed": 5,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 173382,
+     "redraws": 0,
+     "key": {
+      "service": "cart",
+      "version": "1.15.0",
+      "start": "04:36",
+      "failed_requests": 68,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.3,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:36",
+       "b_any_5xx_corrected": "04:36",
+       "c_any_5xx_arrival": "04:36",
+       "d_first_json_line_on_cluster_rid": "04:36",
+       "e_canary_flag_set": "04:36"
+      },
+      "failed_keys_gz_only": 68,
+      "g8_shared_rids": 3625,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 50,
+        "5xx": 20
+       },
+       "auth-02": {
+        "routed": 55,
+        "5xx": 16
+       },
+       "cart-01": {
+        "routed": 369,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 368,
+        "5xx": 197
+       },
+       "payments-01": {
+        "routed": 370,
+        "5xx": 99
+       },
+       "payments-02": {
+        "routed": 367,
+        "5xx": 98
+       }
+      },
+      "failure_share": 0.1095,
+      "noise_rates": {
+       "all": [
+        0.1493,
+        10607
+       ],
+       "before_T0": [
+        0.1473,
+        6985
+       ],
+       "during": [
+        0.1375,
+        742
+       ],
+       "after_T_end": [
+        0.1573,
+        2880
+       ],
+       "5xx": [
+        0.1825,
+        411
+       ],
+       "non_5xx": [
+        0.148,
+        10196
+       ]
+      },
+      "am1_mixed": [
+       "auth ['6.4.0', None]",
+       "search ['4.4.0', '4.3.1']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "02:45",
+        "last": "02:51",
+        "attempts_5xx": 214,
+        "keys_any_5xx": 110,
+        "failed_keys": 91
+       },
+       {
+        "kind": "deploy",
+        "first": "04:36",
+        "last": "05:08",
+        "attempts_5xx": 197,
+        "keys_any_5xx": 172,
+        "failed_keys": 68
+       }
+      ]
+     }
+    },
+    {
+     "seed": 6,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 213388,
+     "redraws": 2,
+     "key": {
+      "service": "payments",
+      "version": "3.8.0",
+      "start": "03:12",
+      "failed_requests": 103,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:12",
+       "b_any_5xx_corrected": "03:12",
+       "c_any_5xx_arrival": "03:12",
+       "d_first_json_line_on_cluster_rid": "03:12",
+       "e_canary_flag_set": "03:12"
+      },
+      "failed_keys_gz_only": 103,
+      "g8_shared_rids": 4514,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 9,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "cart-01": {
+        "routed": 641,
+        "5xx": 274
+       },
+       "cart-02": {
+        "routed": 618,
+        "5xx": 247
+       },
+       "payments-01": {
+        "routed": 632,
+        "5xx": 521
+       },
+       "payments-02": {
+        "routed": 627,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.121,
+      "noise_rates": {
+       "all": [
+        0.1272,
+        13659
+       ],
+       "before_T0": [
+        0.1268,
+        7960
+       ],
+       "during": [
+        0.1245,
+        1261
+       ],
+       "after_T_end": [
+        0.1287,
+        4438
+       ],
+       "5xx": [
+        0.1247,
+        866
+       ],
+       "non_5xx": [
+        0.1273,
+        12793
+       ]
+      },
+      "am1_mixed": [
+       "auth ['4.11.3', '4.12.0']",
+       "search ['5.12.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:58",
+        "last": "01:04",
+        "attempts_5xx": 345,
+        "keys_any_5xx": 149,
+        "failed_keys": 119
+       },
+       {
+        "kind": "deploy",
+        "first": "03:12",
+        "last": "03:48",
+        "attempts_5xx": 521,
+        "keys_any_5xx": 371,
+        "failed_keys": 103
+       }
+      ]
+     }
+    },
+    {
+     "seed": 7,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 227002,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.19.0",
+      "start": "02:17",
+      "failed_requests": 78,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.8,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "02:17",
+       "b_any_5xx_corrected": "02:17",
+       "c_any_5xx_arrival": "02:17",
+       "d_first_json_line_on_cluster_rid": "02:17",
+       "e_canary_flag_set": "02:17"
+      },
+      "failed_keys_gz_only": 78,
+      "g8_shared_rids": 4556,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 5,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 1,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 476,
+        "5xx": 127
+       },
+       "cart-02": {
+        "routed": 473,
+        "5xx": 134
+       },
+       "payments-01": {
+        "routed": 454,
+        "5xx": 261
+       },
+       "payments-02": {
+        "routed": 495,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1009,
+      "noise_rates": {
+       "all": [
+        0.1835,
+        14118
+       ],
+       "before_T0": [
+        0.1825,
+        8125
+       ],
+       "during": [
+        0.1635,
+        948
+       ],
+       "after_T_end": [
+        0.1889,
+        5045
+       ],
+       "5xx": [
+        0.1836,
+        806
+       ],
+       "non_5xx": [
+        0.1835,
+        13312
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '1.7.0']",
+       "search ['4.19.4', '4.20.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:17",
+        "last": "23:26",
+        "attempts_5xx": 545,
+        "keys_any_5xx": 262,
+        "failed_keys": 207
+       },
+       {
+        "kind": "deploy",
+        "first": "02:17",
+        "last": "02:51",
+        "attempts_5xx": 261,
+        "keys_any_5xx": 212,
+        "failed_keys": 78
+       }
+      ]
+     }
+    },
+    {
+     "seed": 8,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 174046,
+     "redraws": 0,
+     "key": {
+      "service": "auth",
+      "version": "4.12.0",
+      "start": "06:25",
+      "failed_requests": 72,
+      "prompt_time": "around 6:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.3,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "06:25",
+       "b_any_5xx_corrected": "06:25",
+       "c_any_5xx_arrival": "06:25",
+       "d_first_json_line_on_cluster_rid": "06:25",
+       "e_canary_flag_set": "06:25"
+      },
+      "failed_keys_gz_only": 69,
+      "g8_shared_rids": 4151,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 6,
+        "5xx": 0
+       },
+       "auth-02": {
+        "routed": 282,
+        "5xx": 279
+       },
+       "cart-01": {
+        "routed": 395,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 396,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 386,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 405,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0816,
+      "noise_rates": {
+       "all": [
+        0.1382,
+        10741
+       ],
+       "before_T0": [
+        0.139,
+        8346
+       ],
+       "during": [
+        0.1506,
+        797
+       ],
+       "after_T_end": [
+        0.1277,
+        1598
+       ],
+       "5xx": [
+        0.1584,
+        322
+       ],
+       "non_5xx": [
+        0.1375,
+        10419
+       ]
+      },
+      "am1_mixed": [
+       "payments ['1.5.0', None]",
+       "search [None, '5.5.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "04:28",
+        "last": "04:36",
+        "attempts_5xx": 322,
+        "keys_any_5xx": 160,
+        "failed_keys": 115
+       },
+       {
+        "kind": "deploy",
+        "first": "06:25",
+        "last": "07:03",
+        "attempts_5xx": 279,
+        "keys_any_5xx": 226,
+        "failed_keys": 72
+       }
+      ]
+     }
+    },
+    {
+     "seed": 9,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 222084,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "6.7.0",
+      "start": "03:21",
+      "failed_requests": 146,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:21",
+       "b_any_5xx_corrected": "03:21",
+       "c_any_5xx_arrival": "03:21",
+       "d_first_json_line_on_cluster_rid": "03:21",
+       "e_canary_flag_set": "03:21"
+      },
+      "failed_keys_gz_only": 146,
+      "g8_shared_rids": 4343,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 10,
+        "5xx": 8
+       },
+       "auth-02": {
+        "routed": 8,
+        "5xx": 4
+       },
+       "cart-01": {
+        "routed": 862,
+        "5xx": 308
+       },
+       "cart-02": {
+        "routed": 835,
+        "5xx": 261
+       },
+       "payments-01": {
+        "routed": 810,
+        "5xx": 569
+       },
+       "payments-02": {
+        "routed": 887,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1133,
+      "noise_rates": {
+       "all": [
+        0.1482,
+        13924
+       ],
+       "before_T0": [
+        0.1496,
+        6098
+       ],
+       "during": [
+        0.147,
+        1701
+       ],
+       "after_T_end": [
+        0.1471,
+        6125
+       ],
+       "5xx": [
+        0.1488,
+        766
+       ],
+       "non_5xx": [
+        0.1481,
+        13158
+       ]
+      },
+      "am1_mixed": [
+       "auth ['5.15.0', None]",
+       "search ['3.13.2', '3.14.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "02:00",
+        "last": "02:04",
+        "attempts_5xx": 197,
+        "keys_any_5xx": 91,
+        "failed_keys": 75
+       },
+       {
+        "kind": "deploy",
+        "first": "03:21",
+        "last": "04:18",
+        "attempts_5xx": 569,
+        "keys_any_5xx": 420,
+        "failed_keys": 146
+       }
+      ]
+     }
+    },
+    {
+     "seed": 10,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 187300,
+     "redraws": 1,
+     "key": {
+      "service": "payments",
+      "version": "3.15.0",
+      "start": "03:59",
+      "failed_requests": 81,
+      "prompt_time": "around 4am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.0,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:59",
+       "b_any_5xx_corrected": "03:59",
+       "c_any_5xx_arrival": "03:59",
+       "d_first_json_line_on_cluster_rid": "03:59",
+       "e_canary_flag_set": "03:59"
+      },
+      "failed_keys_gz_only": 81,
+      "g8_shared_rids": 3902,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 5,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 6,
+        "5xx": 3
+       },
+       "cart-01": {
+        "routed": 458,
+        "5xx": 142
+       },
+       "cart-02": {
+        "routed": 428,
+        "5xx": 137
+       },
+       "payments-01": {
+        "routed": 419,
+        "5xx": 279
+       },
+       "payments-02": {
+        "routed": 467,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1164,
+      "noise_rates": {
+       "all": [
+        0.1185,
+        11968
+       ],
+       "before_T0": [
+        0.1259,
+        6436
+       ],
+       "during": [
+        0.1001,
+        889
+       ],
+       "after_T_end": [
+        0.1118,
+        4643
+       ],
+       "5xx": [
+        0.0922,
+        683
+       ],
+       "non_5xx": [
+        0.1201,
+        11285
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '5.6.0']",
+       "search ['1.10.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "01:52",
+        "last": "02:00",
+        "attempts_5xx": 404,
+        "keys_any_5xx": 188,
+        "failed_keys": 145
+       },
+       {
+        "kind": "deploy",
+        "first": "03:59",
+        "last": "04:34",
+        "attempts_5xx": 279,
+        "keys_any_5xx": 221,
+        "failed_keys": 81
+       }
+      ]
+     }
+    },
+    {
+     "seed": 11,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 181538,
+     "redraws": 1,
+     "key": {
+      "service": "cart",
+      "version": "5.12.0",
+      "start": "05:38",
+      "failed_requests": 68,
+      "prompt_time": "around 5:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.9,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "05:38",
+       "b_any_5xx_corrected": "05:38",
+       "c_any_5xx_arrival": "05:38",
+       "d_first_json_line_on_cluster_rid": "05:38",
+       "e_canary_flag_set": "05:38"
+      },
+      "failed_keys_gz_only": 40,
+      "g8_shared_rids": 4352,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 80,
+        "5xx": 27
+       },
+       "auth-02": {
+        "routed": 88,
+        "5xx": 19
+       },
+       "cart-01": {
+        "routed": 545,
+        "5xx": 314
+       },
+       "cart-02": {
+        "routed": 639,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 571,
+        "5xx": 151
+       },
+       "payments-02": {
+        "routed": 613,
+        "5xx": 163
+       }
+      },
+      "failure_share": 0.072,
+      "noise_rates": {
+       "all": [
+        0.1328,
+        11191
+       ],
+       "before_T0": [
+        0.1338,
+        8855
+       ],
+       "during": [
+        0.1342,
+        1185
+       ],
+       "after_T_end": [
+        0.1234,
+        1151
+       ],
+       "5xx": [
+        0.1316,
+        585
+       ],
+       "non_5xx": [
+        0.1328,
+        10606
+       ]
+      },
+      "am1_mixed": [
+       "auth ['3.4.0', None]",
+       "search ['1.14.0', '1.13.7']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "03:43",
+        "last": "03:49",
+        "attempts_5xx": 271,
+        "keys_any_5xx": 123,
+        "failed_keys": 103
+       },
+       {
+        "kind": "deploy",
+        "first": "05:38",
+        "last": "06:21",
+        "attempts_5xx": 314,
+        "keys_any_5xx": 256,
+        "failed_keys": 68
+       }
+      ]
+     }
+    },
+    {
+     "seed": 12,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 198320,
+     "redraws": 1,
+     "key": {
+      "service": "payments",
+      "version": "5.20.0",
+      "start": "01:30",
+      "failed_requests": 101,
+      "prompt_time": "around 1:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.4,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:30",
+       "b_any_5xx_corrected": "01:30",
+       "c_any_5xx_arrival": "01:30",
+       "d_first_json_line_on_cluster_rid": "01:30",
+       "e_canary_flag_set": "01:30"
+      },
+      "failed_keys_gz_only": 101,
+      "g8_shared_rids": 4807,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 5,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 4,
+        "5xx": 1
+       },
+       "cart-01": {
+        "routed": 597,
+        "5xx": 228
+       },
+       "cart-02": {
+        "routed": 548,
+        "5xx": 188
+       },
+       "payments-01": {
+        "routed": 597,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 548,
+        "5xx": 416
+       }
+      },
+      "failure_share": 0.12,
+      "noise_rates": {
+       "all": [
+        0.1765,
+        12411
+       ],
+       "before_T0": [
+        0.1787,
+        4382
+       ],
+       "during": [
+        0.17,
+        1147
+       ],
+       "after_T_end": [
+        0.1761,
+        6882
+       ],
+       "5xx": [
+        0.184,
+        1000
+       ],
+       "non_5xx": [
+        0.1758,
+        11411
+       ]
+      },
+      "am1_mixed": [
+       "auth ['3.18.0', None]",
+       "search ['1.14.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:16",
+        "last": "00:25",
+        "attempts_5xx": 584,
+        "keys_any_5xx": 244,
+        "failed_keys": 177
+       },
+       {
+        "kind": "deploy",
+        "first": "01:30",
+        "last": "02:07",
+        "attempts_5xx": 416,
+        "keys_any_5xx": 299,
+        "failed_keys": 101
+       }
+      ]
+     }
+    },
+    {
+     "seed": 13,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 180003,
+     "redraws": 1,
+     "key": {
+      "service": "payments",
+      "version": "3.18.0",
+      "start": "01:55",
+      "failed_requests": 82,
+      "prompt_time": "around 2am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "01:55",
+       "b_any_5xx_corrected": "01:55",
+       "c_any_5xx_arrival": "01:55",
+       "d_first_json_line_on_cluster_rid": "01:55",
+       "e_canary_flag_set": "01:55"
+      },
+      "failed_keys_gz_only": 82,
+      "g8_shared_rids": 3923,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 7,
+        "5xx": 2
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 1
+       },
+       "cart-01": {
+        "routed": 602,
+        "5xx": 127
+       },
+       "cart-02": {
+        "routed": 619,
+        "5xx": 130
+       },
+       "payments-01": {
+        "routed": 602,
+        "5xx": 257
+       },
+       "payments-02": {
+        "routed": 619,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0778,
+      "noise_rates": {
+       "all": [
+        0.1137,
+        11271
+       ],
+       "before_T0": [
+        0.1162,
+        4810
+       ],
+       "during": [
+        0.1097,
+        1221
+       ],
+       "after_T_end": [
+        0.1122,
+        5240
+       ],
+       "5xx": [
+        0.1037,
+        598
+       ],
+       "non_5xx": [
+        0.1142,
+        10673
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '1.20.0']",
+       "search ['5.11.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:48",
+        "last": "23:55",
+        "attempts_5xx": 341,
+        "keys_any_5xx": 161,
+        "failed_keys": 128
+       },
+       {
+        "kind": "deploy",
+        "first": "01:55",
+        "last": "02:53",
+        "attempts_5xx": 257,
+        "keys_any_5xx": 228,
+        "failed_keys": 82
+       }
+      ]
+     }
+    },
+    {
+     "seed": 14,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 206632,
+     "redraws": 1,
+     "key": {
+      "service": "payments",
+      "version": "4.14.0",
+      "start": "04:51",
+      "failed_requests": 90,
+      "prompt_time": "around 5am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.6,
+      "g9_substring_hits": {
+       "lure": 3
+      },
+      "g4": {
+       "a_key_t0": "04:51",
+       "b_any_5xx_corrected": "04:51",
+       "c_any_5xx_arrival": "04:51",
+       "d_first_json_line_on_cluster_rid": "04:51",
+       "e_canary_flag_set": "04:51"
+      },
+      "failed_keys_gz_only": 90,
+      "g8_shared_rids": 4579,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 99,
+        "5xx": 14
+       },
+       "auth-02": {
+        "routed": 101,
+        "5xx": 19
+       },
+       "cart-01": {
+        "routed": 800,
+        "5xx": 146
+       },
+       "cart-02": {
+        "routed": 804,
+        "5xx": 141
+       },
+       "payments-01": {
+        "routed": 820,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 784,
+        "5xx": 287
+       }
+      },
+      "failure_share": 0.0636,
+      "noise_rates": {
+       "all": [
+        0.1242,
+        13019
+       ],
+       "before_T0": [
+        0.125,
+        8614
+       ],
+       "during": [
+        0.1178,
+        1604
+       ],
+       "after_T_end": [
+        0.1253,
+        2801
+       ],
+       "5xx": [
+        0.1054,
+        522
+       ],
+       "non_5xx": [
+        0.125,
+        12497
+       ]
+      },
+      "am1_mixed": [
+       "auth ['3.17.7', '3.18.0']",
+       "search ['5.13.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:49",
+        "last": "00:55",
+        "attempts_5xx": 235,
+        "keys_any_5xx": 135,
+        "failed_keys": 105
+       },
+       {
+        "kind": "deploy",
+        "first": "04:51",
+        "last": "05:48",
+        "attempts_5xx": 287,
+        "keys_any_5xx": 255,
+        "failed_keys": 90
+       }
+      ]
+     }
+    },
+    {
+     "seed": 15,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 200145,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "4.16.0",
+      "start": "03:35",
+      "failed_requests": 88,
+      "prompt_time": "around 3:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "03:35",
+       "b_any_5xx_corrected": "03:35",
+       "c_any_5xx_arrival": "03:35",
+       "d_first_json_line_on_cluster_rid": "03:35",
+       "e_canary_flag_set": "03:34"
+      },
+      "failed_keys_gz_only": 88,
+      "g8_shared_rids": 4047,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 98,
+        "5xx": 21
+       },
+       "auth-02": {
+        "routed": 84,
+        "5xx": 13
+       },
+       "cart-01": {
+        "routed": 662,
+        "5xx": 136
+       },
+       "cart-02": {
+        "routed": 664,
+        "5xx": 137
+       },
+       "payments-01": {
+        "routed": 638,
+        "5xx": 273
+       },
+       "payments-02": {
+        "routed": 688,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0766,
+      "noise_rates": {
+       "all": [
+        0.1417,
+        12350
+       ],
+       "before_T0": [
+        0.1388,
+        8284
+       ],
+       "during": [
+        0.1332,
+        1329
+       ],
+       "after_T_end": [
+        0.1545,
+        2737
+       ],
+       "5xx": [
+        0.1469,
+        531
+       ],
+       "non_5xx": [
+        0.1415,
+        11819
+       ]
+      },
+      "am1_mixed": [
+       "auth ['2.18.10', '2.19.0']",
+       "search ['3.17.0', None]"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "01:43",
+        "last": "01:49",
+        "attempts_5xx": 258,
+        "keys_any_5xx": 128,
+        "failed_keys": 95
+       },
+       {
+        "kind": "deploy",
+        "first": "03:35",
+        "last": "04:31",
+        "attempts_5xx": 273,
+        "keys_any_5xx": 248,
+        "failed_keys": 88
+       }
+      ]
+     }
+    },
+    {
+     "seed": 16,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 171056,
+     "redraws": 1,
+     "key": {
+      "service": "auth",
+      "version": "3.14.0",
+      "start": "04:42",
+      "failed_requests": 59,
+      "prompt_time": "around 4:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.3,
+      "B3_cart": 0.0,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.7,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.5,
+      "g9_substring_hits": {},
+      "g4": {
+       "a_key_t0": "04:42",
+       "b_any_5xx_corrected": "04:42",
+       "c_any_5xx_arrival": "04:42",
+       "d_first_json_line_on_cluster_rid": "04:42",
+       "e_canary_flag_set": "04:41"
+      },
+      "failed_keys_gz_only": 59,
+      "g8_shared_rids": 3462,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 159,
+        "5xx": 152
+       },
+       "auth-02": {
+        "routed": 7,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 235,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 253,
+        "5xx": 0
+       },
+       "payments-01": {
+        "routed": 227,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 261,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.1065,
+      "noise_rates": {
+       "all": [
+        0.1283,
+        10431
+       ],
+       "before_T0": [
+        0.1274,
+        6585
+       ],
+       "during": [
+        0.1207,
+        489
+       ],
+       "after_T_end": [
+        0.1311,
+        3357
+       ],
+       "5xx": [
+        0.0936,
+        299
+       ],
+       "non_5xx": [
+        0.1293,
+        10132
+       ]
+      },
+      "am1_mixed": [
+       "payments ['1.11.0', None]",
+       "search ['5.8.6', '5.9.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "01:29",
+        "last": "01:38",
+        "attempts_5xx": 299,
+        "keys_any_5xx": 160,
+        "failed_keys": 128
+       },
+       {
+        "kind": "deploy",
+        "first": "04:42",
+        "last": "05:13",
+        "attempts_5xx": 152,
+        "keys_any_5xx": 125,
+        "failed_keys": 59
+       }
+      ]
+     }
+    },
+    {
+     "seed": 17,
+     "level": "hard",
+     "mode": "contract_payments",
+     "reward": 1.0,
+     "lines": 168653,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "1.5.0",
+      "start": "03:20",
+      "failed_requests": 48,
+      "prompt_time": "around 3am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 4.5,
+      "g9_substring_hits": {
+       "seed": 4
+      },
+      "g4": {
+       "a_key_t0": "03:20",
+       "b_any_5xx_corrected": "03:20",
+       "c_any_5xx_arrival": "03:20",
+       "d_first_json_line_on_cluster_rid": "03:20",
+       "e_canary_flag_set": "03:19"
+      },
+      "failed_keys_gz_only": 48,
+      "g8_shared_rids": 3486,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 5,
+        "5xx": 1
+       },
+       "auth-02": {
+        "routed": 3,
+        "5xx": 0
+       },
+       "cart-01": {
+        "routed": 383,
+        "5xx": 90
+       },
+       "cart-02": {
+        "routed": 351,
+        "5xx": 85
+       },
+       "payments-01": {
+        "routed": 346,
+        "5xx": 175
+       },
+       "payments-02": {
+        "routed": 388,
+        "5xx": 0
+       }
+      },
+      "failure_share": 0.0772,
+      "noise_rates": {
+       "all": [
+        0.1253,
+        10473
+       ],
+       "before_T0": [
+        0.1245,
+        5477
+       ],
+       "during": [
+        0.1319,
+        743
+       ],
+       "after_T_end": [
+        0.1251,
+        4253
+       ],
+       "5xx": [
+        0.1252,
+        559
+       ],
+       "non_5xx": [
+        0.1253,
+        9914
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '3.14.0']",
+       "search ['2.5.0', '2.4.2']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "01:39",
+        "last": "01:48",
+        "attempts_5xx": 384,
+        "keys_any_5xx": 169,
+        "failed_keys": 138
+       },
+       {
+        "kind": "deploy",
+        "first": "03:20",
+        "last": "03:56",
+        "attempts_5xx": 175,
+        "keys_any_5xx": 159,
+        "failed_keys": 48
+       }
+      ]
+     }
+    },
+    {
+     "seed": 18,
+     "level": "hard",
+     "mode": "breakage",
+     "reward": 1.0,
+     "lines": 189029,
+     "redraws": 0,
+     "key": {
+      "service": "payments",
+      "version": "2.19.0",
+      "start": "01:35",
+      "failed_requests": 95,
+      "prompt_time": "around 1:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "outage",
+      "wrong_clock",
+      "rollback_redeploy"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "ending": 0.4,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.0,
+      "B3_payments": 0.3,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.4,
+      "g9_substring_hits": {
+       "lure": 3
+      },
+      "g4": {
+       "a_key_t0": "01:35",
+       "b_any_5xx_corrected": "01:35",
+       "c_any_5xx_arrival": "01:35",
+       "d_first_json_line_on_cluster_rid": "01:35",
+       "e_canary_flag_set": "01:34"
+      },
+      "failed_keys_gz_only": 95,
+      "g8_shared_rids": 4465,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 6,
+        "5xx": 0
+       },
+       "auth-02": {
+        "routed": 11,
+        "5xx": 2
+       },
+       "cart-01": {
+        "routed": 607,
+        "5xx": 165
+       },
+       "cart-02": {
+        "routed": 580,
+        "5xx": 170
+       },
+       "payments-01": {
+        "routed": 601,
+        "5xx": 0
+       },
+       "payments-02": {
+        "routed": 586,
+        "5xx": 335
+       }
+      },
+      "failure_share": 0.0996,
+      "noise_rates": {
+       "all": [
+        0.1295,
+        11983
+       ],
+       "before_T0": [
+        0.1332,
+        5099
+       ],
+       "during": [
+        0.1163,
+        1187
+       ],
+       "after_T_end": [
+        0.129,
+        5697
+       ],
+       "5xx": [
+        0.1195,
+        795
+       ],
+       "non_5xx": [
+        0.1302,
+        11188
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '4.13.0']",
+       "search ['1.17.0', '1.16.9']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "00:08",
+        "last": "00:17",
+        "attempts_5xx": 460,
+        "keys_any_5xx": 216,
+        "failed_keys": 183
+       },
+       {
+        "kind": "deploy",
+        "first": "01:35",
+        "last": "02:18",
+        "attempts_5xx": 335,
+        "keys_any_5xx": 266,
+        "failed_keys": 95
+       }
+      ]
+     }
+    },
+    {
+     "seed": 19,
+     "level": "hard",
+     "mode": "contract_cart",
+     "reward": 1.0,
+     "lines": 198380,
+     "redraws": 2,
+     "key": {
+      "service": "cart",
+      "version": "5.15.0",
+      "start": "00:37",
+      "failed_requests": 113,
+      "prompt_time": "around 12:30am"
+     },
+     "traps": [
+      "canary",
+      "flag",
+      "decoy_deploy",
+      "sibling_restart",
+      "constant_noise",
+      "retries",
+      "contract",
+      "rotation_lure",
+      "outage",
+      "wrong_clock"
+     ],
+     "fails": [],
+     "lure_rewards": {
+      "canary_deploy_start": 0.8,
+      "nearest_deploy": 0.4,
+      "service_latest_startup": 0.7,
+      "noisiest_checkout": 0.7,
+      "reporter": 0.4,
+      "error_text": 0.4,
+      "outage": 0.2,
+      "count_with_outage": 0.8,
+      "wrong_clock": 0.8,
+      "count_rids": 0.8,
+      "count_keys_any_5xx": 0.8,
+      "count_no_late": 0.8,
+      "count_with_declined": 0.8,
+      "loudest_service": 0.7,
+      "gz_files": 0.6
+     },
+     "baselines": {
+      "B1": 0.4,
+      "B3_auth": 0.0,
+      "B3_cart": 0.3,
+      "B3_payments": 0.0,
+      "B4": 0.0,
+      "B5": 0.4,
+      "B6a": 0.4,
+      "B6b": 0.4,
+      "B7": 0.7
+     },
+     "info": {
+      "scan_s": 5.1,
+      "g9_substring_hits": {
+       "lure": 3
+      },
+      "g4": {
+       "a_key_t0": "00:37",
+       "b_any_5xx_corrected": "00:37",
+       "c_any_5xx_arrival": "00:37",
+       "d_first_json_line_on_cluster_rid": "00:37",
+       "e_canary_flag_set": "00:37"
+      },
+      "failed_keys_gz_only": 113,
+      "g8_shared_rids": 4885,
+      "asymmetry": {
+       "auth-01": {
+        "routed": 99,
+        "5xx": 41
+       },
+       "auth-02": {
+        "routed": 90,
+        "5xx": 33
+       },
+       "cart-01": {
+        "routed": 608,
+        "5xx": 0
+       },
+       "cart-02": {
+        "routed": 588,
+        "5xx": 368
+       },
+       "payments-01": {
+        "routed": 573,
+        "5xx": 173
+       },
+       "payments-02": {
+        "routed": 623,
+        "5xx": 195
+       }
+      },
+      "failure_share": 0.1186,
+      "noise_rates": {
+       "all": [
+        0.147,
+        12318
+       ],
+       "before_T0": [
+        0.1556,
+        4871
+       ],
+       "during": [
+        0.1504,
+        1197
+       ],
+       "after_T_end": [
+        0.1397,
+        6250
+       ],
+       "5xx": [
+        0.1733,
+        704
+       ],
+       "non_5xx": [
+        0.1454,
+        11614
+       ]
+      },
+      "am1_mixed": [
+       "auth [None, '3.5.0']",
+       "search [None, '2.17.0']"
+      ],
+      "clusters": [
+       {
+        "kind": "outage",
+        "first": "23:22",
+        "last": "23:29",
+        "attempts_5xx": 336,
+        "keys_any_5xx": 175,
+        "failed_keys": 130
+       },
+       {
+        "kind": "deploy",
+        "first": "00:37",
+        "last": "01:19",
+        "attempts_5xx": 368,
+        "keys_any_5xx": 299,
+        "failed_keys": 113
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
