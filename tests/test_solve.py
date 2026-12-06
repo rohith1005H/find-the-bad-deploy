@@ -290,7 +290,7 @@ def test_contract_cart_hard(tmp_path):
 
     # first affected attempt: through the slow gw-02 (printed 00:25:10), its key never retries
     n.checkout(hm("00:30:10"), cause=lambda t, h: "contract_cart", r=0, hops0=("gw-02", "auth-02", "cart-02", "payments-01"))
-    n.traffic(hm("00:30:30"), hm("00:42"), 8, cause, r=0.6, f=0.2)
+    n.traffic(hm("00:30:30"), hm("00:42"), 3, cause, r=0.6, f=0.2)  # dense enough for the 25 failure floor (G13)
     background(n, end, [(hm("22:55"), hm("22:59")), (hm("00:30"), hm("00:42"))])
     count, start, rescued = n.expected()
     notes, out = solve(n, tmp_path)
@@ -332,7 +332,7 @@ def test_contract_payments_silent(tmp_path):
 
     n.checkout(hm("00:30:10"), cause=lambda t, h: "contract_payments", r=0,
                hops0=("gw-01", "auth-01", "cart-02", "payments-01"))
-    n.traffic(hm("00:30:30"), hm("00:42"), 8, cause, r=0.6, f=0.2)
+    n.traffic(hm("00:30:30"), hm("00:42"), 3, cause, r=0.6, f=0.2)  # dense enough for the 25 failure floor (G13)
     background(n, end, [(hm("00:30"), hm("00:42"))])
     count, start, rescued = n.expected()
     notes, out = solve(n, tmp_path)
@@ -385,6 +385,17 @@ def test_generated_expert_night(tmp_path):
     assert out == {f: key[f] for f in out}, notes
     assert [u for u, c in notes["clients"].items() if c["excluded"]] == [key["client_burst"]["user_agent"]]
     assert notes["clock"][key["culprit"]["canary_host"]]["wrong_clock"]  # AM2.2 is on for seed 3
+    # AM3: the bad host is picked by purity across the cross table, which matches the key's cells; the freshly
+    # deployed decoy host carries most failures but its sibling carries some too, so it does not qualify
+    dc = next(c for c in notes["clusters"] if c["verdict"].startswith("answer"))
+    assert dc["qualifying_hosts"] == [key["culprit"]["canary_host"]]
+    ct, sv = key["cross_table"], {"cart": 0, "payments": 1}
+    for cell in ct["cells"]:
+        hs = {ct["decoy_service"]: cell["decoy_host"], ct["culprit_service"]: cell["culprit_host"]}
+        name = " x ".join(sorted(hs.values(), key=lambda h: sv[h.split("-")[0]]))
+        assert (dc["cross_table"][f"{name} failed"], dc["cross_table"][f"{name} ok"]) == (cell["failed"], cell["ok"])
+    new, old = key["decoy"]["host"], key["decoy"]["old_host"]
+    assert dc["hosts"][new]["5xx"] >= 0.7 * dc["attempts_5xx"] and dc["hosts"][old]["5xx"] >= 12
 
 
 def test_validator_leak_words_are_whole_words():

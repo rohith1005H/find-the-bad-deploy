@@ -6,7 +6,7 @@
 Per night: generate twice in a child process (determinism, seconds, peak RSS), lint every line,
 then read the night a second time from the printed logs alone (clock offsets, attempts, keys,
 routing, clusters, canary host) and compare every fact the key states against that reading.
-Every guarantee of SPEC.next.md section 7 (plus AM1, and AM2 on expert) is a named check; lures and baselines are
+Every guarantee of SPEC.next.md section 7 (plus AM1, and AM2 and AM3 on expert) is a named check; lures and baselines are
 graded through grader.py; solve.py must score 1.0. At most 2 nights on disk at a time, in temp
 dirs under /tmp, removed after. Exit code 1 if any hard check fails.
 """
@@ -18,6 +18,7 @@ import ast
 import gzip
 import hashlib
 import json
+import random
 import re
 import shutil
 import statistics
@@ -54,7 +55,7 @@ FLAGS = {"auth": ["auth.token_v2", "auth.session_refresh", "auth.login_captcha"]
          "notify": ["notify.receipt_v3", "notify.smtp_batch", "notify.sms_fallback"]}
 UNRELEASED = {"auth": "auth.passkeys", "cart": "cart.gift_wrap", "payments": "payments.bnpl",
               "search": "search.vector_recall", "notify": "notify.whatsapp"}
-HARD = ("hard", "expert")  # expert = hard plus AM2
+HARD = ("hard", "expert")  # expert = hard plus AM2 and AM3
 TRAP_ORDER = ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise", "retries", "contract",
               "rotation_lure", "outage", "wrong_clock", "rollback_redeploy"]
 V1_CULPRIT = {"DB_POOL_TIMEOUT", "TOKEN_VERIFY_FAILED", "CART_DECODE_FAILED", "PSP_AUTH_FAILED"}
@@ -138,13 +139,23 @@ BYTES = {402: 143, 404: 153, 401: 61, 429: 72, 500: 96, 502: 112, 503: 104, 504:
 FLAG_RE = re.compile(r"flag (\S+) (?:(loaded|set) pct=(\d+)|(ignored): unknown flag) \(rev (\d+)\)")
 ROT_RE = re.compile(rf"signing key rotated: kid (kid-[0-9a-f]{{4}}) active, kid (kid-[0-9a-f]{{4}}) accepted until ({TIME})")
 LEAKS = ["seed", "trap", "culprit", "innocent", "lure", "answer", "bad deploy", "incident",
-         "canary", "outage", "sibling", "decoy", "noise", "burst", "transient", "partner", "shared"]
+         "canary", "outage", "sibling", "decoy", "noise", "burst", "transient", "partner", "shared",
+         "affinity", "affine"]
 # G9: whole words (plural too), case insensitive, so "failure" does not trip "lure".
 LEAK_RE = re.compile(r"\b(" + "|".join(LEAKS) + r")s?\b", re.I)
 # AM2.1b: the partner clients (name -> gateway user agent); AM2.1c: `client` values of ordinary checkouts
 PARTNERS = {"brindle-orders": "BrindleOrders/2.4.1 python-httpx/0.27.0", "quillmart-sync": "QuillmartSync/1.9.3 okhttp/4.12.0",
             "orbisell-connect": "Orbisell-Connect/3.0.7 Go-http-client/1.1", "tessaly-feed": "TessalyFeed/5.2.0 Java/17.0.9"}
 APP_CLIENTS = {"web", "ios", "android"}
+# AM3 (expert): shop wide flag names (no service in them), snapshot lines, integration clients on `client=api`
+GENERIC_FLAGS = ["amber_banner", "cobalt", "festive_theme", "juniper", "lotus_v2", "marigold", "monsoon_sale",
+                 "nimbus", "orchid_v3", "pebble", "quartz_v2", "saffron"]
+SNAP_RE = re.compile(r"config snapshot (applied|loaded) \(rev (\d+)\): (.+)")
+SVC_WORD = re.compile(r"auth|cart|payment|search|notify")
+INTEGRATIONS = ["KestrelCommerce/1.8.2 python-httpx/0.27.2", "LoomlyShop/4.0.1 Apache-HttpClient/4.5.14",
+                "Parcelwise/2.2.0 node-fetch/3.3.2", "MerchantryBridge/0.9.7 Go-http-client/1.1",
+                "ShopgridAgent/3.4.4 axios/1.6.8"]
+JSON_HOSTS = [h for s, hs in HOSTS.items() if s != "gateway" for h in hs]
 FILE_NAME = re.compile(r"^(.+?)\.log(?:\.(\d+))?(\.gz)?$")
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 TIE = ["payments", "cart", "auth", "notify", "search"]  # B4 tie order
@@ -323,7 +334,7 @@ def check_json(o: dict, raw: str, svc: str, host: str, lint: Lint, where: str):
         else:
             cl = ["client"] if "client" in o else []
             want = ["rid", *idem, *cl, "op", "status", "dur_ms"] + (["peer"] if "peer" in o else []) + ["err", "error_code"]
-            if cl and (not idem or o["client"] not in APP_CLIENTS | set(PARTNERS)):
+            if cl and (not idem or o["client"] not in APP_CLIENTS | set(PARTNERS) | {"api"}):
                 lint("client field without idem or unknown value", where)
             if extra != want:
                 lint("request problem line shape", where)
@@ -356,6 +367,17 @@ def check_json(o: dict, raw: str, svc: str, host: str, lint: Lint, where: str):
         if fm[1] not in FLAGS[svc] + [UNRELEASED[svc]]:
             lint("flag name not of this service", where)
         if fm[3] is not None and int(fm[3]) not in (0, 5, 10, 25, 50, 100):
+            lint("flag pct not in {0,5,10,25,50,100}", where)
+    elif o["logger"] == "config" and (sm := SNAP_RE.fullmatch(msg)):  # AM3.3 (expert only, checked in s_flags)
+        items = [re.fullmatch(r"(\w+) pct=(\d+)", it) for it in sm[3].split(", ")]
+        if extra or o["level"] != "info" or not all(items):
+            return lint("snapshot line shape", where)
+        names = [m[1] for m in items]
+        if any(nm not in GENERIC_FLAGS for nm in names) or SVC_WORD.search(sm[3]):
+            lint("snapshot flag name off the shop list or naming a service", where)
+        if (len(names) != 1) if sm[1] == "applied" else (names != GENERIC_FLAGS):
+            lint("snapshot line flag count/order", where)
+        if any(int(m[2]) not in (0, 5, 10, 25, 50, 100) for m in items):
             lint("flag pct not in {0,5,10,25,50,100}", where)
     elif o["logger"] == "token" and svc == "auth" and ROT_RE.fullmatch(msg):
         if extra or o["level"] != "info":
@@ -396,9 +418,9 @@ def check_gateway(m, lint: Lint, where: str):
             want = "https://shop.example.in/cart" if checkout else "https://shop.example.in/"
             if ref != want:
                 lint("web UA referer", where)
-        elif ua in PARTNERS.values():
+        elif ua in PARTNERS.values() or ua in INTEGRATIONS:
             if ref != "-" or not checkout:
-                lint("partner UA with referer or off checkout", where)
+                lint("partner/integration UA with referer or off checkout", where)
         else:
             lint("unknown non-bot UA", where)
     if status == 200:
@@ -420,7 +442,7 @@ def scan(logs: Path) -> tuple[SimpleNamespace, Lint]:
         partner={},  # rid -> printed time of payments/notify/search ok lines (clock reading)
         search_rids={},  # rid -> time (G8)
         lines=Counter(), warn_err=Counter(), err_idem=Counter(), startups=[], shutdowns=[], flags=[], rotations=[],
-        pid_last={}, problems=[], leaks=Counter(), leaks_substring=Counter(), non_checkout_5xx_bad=0,
+        pid_last={}, problems=[], leaks=Counter(), listening=[], leaks_substring=Counter(), non_checkout_5xx_bad=0,
         ua_versions=set(), files=[], idem_code_lines=0, idem_code_client=Counter(),
     )
     if sorted(d.name for d in logs.iterdir()) != sorted(HOSTS):
@@ -522,7 +544,16 @@ def scan_file(p: Path, svc, host, f, lint: Lint):
                 f.shutdowns.append((t, svc, host, pid))
             elif o.get("logger") == "config" and (fm := FLAG_RE.fullmatch(msg)):
                 f.flags.append(SimpleNamespace(t=t, svc=svc, host=host, pid=pid, kind=fm[2] or fm[4], name=fm[1],
-                                               pct=int(fm[3]) if fm[3] else None, rev=int(fm[5])))
+                                               pct=int(fm[3]) if fm[3] else None, rev=int(fm[5]), snap=False))
+            elif o.get("logger") == "config" and (sm := SNAP_RE.fullmatch(msg)):
+                # AM3.3: `applied` = one event line (kind set); `loaded` = the startup snapshot, one entry per name
+                for it in sm[3].split(", "):
+                    if im := re.fullmatch(r"(\w+) pct=(\d+)", it):
+                        f.flags.append(SimpleNamespace(t=t, svc=svc, host=host, pid=pid, name=im[1], pct=int(im[2]),
+                                                       kind="set" if sm[1] == "applied" else "loaded",
+                                                       rev=int(sm[2]), snap=True))
+            elif msg == "listening on :8080":
+                f.listening.append((t, host, pid))
             elif o.get("logger") == "token" and (rm := ROT_RE.fullmatch(msg)):
                 f.rotations.append((t, host, rm[1], rm[2]))
             if rid:
@@ -669,6 +700,7 @@ def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
         f.startups = [(fix(h, t), s, h, p, v) for t, s, h, p, v in f.startups]
         f.shutdowns = [(fix(h, t), s, h, p) for t, s, h, p in f.shutdowns]
         f.rotations = [(fix(h, t), h, a, b) for t, h, a, b in f.rotations]
+        f.listening = [(fix(h, t), h, p) for t, h, p in f.listening]
         f.problems = [(fix(p[2], p[0]),) + p[1:] for p in f.problems]
         f.pid_last = {(h, p): (fix(h, t), ln) for (h, p), (t, ln) in f.pid_last.items()}
         for fl in f.flags:
@@ -730,7 +762,13 @@ def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
         n.clusters = make_clusters([a for a in A.values() if a["status"] >= 500], A, lambda a: True)
         n.cand_clusters = n.clusters
         return n
-    # expert, AM2 reference chain step 3: candidates = 5xx attempts of keys that never get 200, minus the partner
+    # expert, AM3.5: `client` is `api` for the partner and the integration clients alike, so the partner is the
+    # one exact gateway user agent the broken client rule (AM2 reference chain step 3) picks out
+    n.api_uas = n.partner_uas
+    n.clients = broken_clients(A, ok200)
+    n.partner_uas = {ua for ua, c in n.clients.items() if c["broken"]}
+    n.partner_keys = {k for k, ls in K.items() if ls[0]["client"][1] in n.partner_uas}
+    # AM2 reference chain step 3: candidates = 5xx attempts of keys that never get 200, minus the partner
     cand = [a for a in A.values() if a["status"] >= 500 and a["idem"] not in ok200 and a["idem"] not in n.partner_keys]
     n.cand_clusters = make_clusters(cand, A, lambda a: a["idem"] not in ok200 and a["idem"] not in n.partner_keys)
     dq = [c for c in n.cand_clusters if c.qual]
@@ -764,6 +802,28 @@ def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
     return n
 
 
+def broken_clients(A: dict, ok200: set) -> dict:
+    """AM2 reference chain step 3 per exact gateway user agent: failure window <= 15 min, no 200 of the client
+    inside it, some 200 outside it, and both hosts of a two host service write an error_code on its failed rids."""
+    by = defaultdict(list)
+    for a in A.values():
+        by[a["client"][1]].append(a)
+    out = {}
+    for ua, atts in by.items():
+        fa = [a for a in atts if a["status"] >= 500 and a["idem"] not in ok200]
+        if not fa:
+            continue
+        lo, hi = min(a["tf"] for a in fa), max(a["tf"] for a in fa)
+        ok_in = sum(1 for a in atts if a["status"] == 200 and lo <= a["tf"] <= hi)
+        ok_out = sum(1 for a in atts if a["status"] == 200) - ok_in
+        err = {l.host for a in fa for l in a["lines"] if l.code}
+        both = [s for s in ROUTED_SVCS if set(HOSTS[s]) <= err]
+        out[ua] = {"failed_keys": len({a["idem"] for a in fa}), "window_s": round(hi - lo, 1), "ok_in": ok_in,
+                   "ok_out": ok_out, "both_hosts_of": both,
+                   "broken": hi - lo <= 900 and not ok_in and ok_out > 0 and bool(both)}
+    return out
+
+
 # ---------- per night checks ----------
 
 def check_logs(logs: Path, key: dict, level: str) -> dict:
@@ -787,7 +847,7 @@ def check_logs(logs: Path, key: dict, level: str) -> dict:
     ctx = SimpleNamespace(f=f, n=n, key=key, level=level, C=C, row=row, logs=logs)
     for section in (s_schema, s_story_basics, s_failed_sets, s_truth_table, s_g4_g7_g8, s_g10, s_asymmetry,
                     s_flags, s_order, s_ends, s_retries, s_noise, s_rotation, s_outage, s_routine_am1,
-                    s_prompt, s_key_counts, s_am2, s_lures, s_baselines):
+                    s_prompt, s_key_counts, s_am2, s_am3, s_lures, s_baselines):
         try:
             section(ctx)
         except Exception as e:  # one broken section must not hide the others
@@ -803,7 +863,7 @@ def s_schema(x):
             "failed_keys", "retries", "prompt_time", "counts", "clusters", "asymmetry", "redraws"]
     need += [] if lv == "easy" else ["flag", "decoy", "sibling_restart", "rotation", "noise", "other_canaries"]
     need += ["outage", "wrong_clock"] if lv in HARD else []
-    need += ["shared_code", "client_burst", "spacing"] if lv == "expert" else []
+    need += ["shared_code", "client_burst", "spacing", "affinity", "cross_table", "client_channel"] if lv == "expert" else []
     cul = ["service", "hosts", "canary_host", "sibling_host", "version_old", "version_bad", "deploy_times", "end",
            "end_times", "t0", "t0_idem"]
     miss = [k for k in need if key.get(k) is None] + [f"culprit.{k}" for k in cul if k not in (key.get("culprit") or {})]
@@ -844,7 +904,7 @@ def s_story_basics(x):
             want += ["rotation_lure"] if x.mode == "contract_cart" else []
             want += ["outage", "wrong_clock"] + (["rollback_redeploy"] if end == "rollback_redeploy" else [])
             if lv == "expert":  # AM2: reporter_clock when the logs show the bad host's own clock off
-                want += ["shared_code", "client_burst"] + (["reporter_clock"] if x.canary in x.n.skewed else [])
+                want += ["shared_code", "client_burst"] + (["reporter_clock"] if x.canary in x.n.skewed else []) + ["decoy_host"]
             C("story_end_per_level", end in ("flag_off", "rollback_redeploy"), f"hard end {end}")
         else:
             C("story_end_per_level", end in ("flag_off", "rollback"), f"medium end {end}")
@@ -1074,22 +1134,44 @@ def s_asymmetry(x):
 
 
 def flag_events(flags):
-    """Group set/ignored lines into events by (service, rev)."""
+    """Group set/ignored lines into events by (service, rev); AM3 snapshot `applied` lines by ("all", rev)."""
     ev = defaultdict(list)
     for fl in flags:
         if fl.kind in ("set", "ignored"):
-            ev[(fl.svc, fl.rev)].append(fl)
+            ev[("all" if fl.snap else fl.svc, fl.rev)].append(fl)
     return ev
+
+
+def down_spans(f) -> dict:
+    """host -> [(last line of a process, startup 1 of the next process)]: the host writes nothing in between."""
+    out = defaultdict(list)
+    for t, s, h, p, v in f.startups:
+        prev = [tl for (h2, p2), (tl, _) in f.pid_last.items() if h2 == h and p2 != p and tl <= t]
+        if prev:
+            out[h].append((max(prev), t))
+    return out
 
 
 def s_flags(x):
     C, f, lv, key = x.C, x.f, x.level, x.key
     ev = flag_events(f.flags)
+    ex = lv == "expert"
+    wrong_kind = [fl for fl in f.flags if fl.snap != ex]
+    C("AM3_flag_line_kind", not wrong_kind, f"{len(wrong_kind)} {'old style' if ex else 'snapshot'} flag lines on {lv}, "
+      f"e.g. {[(fl.host, fl.name, fl.kind) for fl in wrong_kind[:2]]}")
     bad = []
+    downs = down_spans(f) if ex else {}
     for (s, rev), ls in ev.items():
         hosts = sorted(fl.host for fl in ls)
         ts_ = sorted(fl.t for fl in ls)
-        if hosts != sorted(HOSTS[s]) or len({fl.name for fl in ls}) != 1 or len({fl.pct for fl in ls if fl.kind == "set"}) > 1:
+        if s == "all":  # AM3.3: every json host that is up logs the event, all lines within 3 s
+            miss = [h for h in JSON_HOSTS if h not in hosts
+                    and not any(a - 0.001 <= t <= b + 0.001 for a, b in downs.get(h, ()) for t in (ts_[0], ts_[-1]))]
+            if len(hosts) != len(set(hosts)) or miss or len({fl.name for fl in ls}) != 1 or len({fl.pct for fl in ls}) != 1:
+                bad.append(f"rev {rev}: hosts {hosts} missing while up {miss} names {sorted({fl.name for fl in ls})}")
+            elif ts_[-1] - ts_[0] > 3.002:
+                bad.append(f"rev {rev}: lines spread {ts_[-1] - ts_[0]:.3f}s")
+        elif hosts != sorted(HOSTS[s]) or len({fl.name for fl in ls}) != 1 or len({fl.pct for fl in ls if fl.kind == "set"}) > 1:
             bad.append(f"{s} rev {rev}: hosts {hosts} names {sorted({fl.name for fl in ls})}")
         elif len(ts_) == 2 and not 0.5 - 0.002 <= ts_[1] - ts_[0] <= 3.002:
             bad.append(f"{s} rev {rev}: hosts {ts_[1] - ts_[0]:.3f}s apart")
@@ -1097,7 +1179,10 @@ def s_flags(x):
         revs = [r for _, r in sorted((min(fl.t for fl in ev[(s, r)]), r) for (s2, r) in ev if s2 == s)]
         if revs != list(range(revs[0], revs[0] + len(revs))) or not 100 <= revs[0] <= 901:
             bad.append(f"{s} revs in time order {revs}")
-    C("flag_events_shape", not bad, f"{bad[:3]}")
+    C("AM3_flag_all_hosts_3s" if ex else "flag_events_shape", not bad, f"{bad[:3]}")
+    if ex:
+        named = sorted({fl.name for fl in f.flags if fl.name not in GENERIC_FLAGS or SVC_WORD.search(fl.name)})
+        C("AM3_flag_names_no_service", not named, f"flag names off the shop list or naming a service: {named}")
     if x.client == "generic" or lv in HARD:
         ign = [fl for fl in f.flags if fl.kind == "ignored"]
         C("flag_generic_no_ignored", not ign, f"{len(ign)} ignored lines on a generic night")
@@ -1114,10 +1199,15 @@ def s_flags(x):
     # loaded lines after every startup 3 (strict: known flags only, so only the generic count is exact)
     if lv in HARD:
         miss = []
+        listen = {(h, p): t for t, h, p in f.listening}
         for t, s, h, p, v in f.startups:
-            ld = sorted(fl.name for fl in f.flags if fl.host == h and fl.pid == p and fl.kind == "loaded")
-            if ld != sorted(FLAGS[s]):
+            lf = [fl for fl in f.flags if fl.host == h and fl.pid == p and fl.kind == "loaded"]
+            ld = sorted(fl.name for fl in lf)
+            if ld != sorted(GENERIC_FLAGS if ex else FLAGS[s]):
                 miss.append(f"{h} pid {p} loaded {ld}")
+            elif ex and not (len({fl.t for fl in lf}) == 1 and (h, p) in listen
+                             and 0.005 - 0.002 <= lf[0].t - listen[(h, p)] <= 0.050 + 0.002):
+                miss.append(f"{h} pid {p} snapshot at {iso(lf[0].t)}, listening {iso(listen.get((h, p)))}")
         C("flag_generic_loaded_all", not miss, f"{miss[:3]}")
     if lv == "easy":
         x.row["info"]["flag_events"] = len(ev)
@@ -1125,7 +1215,7 @@ def s_flags(x):
         return
     if not x.flag_name:
         return C("flag_bad_name", False, "key flag.name missing")
-    C("flag_bad_name", x.flag_name in FLAGS.get(x.svc, []), f"bad flag {x.flag_name} not a {x.svc} flag")
+    C("flag_bad_name", x.flag_name in (GENERIC_FLAGS if ex else FLAGS.get(x.svc, [])), f"bad flag {x.flag_name} not a {x.svc} flag")
     sets = sorted((fl for fl in f.flags if fl.name == x.flag_name and fl.kind == "set" and fl.pct), key=lambda fl: fl.t)
     cs = [fl for fl in sets if fl.host == x.canary]
     if not C("flag_canary_set", bool(cs), f"no set pct>0 of {x.flag_name} on canary {x.canary}"):
@@ -1139,7 +1229,7 @@ def s_flags(x):
       f"{x.flag_name} set before key T_flag {iso(kt)}: {[(fl.host, fl.pct, fl.rev, iso(fl.t)) for fl in early[:2]]}")
     C("flag_key_time", iso(t_flag) == (key.get("flag") or {}).get("time") and cs[0].pct == 100,
       f"logs T_flag {iso(t_flag)} pct {cs[0].pct}, key {key.get('flag')}")
-    sib = [fl for fl in ev[(x.svc, cs[0].rev)] if fl.host == x.sib]
+    sib = [fl for fl in ev[("all" if ex else x.svc, cs[0].rev)] if fl.host == x.sib]
     want_kind = "ignored" if x.client == "strict" else "set"
     C("flag_sibling_at_T_flag", len(sib) == 1 and sib[0].kind == want_kind, f"sibling {x.sib} lines at T_flag event: "
       f"{[(fl.kind, fl.pct) for fl in sib]} want {want_kind}")
@@ -1154,7 +1244,16 @@ def s_flags(x):
     near = [k for k, t in times.items() if t_flag - 600 <= t <= t_flag - 20]
     kn = (key.get("flag") or {}).get("near_event") or {}
     des = [k for k in near if iso(times[k]) == kn.get("time") and scen[k][0].name == kn.get("name") and k[0] == kn.get("service")]
-    C("flag_one_near_event", len(des) == 1 and des[0][0] in (x.neigh, "search", "notify"), f"near events {near} key {kn}")
+    C("flag_one_near_event", len(des) == 1 and des[0][0] in (("all",) if ex else (x.neigh, "search", "notify")),
+      f"near events {near} key {kn}")
+    if ex:  # AM3.3: no event belongs to a service; the bad host's flag_off line is exactly at T_end
+        svcs = {kn.get("service")} | {e.get("service") for e in (key.get("flag") or {}).get("scenery") or []}
+        C("AM3_flag_key_service_all", svcs == {"all"}, f"key flag services {svcs}")
+        if kget(key, "culprit.end") == "flag_off" and x.t_end:
+            off = [fl.t for fl in f.flags if fl.host == x.canary and fl.name == x.flag_name and fl.kind == "set"
+                   and fl.pct == 0 and fl.t > t_flag]
+            C("AM3_flag_off_on_bad_host_at_T_end", bool(off) and abs(min(off) - x.t_end) <= 0.001,
+              f"bad host pct=0 line {iso(min(off, default=None))} T_end {iso(x.t_end)}")
     C("flag_scenery_count", 6 <= len(scen) - 1 <= 15, f"{len(scen)} non-bad-flag events incl. the near one")
     if x.client == "strict":
         un = sum(1 for ls in scen.values() if ls[0].name == UNRELEASED[ls[0].svc])
@@ -1199,8 +1298,16 @@ def s_order(x):
     C("story_no_cause_code_before_T0", not early, f"{len(early)} lines, e.g. {early[:2]}")
     # decoy
     dec = sorted(s for s in f.startups if s[1] == x.neigh and s[4] == kget(key, "decoy.version"))
-    C("story_decoy_both_hosts", sorted(s[2] for s in dec) == HOSTS[x.neigh] and kget(key, "decoy.service") == x.neigh
-      and len(dec) == 2 and 20 <= dec[1][0] - dec[0][0] <= 60.5, f"decoy {key.get('decoy')} startups {[(iso(s[0]), s[2]) for s in dec]}")
+    if lv == "expert":  # AM3.2: only the neighbour host with the bad host's number; its sibling never restarts
+        nh, oh = kget(key, "decoy.host"), kget(key, "decoy.old_host")
+        C("AM3_decoy_one_host", [s[2] for s in dec] == [nh] and kget(key, "decoy.service") == x.neigh
+          and x.canary and nh and nh[-2:] == x.canary[-2:] and oh == SIB.get(nh)
+          and not any(s[2] == oh for s in f.startups) and len(kget(key, "decoy.deploy_times") or {}) == 1,
+          f"decoy {key.get('decoy')} startups {[(iso(s[0]), s[2]) for s in dec]} old host startups "
+          f"{[iso(s[0]) for s in f.startups if s[2] == oh]}")
+    else:
+        C("story_decoy_both_hosts", sorted(s[2] for s in dec) == HOSTS[x.neigh] and kget(key, "decoy.service") == x.neigh
+          and len(dec) == 2 and 20 <= dec[1][0] - dec[0][0] <= 60.5, f"decoy {key.get('decoy')} startups {[(iso(s[0]), s[2]) for s in dec]}")
     T.dec = dec[0][0] if dec else None
     if dec:
         dv = VERSION.match(dec[0][4])
@@ -1375,8 +1482,9 @@ def s_noise(x):
       f"key lines_on_checkouts {nz.get('lines_on_checkouts')} logs {len(hits)}")
     top = f.err_idem.most_common()
     nxt = next((c for s, c in top if s != N), 0)
-    C("G18_noise_most_error_lines", bool(top) and top[0][0] == N and top[0][1] >= 2.5 * nxt,
-      f"error lines with idem per service {dict(top)}")
+    k = 1.5 if lv == "expert" else 2.5  # AM3: 5.6 MUST (b) factor 1.5 on expert
+    C("G18_noise_most_error_lines", bool(top) and top[0][0] == N and top[0][1] >= k * nxt,
+      f"error lines with idem per service {dict(top)}, factor {k}")
 
 
 def s_rotation(x):
@@ -1543,14 +1651,17 @@ def s_am2(x):
     for rid, ls in f.jl.items():
         if rid in A:
             ua = A[rid]["client"][1]
-            want = next((nm for nm, u in PARTNERS.items() if u == ua), None) or \
-                ("web" if ua.startswith("Mozilla/") else "ios" if "iOS" in ua else "android")
+            want = "api" if ua in PARTNERS.values() or ua in INTEGRATIONS else \
+                ("web" if ua.startswith("Mozilla/") else "ios" if "iOS" in ua else "android")  # AM3.5: one `api`
             bad += [f"{rid} {l.client} want {want}" for l in ls if l.client is not None and l.client != want]
     C("AM2_client_field_matches_ua", not bad, f"{len(bad)}: {bad[:3]}")
-    # AM2.1b: one partner, named on its own lines, fixed user agent, 2 addresses
-    C("AM2_partner_from_logs", sorted(n.partner_names) == [cb.get("client")] and n.partner_uas == {cb.get("user_agent")}
-      and PARTNERS.get(cb.get("client")) == cb.get("user_agent"),
-      f"logs names {sorted(n.partner_names)} uas {sorted(n.partner_uas)}, key {cb.get('client')} / {cb.get('user_agent')}")
+    # AM2.1b + AM3.5 (a): one partner, fixed user agent, 2 addresses; on its lines `client` says only `api`, so it
+    # is found by the broken client rule, which must pick it and nobody else
+    C("AM3_broken_client_rule", n.partner_uas == {cb.get("user_agent")} and PARTNERS.get(cb.get("client")) == cb.get("user_agent"),
+      f"broken by the rule {sorted(n.partner_uas)}, key {cb.get('client')} / {cb.get('user_agent')}; "
+      f"closest others {sorted(((c['ok_in'], ua) for ua, c in n.clients.items() if not c['broken']))[:3]}")
+    x.row["info"]["am3_clients"] = n.clients
+    C("AM3_client_field_api_only", n.partner_names == {"api"}, f"non app `client` values {sorted(n.partner_names)}")
     addrs = {K[k][0]["client"][0] for k in n.partner_keys}
     C("AM2_partner_addresses", len(addrs) == 2 and sorted(addrs) == sorted(cb.get("addresses") or []),
       f"logs {sorted(addrs)} key {cb.get('addresses')}")
@@ -1631,6 +1742,8 @@ def s_am2(x):
     code_lines = [(a["idem"], l) for a in A.values() for l in a["lines"] if l.code and codes.get(l.svc) == l.code]
     naive = {k for k, _ in code_lines} - x.ok200
     x.n_naive = len(naive)
+    api = {a["idem"] for a in A.values() for l in a["lines"] if l.client == "api"}
+    x.n_drop_api = len(naive - api)  # AM3 baseline: drop every key whose lines say `client=api`
     x.naive_start = min((l.t for k, l in code_lines if k in naive), default=None)
     nv = {**{k: key.get(k) for k in ("service", "version")}, "start": hhmm(x.naive_start), "failed_requests": x.n_naive}
     C("AM2_naive_count", x.n_naive == fk + len(burst) and x.n_naive - fk >= max(8, 0.08 * fk) and not subs(nv, key)["failed_requests"],
@@ -1649,6 +1762,90 @@ def s_am2(x):
       "; ".join(f"[{hhmm(c.first)}..{hhmm(c.last)} {len(c.keys)} keys, qualifying {c.qual}]" for c in cc))
 
 
+def s_am3(x):
+    """AM3 (expert): affinity, cross table from rid joins, integration clients on `api`, restart gap."""
+    C, key, f, n, lv = x.C, x.key, x.f, x.n, x.level
+    if lv != "expert":
+        C("AM3_no_api_client", not f.idem_code_client.get("api"), f"client=api on {lv}")
+        return
+    A, K = n.A, n.K
+    ct, dk = key.get("cross_table") or {}, key.get("decoy") or {}
+    ds, cs = x.neigh, x.svc
+    new, old, bad, good = dk.get("host"), dk.get("old_host"), x.canary, x.sib
+    # AM3.1: share of attempts with the same host number on cart and payments
+    both = [a for a in A.values() if "cart" in a["route"] and "payments" in a["route"]]
+    p = sum(a["route"]["cart"][-2:] == a["route"]["payments"][-2:] for a in both) / max(len(both), 1)
+    pk = kget(key, "affinity.p")
+    x.row["info"]["am3_affinity"] = {"measured": round(p, 4), "key": pk, "attempts": len(both)}
+    C("AM3_affinity", pk is not None and 0.80 <= pk <= 0.88 and abs(p - pk) <= 0.03 and kget(key, "affinity.pairs") == [["cart", "payments"]],
+      f"same number share {p:.4f} over {len(both)} attempts, key {key.get('affinity')}")
+    C("AM3_pair_cart_payments", {ds, cs} == {"cart", "payments"}, f"culprit {cs} decoy service {ds}")
+    # AM3.2 cross table over the reference chain's deploy cluster span
+    dcc = next((c for c in n.cand_clusters if c.keys & x.dfailed), None)
+    if not C("AM3_cross_table_cluster", dcc is not None and {ds, cs} == {"cart", "payments"}, "no deploy cluster among the candidates"):
+        return
+    cand = lambda a: a["status"] >= 500 and a["idem"] not in x.ok200 and a["idem"] not in n.partner_keys  # noqa: E731
+    cells = {(d, c): [0, 0] for d in HOSTS[ds] for c in HOSTS[cs]}
+    for a in A.values():
+        r = a["route"]
+        if dcc.first <= a["tf"] <= dcc.last and ds in r and cs in r:
+            if cand(a):
+                cells[(r[ds], r[cs])][0] += 1
+            elif a["status"] == 200:
+                cells[(r[ds], r[cs])][1] += 1
+    want = {(c["decoy_host"], c["culprit_host"]): [c["failed"], c["ok"]] for c in ct.get("cells") or []}
+    x.row["info"]["am3_cross_table"] = {f"{d} x {c}": v for (d, c), v in sorted(cells.items())}
+    C("AM3_cross_table_matches_key", cells == want and ct.get("decoy_service") == ds and ct.get("culprit_service") == cs
+      and (ct.get("window") or {}) == {"start": iso(dcc.first), "end": iso(dcc.last)},
+      f"logs {x.row['info']['am3_cross_table']} span {iso(dcc.first)}..{iso(dcc.last)}, key {ct}")
+    if not (new in HOSTS[ds] and old in HOSTS[ds] and bad in HOSTS[cs]):
+        return C("AM3_cross_table_hosts", False, f"decoy {dk} culprit {bad}/{good}")
+    tot = sum(v[0] for v in cells.values())
+    C("AM3_cross_failed_old_decoy_bad", cells[(old, bad)][0] >= 12, f"failed({old}, {bad}) = {cells[(old, bad)][0]} < 12")
+    C("AM3_cross_ok_new_decoy_good", cells[(new, good)][1] >= 40, f"ok({new}, {good}) = {cells[(new, good)][1]} < 40")
+    avoid = [a["rid"] for a in dcc.atts if a["route"].get(cs) != bad] + \
+        [r for r, k in n.kind.items() if k == "incident" and A[r]["route"].get(cs) != bad]
+    C("AM3_cross_no_failure_avoiding_bad_host", cells[(new, good)][0] == cells[(old, good)][0] == 0 and not avoid,
+      f"failed({new}, {good}) {cells[(new, good)][0]}, failed({old}, {good}) {cells[(old, good)][0]}, "
+      f"{len(avoid)} incident/candidate attempts off {bad}: {avoid[:3]}")
+    share = cells[(new, bad)][0] / max(tot, 1)
+    C("AM3_cross_share_on_new_decoy", share >= 0.70 and abs(share - ct.get("failed_share_on_decoy_new_host", -1)) <= 0.0001,
+      f"share {share:.4f} key {ct.get('failed_share_on_decoy_new_host')}")
+    # AM3.5: integration clients on the coarse `api` channel
+    cc = key.get("client_channel") or {}
+    ints = defaultdict(list)
+    for k, ls in K.items():
+        if ls[0]["client"][1] in INTEGRATIONS:
+            ints[ls[0]["client"][1]].append(k)
+    kint = {c["user_agent"]: c for c in cc.get("integration_clients") or []}
+    rows, te = {}, x.t_end or x.t0
+    for ua, ks in sorted(ints.items()):
+        rows[ua] = {"addresses": sorted({K[k][0]["client"][0] for k in ks}), "keys": len(ks),
+                    "failed_keys": sum(k in x.dfailed for k in ks),
+                    "ok_via_sibling_during_incident": sum(1 for k in ks for a in K[k] if a["status"] == 200
+                                                          and a["route"].get(cs) == good and x.t0 <= a["ta"] <= te)}
+    x.row["info"]["am3_integrations"] = rows
+    C("AM3_integration_clients_match_key", len(rows) == 3 and cc.get("partner_value") == "api" and all(
+        ua in kint and 1 <= len(r["addresses"]) <= 2 and sorted(kint[ua].get("addresses") or []) == r["addresses"]
+        and all(kint[ua].get(fl) == r[fl] for fl in ("keys", "failed_keys", "ok_via_sibling_during_incident"))
+        for ua, r in rows.items()) and set(kint) == set(rows), f"logs {rows} key {cc}")
+    C("AM3_integration_ok_via_good_host", rows and all(r["ok_via_sibling_during_incident"] >= 5 for r in rows.values()),
+      f"200s through {good} with arrival in [T0, T_end]: {({ua: r['ok_via_sibling_during_incident'] for ua, r in rows.items()})}")
+    C("AM3_api_channel", n.api_uas == set(rows) | n.partner_uas, f"`api` lines on user agents {sorted(n.api_uas)}")
+    ordinary = [k for k, ls in K.items() if k not in n.partner_keys]
+    x.row["info"]["am3_integration_share"] = round(sum(len(v) for v in ints.values()) / max(len(ordinary), 1), 4)
+    # AM3.6: a process stopped without SIGTERM wrote its last line at least 3 s before the next startup 1
+    sig = {(h, p) for _, _, h, p in f.shutdowns}
+    gaps = []
+    for t, s, h, p, v in f.startups:
+        prev = [(tl, p2) for (h2, p2), (tl, _) in f.pid_last.items() if h2 == h and p2 != p and tl <= t]
+        if prev:
+            tl, p2 = max(prev)
+            if (h, p2) not in sig and t - tl < 3 - 0.002:
+                gaps.append(f"{h} pid {p2} last line {iso(tl)}, startup {iso(t)} ({t - tl:.3f}s)")
+    C("AM3_restart_gap", not gaps, f"{gaps[:3]}")
+
+
 LURE_SPEC = {  # lure name -> (required when, fields)
     "canary_deploy_start": ("flag", {"start"}), "nearest_deploy": ("decoy_deploy", {"service", "version"}),
     "service_latest_startup": ("sibling_restart", {"version"}), "noisiest_checkout": ("constant_noise", {"service"}),
@@ -1659,6 +1856,7 @@ LURE_SPEC = {  # lure name -> (required when, fields)
     "count_no_late": ("retries", {"failed_requests"}), "count_with_declined": (None, {"failed_requests"}),
     "loudest_service": (None, {"service"}), "gz_files": (None, {"start", "failed_requests"}),
     "shared_code_naive": ("shared_code", {"start", "failed_requests"}), "reporter_clock": ("reporter_clock", {"start"}),
+    "decoy_host": ("decoy_host", {"service", "version"}),
 }
 
 
@@ -1696,6 +1894,15 @@ def s_lures(x):
         calc["outage"] = {"service": lo and lo[1], "version": lo and lo[4], "start": hhmm(x.oc.first)}
         calc["count_with_outage"] = {"failed_requests": (fk or 0) + len(x.ofailed)}
     calc["count_with_declined"] = {"failed_requests": (fk or 0) + len(x.declined)}
+    if x.level == "expert" and x.dc:  # AM3: the host freshly deployed (15 min before T0) carrying most failures
+        fresh = {}
+        for s in sorted(f.startups):
+            if x.t0 - 900 <= s[0] <= x.t0:
+                fresh[s[2]] = s
+        hits = Counter(h for a in x.dc.atts for h in a["route"].values() if h in fresh)
+        if hits:
+            h = max(sorted(hits), key=hits.get)
+            calc["decoy_host"] = {"service": HOST_SVC[h], "version": fresh[h][4]}
     if getattr(x, "naive_start", None) is not None:
         calc["shared_code_naive"] = {"start": hhmm(x.naive_start), "failed_requests": x.n_naive}
         if x.canary in n.skewed:
@@ -1803,7 +2010,11 @@ def s_baselines(x):
         ans = {"B8_shared_code_naive": {**base, "start": hhmm(x.naive_start), "failed_requests": x.n_naive},
                "B9_reporter_clock": {**base, "start": x.rep_start},
                "B10_most_code_host": {**base, "service": HOST_SVC.get(h, ""),
-                                      "version": (latest_start(f, x.t0, host=h) or (0, 0, 0, 0, ""))[4]}}
+                                      "version": (latest_start(f, x.t0, host=h) or (0, 0, 0, 0, ""))[4]},
+               "B12_drop_api": {**base, "failed_requests": x.n_drop_api}}
+        dh = x.row.get("lures_from_logs", {}).get("decoy_host")
+        if dh:
+            ans["B11_decoy_host"] = {**base, **dh}
         for nm, a in ans.items():
             B[nm] = grade(a, key)
         x.row.setdefault("baseline_answers", {}).update(ans)
@@ -1824,6 +2035,11 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
     C.res = row["checks"]
     C("G1_determinism", same, "logs or key differ between two runs")
     C("G2_generation_budget", ga["secs"] < 30 and ga["rss_mb"] < 500, f"{ga['secs']:.1f}s / {ga['rss_mb']:.0f}MB")
+    if level == "expert":  # AM3.4: the mode is item seed % 12 of the shuffled block list
+        blk = ["contract_cart"] * 5 + ["contract_payments"] * 5 + ["breakage"] * 2
+        random.Random(f"mode:{seed // 12}:expert").shuffle(blk)
+        C("AM3_mode_mix", key.get("mode") == blk[seed % 12] and (key.get("mode") != "breakage" or key.get("service") == "payments"),
+          f"mode {key.get('mode')} service {key.get('service')}, block list says {blk[seed % 12]}")
     C("redraws_bounded", isinstance(key.get("redraws"), int) and 0 <= key["redraws"] <= 50, f"redraws {key.get('redraws')}")
     try:
         ans = solve(logs)
@@ -1878,8 +2094,9 @@ def summary(rows: list[dict], levels: list[str]) -> tuple[list[str], bool]:
         seeds = {r["seed"] for r in lv}
         full = set(range(30)) <= seeds
         b = {k: mean(r["baselines"].get(k) for r in lv) for k in ("B1", "B3_payments", "B3_cart", "B3_auth", "B4", "B5", "B6a", "B6b", "B7",
-                                                       "B8_shared_code_naive", "B9_reporter_clock", "B10_most_code_host")
-             if level == "expert" or not k.startswith(("B8", "B9", "B10"))}
+                                                       "B8_shared_code_naive", "B9_reporter_clock", "B10_most_code_host",
+                                                       "B11_decoy_host", "B12_drop_api")
+             if level == "expert" or not k.startswith(("B8", "B9", "B10", "B11", "B12"))}
         out.append(f"  {level}: n={len(lv)} baselines {b} redraws mean {mean(r.get('redraws') for r in lv)} "
                    f"modes {dict(Counter(r.get('mode') for r in lv))} clients {dict(Counter(r.get('client') for r in lv))} "
                    f"share_actual mean {mean(r.get('share_actual') for r in lv)} noise q mean {mean(r.get('noise_q') for r in lv)}")

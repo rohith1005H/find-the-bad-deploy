@@ -12,10 +12,15 @@ nights; one chain for every level, it is never told the level):
    in one window of at most 15 min, none of its checkouts in that window succeeds, its other checkouts
    succeed, and its failures hit both hosts of a service that writes an error code on them. Cluster the
    candidates by corrected finish, a gap of 10 min or more starts a new cluster;
-4. in each cluster count, per auth/cart/payments host, the candidate attempts routed through it; a host
-   whose sibling has none of them while it carries most of them is the bad host, its cluster is the one
-   we answer for; clusters without such a host are dropped (an outage hits every host). If no cluster
-   has one (both hosts of the service bad), fall back to the cluster carrying a host-level fault code;
+4. purity across the cross table: in each cluster the bad host h is the auth/cart/payments host that
+   (i) every candidate attempt of the cluster goes through, at least 25 of them, and (ii) for every other
+   two host service whose host is known on every candidate attempt (cart and payments when the failing
+   path reaches payments), both of its hosts o carry at least 12 of them (cell (o, h) of the cross
+   table). So h is needed (no failure avoids it) and enough (it fails whichever host of the other
+   service the attempt took). "The host with most failures" is not used: a freshly deployed host on
+   the affine path carries most failures, but its sibling carries failures too. Clusters without such a
+   host are dropped (an outage hits every host). If no cluster has one (both hosts of the service bad),
+   fall back to the cluster carrying a host-level fault code;
 5. version = the `starting` line of the process (host, pid) that wrote the bad host's lines on those
    failing attempts, cross checked against that host's latest `starting` before the cluster;
 6. start = minute of the earliest corrected finish in that cluster;
@@ -47,10 +52,10 @@ WRONG_CLOCK_S = 60.0
 MIN_SHARED_RIDS = 20
 CLUSTER_GAP_S = 600.0
 CLIENT_WINDOW_S = 900.0  # a client whose failures all sit in 15 min, with clean checkouts around them
-# A host is the bad one when its sibling has no 5xx in the cluster, it has at least MIN_HOST_5XX of them
-# (all landing on one of two hosts by chance: 0.5**9 < 0.2%) and it is on the path of most of them.
-MIN_HOST_5XX = 10
-MIN_HOST_SHARE = 0.5
+# Step 4 (purity): every candidate of the cluster goes through the bad host (at least MIN_HOST_5XX), and
+# each host of every other fully known service carries at least MIN_CELL of them.
+MIN_HOST_5XX = 25
+MIN_CELL = 12
 ADDR_PURITY = 0.9
 
 
@@ -176,12 +181,6 @@ def solve_night(logs_dir) -> dict:
     declined_keys = {a[2] for a in table if a[3] == 402}
     failed_all = {a[2] for a in table if a[3] >= 500} - ok_keys
 
-    def sibling(h: str) -> str | None:
-        for s, hs in hosts_of.items():
-            if h in hs and len(hs) == 2:
-                return next(x for x in hs if x != h)
-        return None
-
     # Step 3: a client (user agent) is a broken integration when its failed checkouts all sit in one
     # window of at most 15 min, none of its checkouts in that window succeeds, it succeeds elsewhere, and
     # its failures hit both hosts of a service that writes an error code on them.
@@ -205,6 +204,7 @@ def solve_night(logs_dir) -> dict:
             broken.add(ua)
     excluded_keys = {a[2] for a in table if a[6] in broken}
     cand = [a for a in table if a[3] >= 500 and a[2] in failed_all - excluded_keys]
+    cand_keys = failed_all - excluded_keys
 
     # Clusters of candidate attempts.
     clusters: list[list] = []
@@ -226,17 +226,30 @@ def solve_night(logs_dir) -> dict:
             for s, h in a[4].items():
                 n5xx[h] += 1
         hosts = sorted(h for s in ROUTED for h in hosts_of.get(s, ()))
+        # services whose host is known on every candidate attempt (two hosts each): the cross table's axes
+        known = [s for s in ROUTED if len(hosts_of.get(s, ())) == 2 and all(s in a[4] for a in cl)]
+        svc_of = {h: s for s in known for h in hosts_of[s]}
         qual = [h for h in hosts
-                if sibling(h) and n5xx[h] >= MIN_HOST_5XX and n5xx[h] >= MIN_HOST_SHARE * len(cl)
-                and n5xx[sibling(h)] == 0]
-        qual.sort(key=lambda h: (-n5xx[h], -n5xx[h] / max(routed[h], 1), h))
+                if h in svc_of and n5xx[h] == len(cl) >= MIN_HOST_5XX
+                and all(n5xx[o] >= MIN_CELL for s2 in known if s2 != svc_of[h] for o in hosts_of[s2])]
+        # cross table (notes): cells of the known services' hosts over the span, failed = candidates, ok = 200s
+        cross = Counter()
+        if len(known) == 2:
+            for a in table:
+                if first <= a[0] <= last and all(s in a[4] for s in known) and (a[3] == 200 or a[3] >= 500):
+                    cell = " x ".join(a[4][s] for s in known)
+                    cross[cell, "failed"] += a[3] >= 500 and a[2] in cand_keys
+                    cross[cell, "ok"] += a[3] == 200
         codes = Counter(c for a in cl for s, _, _, c in hops.get(a[1], ()) if c in HOST_FAULT_CODES)
-        why = (f"host {qual[0]} has {n5xx[qual[0]]} of {len(cl)} failed attempts, sibling {sibling(qual[0])} 0"
-               if qual else "no host carries most failed attempts while its sibling has none")
+        why = (f"host {qual[0]}: all {len(cl)} failed attempts go through it, and each host of "
+               f"{[s for s in known if s != svc_of[qual[0]]] or 'no other fully known service'} carries "
+               f"{[n5xx[o] for s in known if s != svc_of[qual[0]] for o in sorted(hosts_of[s])]} of them"
+               if qual else "no host is on every failed attempt with failures under both hosts of the other service")
         cl_notes.append({
             "index": i, "first": iso(first), "last": iso(last), "attempts_5xx": len(cl),
             "failed_keys": len({a[2] for a in cl}),
             "hosts": {h: {"routed": routed[h], "5xx": n5xx[h]} for h in hosts},
+            "cross_table": {f"{c} {k}": v for (c, k), v in sorted(cross.items())},
             "qualifying_hosts": qual, "host_fault_codes": dict(codes), "why": why,
         })
 
