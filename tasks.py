@@ -6,7 +6,7 @@ NIGHTS = [
     (1101, "easy"), (1102, "easy"),
     (2201, "medium"), (2202, "medium"),
     (3301, "hard"), (3, "hard"), (0, "hard"), (4, "hard"),
-    (4413, "expert"), (4405, "expert"), (4404, "expert"), (4402, "expert"),
+    (4402, "expert"), (4401, "expert"), (4414, "expert"), (4405, "expert"),
 ]
 
 
