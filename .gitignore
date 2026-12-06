@@ -1,0 +1,9 @@
+nights/
+__pycache__/
+.pytest_cache/
+.agents/
+.gemini/
+*.pyc
+results/raw/
+results/traces/
+CONTEXT.md

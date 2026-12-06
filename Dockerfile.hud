@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# For --runtime docker / hosted. Not built or deployed by default.
+FROM python:3.12-slim-bookworm
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends bubblewrap util-linux jq gzip gawk grep coreutils \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir hud==0.6.24
+
+WORKDIR /hud
+COPY env.py grader.py generate.py tasks.py ./
+# the agent never sees /hud (not mounted in the sandbox); also keep it root only
+RUN chmod -R go-rwx /hud
+
+EXPOSE 8765
+CMD ["hud", "serve", "/hud/env.py", "--host", "0.0.0.0", "--port", "8765"]
