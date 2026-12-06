@@ -347,3 +347,7 @@ No change (fields, weights, tolerances as v1). The key's `failed_rids` field is 
 
 ### `README.md`
 Levels table (5.3), trap/lure table (6) with the lazy answer each lure catches, the prompt (9.1), baselines B1 to B7 with measured means per level and mode, section 10 additions; v1 results kept in a separate "version 1" section.
+
+## Amendments
+
+AM1 (mixed versions are normal). On medium and hard nights, besides the culprit's canary, at least two other two host services each have exactly one host running a newer version than its sibling for most of the night (a harmless staged rollout: the newer version starts on one host at least 60 minutes away from T_flag and from the decoy deploy; the sibling stays on the older version, or gets the newer one only after the incident has ended). None of these hosts ever fails a checkout. So "the only service with one host on a different version" is never true. The key lists them under `other_canaries`: [{service, host, version, time}]. Validator MUST: at T0 at least two non culprit two host services have hosts on different versions as far as the startup lines in the window show (a host with no startup line in the window counts as running an unknown older version).
