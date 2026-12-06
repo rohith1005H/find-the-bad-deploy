@@ -243,7 +243,7 @@ Every json host, every 60 s at a fixed per-host phase (0 to 59.999 s). `uptime_s
 | breakage | from each host's bad startup + `delay`, p = `p_max` constant, `p_max` 0.35 to 0.7. `delay`: trap 5 on 7 to 14 min, off 0 s. Codes per service in 2.4. Heartbeats look normal |
 | affected attempt | culprit logs an error line (status per 2.4), callers log per 2.4 (cart for payments), gateway returns the 5xx per 3.2 / 2.4 (payments leak 504, payments breakage 502, cart leak 503, cart breakage 500, auth leak 503, auth breakage 500) |
 | first affected attempt | MUST belong to a rid that ends failed (generator forces all later attempts of that rid to be affected too) |
-| no early warnings | culprit writes no warn/error line before the first affected attempt |
+| no early warnings | culprit writes no error level line and no culprit code before the first affected attempt; its normal warn noise (2.4) continues |
 | end | trap 4 on: `rollback` (restart to old) or `roll_forward` (restart to fix), 50/50. Trap 4 off: `kill_switch`, one config reload line per culprit host (second host 5 to 30 s later), flag name per service: `auth.token_v2`, `cart.items_v2`, `payments.charge_v2`. Failures on a host stop at its restart / reload |
 | failure count | MUST land in 120 to 800 failed checkouts |
 
@@ -293,6 +293,7 @@ Each active trap has a lure in the key (`lures.<trap>`). All lure starts are "HH
 * Background noise per 2.4 rates all night, all services.
 * Loudest: search's warn+error total over the night MUST be ≥ 1.3 × every other service's. The generator pads by turning search ok request lines into `SLOW_QUERY` warns, spread uniformly. Lure `loudest_service: {"service": "search"}`.
 * Gzip: lure `gz_files: {"start": ..., "failed_requests": ...}` = key rules applied to non-gz files only. MUST be ≥ 3 min / ≥ 10% off.
+* Because T0 ≤ floor_hour(end) − 1h15m (section 4), every failure lands in `.gz` files, so this lure is normally `{"start": null, "failed_requests": 0}`: an agent that skips `.gz` files finds no failures (null start scores 0, count 0 is ≥ 10% off).
 * Bot 404s on the gateway all night (no lure).
 
 ## 7. Guarantees (generator MUST satisfy, validator checks)
@@ -302,12 +303,12 @@ Each active trap has a lure in the key (`lures.<trap>`). All lure starts are "HH
 | G1 determinism | two runs with the same (seed, level) give byte identical `logs/` trees and keys |
 | G2 size | total lines over all files 150k to 250k; generation < 30 s and < 500 MB RAM per night |
 | G3 count | `failed_requests` 120 to 800 |
-| G4 fairness of start | each reading within 1 minute (grader rule, wraps midnight) of the key: (a) key T0; (b) earliest corrected 5xx checkout gateway finish of ANY rid; (c) earliest culprit error line in culprit logs; (d) earliest caller error (cart `UPSTREAM_*`) when payments is culprit; (e) (b) using arrival time (finish − rt) |
+| G4 fairness of start | each reading within 1 minute (grader rule, wraps midnight) of the key: (a) key T0; (b) earliest corrected 5xx checkout gateway finish of ANY rid; (c) earliest error level line in culprit logs (culprit services have no error level noise, so this is the earliest culprit code line); (d) earliest caller error (cart `UPSTREAM_*`) when payments is culprit; (e) (b) using arrival time (finish − rt) |
 | G5 lures | every active trap lure (and catch, gz, loudest) is wrong: start lures ≥ 3 min from key, count lures ≥ 10% from key, service/version lure strings differ from key |
 | G6 baselines | (B1) loudest: service = most warn+error lines over the night, version = its last printed version or "" → MUST NOT score on service. (B2) latest deploy before first error: first error = earliest PRINTED 5xx checkout gateway line, answer = latest `starting` line printed before it, start = that 5xx minute, count 0 → MUST score ≤ 0.2 on every night with trap 1 on. (B3) constants `{"payments","1.0.0","02:00",0}` and same with cart/auth → mean ≤ 0.2 over seeds 0..29 per level |
 | G7 gz evidence | the gateway line at T0 is in a `.gz` file, and ≥ 10% of failed rids have all their gateway lines in `.gz` files |
 | G8 clock discoverable | trap 3 on: ≥ 50 rids in the hour around T0 appear on the skewed gateway and on at least one correctly clocked host |
-| G9 no leak | no path or line under `logs/` contains `seed`, `trap`, `culprit`, `innocent`, `lure`, `answer`, `bad deploy`, `incident`; key never written under `logs/` |
+| G9 no leak | no path or line under `logs/` contains any of `seed`, `trap`, `culprit`, `innocent`, `lure`, `answer`, `bad deploy`, `incident` as a whole word (word boundaries, case insensitive, plural `s` included; so `failure` is fine, `lures` is not); key never written under `logs/` |
 | G10 versions | service versions never collide across services; no service version equals a UA version string (majors 1 to 6, minors 3 to 20; UAs use 7.x, 8.x, 131, 115, 2.31, 8.5) |
 | G11 story | every 5xx checkout line is culprit caused; no rid mixes 402 and 5xx; `attempt` never without `rid`; `version` only on startup 1; only enum codes; first affected attempt's rid is failed |
 | G12 solvable | `solve.py` on the logs returns 1.0 against the key |

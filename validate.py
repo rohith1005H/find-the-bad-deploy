@@ -3,7 +3,7 @@
     python validate.py --seeds 0-11 --levels easy,medium,hard [--json out.json]
 
 Per night: generate twice in a child process (determinism, seconds, peak RSS), lint every
-line, check guarantees G1..G12 from the logs plus the key, recompute the simple lures
+line, check guarantees G1..G12 and the trap on/off story rules (SPEC 4, 5.3, 5.4, 6.x) from the logs plus the key, recompute the simple lures
 straight from the logs, and run solve.py through grader.py. At most 2 nights on disk at a
 time, in temp dirs under /tmp, removed after. Exit code 1 if any hard check fails.
 """
@@ -87,6 +87,8 @@ BOT_PATHS = {"/.env", "/wp-login.php", "/.git/config", "/admin/config.php", "/ph
              "/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php"}
 BYTES = {402: 143, 404: 153, 401: 61, 429: 72, 500: 96, 502: 112, 503: 104, 504: 98}
 LEAKS = ["seed", "trap", "culprit", "innocent", "lure", "answer", "bad deploy", "incident"]
+# G9: whole words (plural too), case insensitive, so "failure" does not trip "lure".
+LEAK_RE = re.compile(r"\b(" + "|".join(LEAKS) + r")s?\b", re.I)
 FILE_NAME = re.compile(r"^(.+?)\.log(?:\.(\d+))?(\.gz)?$")
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 LURE_FIELD = {"service": "service", "version": "version", "version_first": "version", "version_last": "version",
@@ -264,7 +266,8 @@ def scan(logs: Path, key: dict) -> tuple[dict, Lint]:
     t0_true = ts(key["culprit"]["t0"]) if key.get("culprit", {}).get("t0") else None
     f = {"checkouts": defaultdict(list), "lines": Counter(), "warn_err": Counter(), "startups": [],
          "culprit_err": [], "first_error": {}, "cart_upstream": [], "ua_versions": set(),
-         "json_rids_near_t0": set(), "g8_rids": set(), "non_checkout_5xx_bad": 0, "leaks": Counter()}
+         "json_rids_near_t0": set(), "g8_rids": set(), "non_checkout_5xx_bad": 0, "leaks": Counter(),
+         "leaks_substring": Counter(), "max_attempt": 0, "reloads": []}
     if sorted(d.name for d in logs.iterdir()) != sorted(HOSTS):
         lint("service dirs != the 6 services", str(sorted(p.name for p in logs.iterdir())))
     for svc in [s for s in HOSTS if s != "gateway"] + ["gateway"]:
@@ -304,15 +307,17 @@ def scan_file(p: Path, svc, host, k, f, lint: Lint, offset, t0_true):
     text = data.decode("utf-8")
     if text and not text.endswith("\n") or "\r" in text:
         lint("line endings", str(p))
-    if any(w in str(p.relative_to(p.parents[1])).lower() for w in LEAKS):
+    if LEAK_RE.search(str(p.relative_to(p.parents[1]))):
         f["leaks"][str(p)] += 1
     hour, prev, gz = None, "", p.name.endswith(".gz")
     for i, line in enumerate(text.splitlines()):
         where = f"{p.name}:{i + 1}: {line}"
-        low = line.lower()
+        for w in LEAK_RE.findall(line):
+            f["leaks"][w.lower()] += 1
+        low = line.lower()  # info only: what the old plain-substring reading would have flagged
         for w in LEAKS:
             if w in low:
-                f["leaks"][w] += 1
+                f["leaks_substring"][w] += 1
         f["lines"][svc] += 1
         if svc == "gateway":
             m = GW.match(line)
@@ -349,6 +354,10 @@ def scan_file(p: Path, svc, host, k, f, lint: Lint, offset, t0_true):
                 f["first_error"][svc] = (t, line)
             if "version" in o:
                 f["startups"].append((t, svc, host, o.get("pid"), str(o["version"])))
+            if o.get("logger") == "config":
+                f["reloads"].append((t, svc, host))
+            if rid:
+                f["max_attempt"] = max(f["max_attempt"], o.get("attempt") or 0)
             if code in CULPRIT_CODES:
                 f["culprit_err"].append((t, svc, rid, line))
             if code in ("UPSTREAM_TIMEOUT", "UPSTREAM_ERROR"):
@@ -373,7 +382,9 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
     ga = generate(seed, level, a)
     key = ga["key"]
     row.update(traps=key.get("traps", []), gen_s=round(ga["secs"], 2), rss_mb=round(ga["rss_mb"]),
-               key={k: key.get(k) for k in ("service", "version", "start", "failed_requests")})
+               key={k: key.get(k) for k in ("service", "version", "start", "failed_requests")},
+               story={"mode": key.get("culprit", {}).get("mode"), "end": key.get("culprit", {}).get("end"),
+                      "innocent": (key.get("innocent") or {}).get("service"), "redraws": key.get("redraws")})
     logs = a / "logs"
     # G1 determinism
     gb = generate(seed, level, b)
@@ -443,6 +454,8 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
         fail("G11 a 402 rid was retried")
     if f["non_checkout_5xx_bad"]:
         fail(f"G11 {f['non_checkout_5xx_bad']} non-checkout 5xx outside search 503")
+    if svc in f["first_error"] and json.loads(f["first_error"][svc][1]).get("error_code") not in CULPRIT_CODES:
+        fail(f"G11 early warning: culprit's first error line is not a culprit code: {f['first_error'][svc][1][:160]}")
     if f["culprit_err"]:
         first = min(f["culprit_err"], key=lambda c: c[0])
         if first[2] not in failed:
@@ -463,7 +476,8 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
             fail(f"G8 only {len(f['g8_rids'])} shared rids near T0 on the skewed gateway")
     # G9 leaks
     if f["leaks"]:
-        fail(f"G9 leak strings under logs/: {dict(f['leaks'])}")
+        fail(f"G9 leak words under logs/: {dict(f['leaks'])}")
+    row["info"]["g9_substring_hits"] = dict(f["leaks_substring"])
     # G10 versions
     seen = defaultdict(set)
     for _, s, _, _, v in f["startups"]:
@@ -476,8 +490,41 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
             fail(f"G10 version {v} outside majors 1-6 / minors 3-20")
         if v in f["ua_versions"]:
             fail(f"G10 version {v} equals a UA version")
-    # Cross checks: lures recomputed from the logs
+    lures = row["lures"] = key.get("lures", {})
+    end_min = int(key["window"]["end"][14:16]) if key.get("window") else -1
+    if not 10 <= end_min <= 50:
+        fail(f"story 4: window end minute {end_min} not in 10..50")
+    # Trap on/off story (SPEC 5.3, 5.4, 6.1 to 6.5), from the logs plus key T0
+    traps, t0 = row["traps"], ts(key["culprit"]["t0"])
     culprit_starts = sorted((t, v) for t, s, _, _, v in f["startups"] if s == svc)
+    bad_starts = [t for t, v in culprit_starts if v == key["version"]]
+    td = min(bad_starts) if bad_starts else None
+    if td is None:
+        fail(f"story: no startup of key version {key['version']} on {svc}")
+    else:
+        row["info"]["t0_minus_td_s"] = round(t0 - td)
+        if "slow_burn" in traps and t0 - td < 420:
+            fail(f"story 6.5: slow_burn on but T0 - T_d = {t0 - td:.0f}s < 420")
+        if "slow_burn" not in traps and t0 - td > 180:
+            fail(f"story 6.5: slow_burn off but T0 - T_d = {t0 - td:.0f}s > 180")
+    if "two_versions" in traps:
+        if not culprit_starts or culprit_starts[0][1] == key["version"] or len({v for _, v in culprit_starts}) < 2:
+            fail(f"story 6.4: two_versions on but culprit startups {[v for _, v in culprit_starts]}")
+    else:
+        if {v for _, v in culprit_starts} != {key["version"]}:
+            fail(f"story 6.4: two_versions off but culprit startups {[v for _, v in culprit_starts]}")
+        if {h for _, s, h in f["reloads"] if s == svc} != set(HOSTS[svc]):
+            fail("story 5.3: kill_switch end without a config reload on every culprit host")
+    inn_svc = lures.get("innocent_deploy", {}).get("service")
+    near = sorted({s for t, s, *_ in f["startups"] if s not in (svc, inn_svc)
+                   and (abs(t - t0) < 3600 or (td is not None and abs(t - td) < 3600))})
+    if near:
+        fail(f"story 5.4/6.1: non-culprit, non-innocent deploy within 60 min of T0 or T_d: {near}")
+    if "retries" not in traps and (f["max_attempt"] > 1 or any(len(co[r]) != 1 for r in failed)):
+        fail("story 6.2: retries off but an attempt > 1 or a failed rid with several gateway lines")
+    if "wrong_clock" in traps and not -420_000 <= (key.get("wrong_clock") or {}).get("offset_ms", 0) <= -200_000:
+        fail(f"story 3.4: wrong clock offset {key.get('wrong_clock')} outside -420000..-200000 ms")
+    # Cross checks: lures recomputed from the logs
     nongz = defaultdict(list)
     for r, ls in co.items():
         for t, h, s, _, gz in ls:
@@ -497,10 +544,13 @@ def check_night(seed: int, level: str, tmp: Path) -> dict:
         ("gz_files", "start"): hhmm(min(t for ls in nongz_failed.values() for t, _ in ls)) if nongz_failed else None,
         ("loudest_service", "service"): loud[0][0] if loud else None,
     }
-    lures = key.get("lures", {})
     for (trap, field), v in logs_lures.items():
         if trap in lures and field in lures[trap] and lures[trap][field] != v:
             fail(f"cross {trap}.{field}: key {lures[trap][field]} logs {v}")
+    gzl = lures.get("gz_files", {})
+    if gzl.get("start") is None and gzl.get("failed_requests") != 0:
+        # start null means "an agent that skips .gz files finds no failures": count must be 0 too
+        fail(f"cross gz_files: start null but failed_requests {gzl.get('failed_requests')}")
     if "innocent_deploy" in lures:
         il = lures["innocent_deploy"]
         if not any(s == il.get("service") and v == il.get("version") for _, s, _, _, v in f["startups"]):

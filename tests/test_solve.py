@@ -162,3 +162,9 @@ def test_solver_on_hand_built_night(tmp_path):
     c = notes["counts"]
     assert (c["rids_with_any_5xx"], c["checkout_5xx_lines"], c["declined_rids"], c["gateway_unparsed"]) == (3, 4, 1, 0)
     assert solve_night(tmp_path)["service"] == "payments"  # parent dir of logs/ works too
+
+
+def test_validator_leak_words_are_whole_words():
+    from validate import LEAK_RE
+    assert not LEAK_RE.search("checkout failed, payments failure; seedling trapdoor")
+    assert [w.lower() for w in LEAK_RE.findall("Lures and an Incident, seed")] == ["lure", "incident", "seed"]
