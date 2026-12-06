@@ -3,9 +3,10 @@
 from env import find_bad_deploy
 
 NIGHTS = [
-    (1101, "easy"), (1102, "easy"), (1103, "easy"), (1104, "easy"),
-    (2201, "medium"), (2202, "medium"), (2203, "medium"), (2204, "medium"),
+    (1101, "easy"), (1102, "easy"),
+    (2201, "medium"), (2202, "medium"),
     (3301, "hard"), (3, "hard"), (0, "hard"), (4, "hard"),
+    (4413, "expert"), (4405, "expert"), (4404, "expert"), (4402, "expert"),
 ]
 
 

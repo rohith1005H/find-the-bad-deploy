@@ -44,7 +44,7 @@ from grader import WEIGHTS, _last_json_object, _score, grade_answer
 ROOT = Path(__file__).resolve().parent
 HUD = str(Path(sys.executable).with_name("hud"))  # the venv `hud`; override with --hud-bin
 TRACES = Path.home() / ".hud" / "traces"
-LEVELS = ("easy", "medium", "hard")
+LEVELS = ("easy", "medium", "hard", "expert")
 FIELDS = tuple(WEIGHTS)
 EXTERNAL = "external_unsandboxed"
 ACCOUNT = re.compile(r"\b40[13]\b|credit balance|permission_error|authentication_error|unauthori[sz]ed|"

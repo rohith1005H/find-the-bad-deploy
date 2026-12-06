@@ -1,0 +1,668 @@
+{
+  "asymmetry": {
+    "auth-01": {
+      "5xx": 6,
+      "routed": 10
+    },
+    "auth-02": {
+      "5xx": 1,
+      "routed": 5
+    },
+    "cart-01": {
+      "5xx": 169,
+      "routed": 694
+    },
+    "cart-02": {
+      "5xx": 218,
+      "routed": 756
+    },
+    "payments-01": {
+      "5xx": 387,
+      "routed": 694
+    },
+    "payments-02": {
+      "5xx": 0,
+      "routed": 756
+    }
+  },
+  "client_burst": {
+    "addresses": [
+      "171.52.178.200",
+      "49.134.33.36"
+    ],
+    "attempts": 33,
+    "client": "brindle-orders",
+    "count": 18,
+    "hosts": {
+      "cart-01": 18,
+      "cart-02": 15,
+      "payments-01": 13,
+      "payments-02": 20
+    },
+    "ids": [
+      "ck_2ykszm9bsvvxsx",
+      "ck_44yg7lgvem9ss2",
+      "ck_72ym7q9l43kxu7",
+      "ck_7j4a225fi9w1eo",
+      "ck_8u5txqtlpw0qow",
+      "ck_bbfe3ghnwl572t",
+      "ck_ctyi1smjfz79p3",
+      "ck_d59fez1ctp2n1a",
+      "ck_g9z824nmzi0eoz",
+      "ck_gv3yjyqzfxov91",
+      "ck_izie7lktgv812r",
+      "ck_ljiq592ns1s0vp",
+      "ck_otnqtuiqhhqj83",
+      "ck_pjpjf6m6u3i6xt",
+      "ck_prtugichfe78di",
+      "ck_rrqywkrny2uqmf",
+      "ck_wmbn9stay17j7f",
+      "ck_x4k4dld0a2uw15"
+    ],
+    "on_bad_host_during_fault": 8,
+    "ordinary_keys": 55,
+    "user_agent": "BrindleOrders/2.4.1 python-httpx/0.27.0",
+    "window": {
+      "end": "2026-11-28T01:37:33.913Z",
+      "start": "2026-11-28T01:28:26.769Z"
+    }
+  },
+  "clusters": [
+    {
+      "attempts_5xx": 310,
+      "failed_keys": 125,
+      "first": "2026-11-27T23:44:44.494Z",
+      "keys_any_5xx": 156,
+      "kind": "outage",
+      "last": "2026-11-27T23:49:58.851Z"
+    },
+    {
+      "attempts_5xx": 387,
+      "failed_keys": 123,
+      "first": "2026-11-28T01:34:46.420Z",
+      "keys_any_5xx": 309,
+      "kind": "deploy",
+      "last": "2026-11-28T02:26:48.887Z"
+    }
+  ],
+  "counts": {
+    "declined_keys": 386,
+    "failed_keys_gz_only": 123,
+    "keys_any_5xx": 309,
+    "keys_no_late": 142,
+    "lines_per_service": {
+      "auth": 1434,
+      "cart": 6576,
+      "gateway": 109960,
+      "notify": 13481,
+      "payments": 14842,
+      "search": 70809
+    },
+    "outage_failed_keys": 125,
+    "rids_5xx": 387,
+    "total_lines": 217102
+  },
+  "culprit": {
+    "canary_host": "payments-01",
+    "deploy_times": {
+      "payments-01": "2026-11-27T22:37:46.454Z"
+    },
+    "end": "flag_off",
+    "end_times": {
+      "payments-01": "2026-11-28T02:27:16.245Z"
+    },
+    "hosts": [
+      "payments-01",
+      "payments-02"
+    ],
+    "p": 0.557,
+    "redeploy_times": null,
+    "service": "payments",
+    "share_actual": 0.1033,
+    "share_target": 0.0961,
+    "sibling_host": "payments-02",
+    "t0": "2026-11-28T01:34:46.420Z",
+    "t0_idem": "ck_qojgdaukp6ma8j",
+    "t0_rid": "e73c746a3117ea25",
+    "version_bad": "5.11.0",
+    "version_fix": null,
+    "version_old": "5.10.9"
+  },
+  "decoy": {
+    "deploy_times": {
+      "cart-01": "2026-11-28T01:32:47.478Z",
+      "cart-02": "2026-11-28T01:31:58.285Z"
+    },
+    "service": "cart",
+    "version": "3.16.1"
+  },
+  "failed_keys": [
+    "ck_00e1l4cwubibb4",
+    "ck_099ybwatuqlkj6",
+    "ck_0hxnuu9m9xmjbk",
+    "ck_0nlu2mbbn5ctjl",
+    "ck_0qzj3g8auktsyh",
+    "ck_1arxoy6id7f96g",
+    "ck_2bm5g8e0py8aa0",
+    "ck_2s3mm36c5ttvuq",
+    "ck_3fq0ndk1uya20q",
+    "ck_3tscmas9tvennf",
+    "ck_448svrkoqlb2bz",
+    "ck_480r1lbzva1d0j",
+    "ck_4cxgmo2702uzf7",
+    "ck_4t03spvs51ukhn",
+    "ck_566ryejemf29uw",
+    "ck_56k8wii27vnm39",
+    "ck_5nxl3afqamy286",
+    "ck_603zazczxodeza",
+    "ck_6042wbe62vf2jl",
+    "ck_6ofdq1wvswoefj",
+    "ck_6ukbua1dklaj7p",
+    "ck_6v10yeytp9qy3b",
+    "ck_74sgb4iwu2jg56",
+    "ck_79uu6srq2v0fw1",
+    "ck_7ceg728wgdgaa6",
+    "ck_7gi4j0fk589nti",
+    "ck_7ju9atot6b50jr",
+    "ck_7mqvqt9xd39dif",
+    "ck_8ejas5elxwrsq9",
+    "ck_8o2wqxhobkzuj2",
+    "ck_91xy85137jc552",
+    "ck_994iymqsdtedvv",
+    "ck_9bj972suqpv0g4",
+    "ck_9ek51f3puws97g",
+    "ck_9h8p6gombp4e18",
+    "ck_9y46l03j0ddgba",
+    "ck_a4ojcgnpravgd6",
+    "ck_an67qjduvtw5vc",
+    "ck_bdjnr6dtzzurt4",
+    "ck_c9m3mszcu8podl",
+    "ck_cfhnduodl6maxl",
+    "ck_cq4nl7tmt0u2gw",
+    "ck_d2uw5vvjefmyko",
+    "ck_dilbd4sgp7k9u9",
+    "ck_djjhpmdr1afzw7",
+    "ck_dln1xss46xs6qw",
+    "ck_drok9mayunml1s",
+    "ck_dxthzm4n75p6l8",
+    "ck_dy19iocr5ae3b4",
+    "ck_e23y2brjc8qurd",
+    "ck_el7zt3k0jkmtaj",
+    "ck_eorsag6bhqj88z",
+    "ck_f6ohirt9echite",
+    "ck_f97mv2cn0293wh",
+    "ck_fhds3qm9lvlkc4",
+    "ck_fs5mve32kapxgz",
+    "ck_fz17o8vg3njx0n",
+    "ck_g5w5p8nho9gqtm",
+    "ck_gf742syvckx1au",
+    "ck_gj8z9iffshpz3a",
+    "ck_gtx0kck8f115yv",
+    "ck_h9jciixf7cpjjv",
+    "ck_hhvhz5tpxu4br1",
+    "ck_hlnms0uheusomy",
+    "ck_hmgsw0npgy40px",
+    "ck_icwem24rk1hudn",
+    "ck_ihajttev26i69p",
+    "ck_imgxfwh13b2eww",
+    "ck_jvc0mysujdr217",
+    "ck_k5r3lhoe1jkn16",
+    "ck_klfebxvmobrknl",
+    "ck_kqalqk4htw0elt",
+    "ck_kscyhm8tj1ce60",
+    "ck_kv6pd1az23xy9z",
+    "ck_l1y05sgq9onxpn",
+    "ck_l7zood3r4hbnm8",
+    "ck_lrk523jztwrcpa",
+    "ck_lwo5jmu3gu1rdr",
+    "ck_m6q14tjcroo9nj",
+    "ck_mh56dd415iyy31",
+    "ck_mnqo82jg4p25wv",
+    "ck_mvkyiys85qa1hn",
+    "ck_mzwhk69vq2pdog",
+    "ck_n50489py93vv4t",
+    "ck_n60ka5sa0ddztt",
+    "ck_ndx0skhf4n7d20",
+    "ck_oboujcwek0mup2",
+    "ck_op7lwln0tto4os",
+    "ck_opmlq4uydv3km8",
+    "ck_pu6eduw9d3y54g",
+    "ck_pw5f3ei9lez4ug",
+    "ck_pyxk3lbewx7odw",
+    "ck_qchwblq05j9ule",
+    "ck_qnw8flrvd2mwry",
+    "ck_qojgdaukp6ma8j",
+    "ck_quzv6fhlqjm8cm",
+    "ck_r1wpt64n8499ht",
+    "ck_r8o70oedyi39ih",
+    "ck_rj1sttq4u4dd8l",
+    "ck_rpnx04xptmi2j0",
+    "ck_rv0ik9yey960fy",
+    "ck_rwzpx18fr7k2tx",
+    "ck_s2odzi7g4mkkau",
+    "ck_sr9eu628w4x6lr",
+    "ck_tggy4e6o0lkkvg",
+    "ck_tnpoym7ic1uo8s",
+    "ck_tnr2zwade0vazh",
+    "ck_tyiayr8izhgl6v",
+    "ck_udzenr3pdw6ti2",
+    "ck_uyzpgyxxrw1xo2",
+    "ck_v2k1bqocj7173n",
+    "ck_viss1i6f4z7mvz",
+    "ck_vz2ba5r5cze47n",
+    "ck_w7y3jy8bmcfp2z",
+    "ck_wjidt41kl59dxm",
+    "ck_wym7gv2o91reo8",
+    "ck_wzrv04qdyjllx9",
+    "ck_x8xn2wlmo1vxed",
+    "ck_xjdk8yaorp8cf5",
+    "ck_ya01a3dxvatqmg",
+    "ck_ya1wyqks56fey2",
+    "ck_yccd3c2o1ffs18",
+    "ck_yu8uef4bpj70hl"
+  ],
+  "failed_requests": 123,
+  "flag": {
+    "client": "generic",
+    "name": "payments.charge_v2",
+    "near_event": {
+      "name": "notify.receipt_v3",
+      "service": "notify",
+      "time": "2026-11-28T01:33:02.034Z"
+    },
+    "pct": 100,
+    "rev": 289,
+    "scenery": [
+      {
+        "name": "payments.psp_retry",
+        "pct": 10,
+        "service": "payments",
+        "time": "2026-11-27T22:13:09.491Z"
+      },
+      {
+        "name": "auth.session_refresh",
+        "pct": 25,
+        "service": "auth",
+        "time": "2026-11-27T23:05:34.524Z"
+      },
+      {
+        "name": "auth.session_refresh",
+        "pct": 50,
+        "service": "auth",
+        "time": "2026-11-27T23:08:39.256Z"
+      },
+      {
+        "name": "auth.login_captcha",
+        "pct": 100,
+        "service": "auth",
+        "time": "2026-11-28T01:21:54.030Z"
+      },
+      {
+        "name": "auth.token_v2",
+        "pct": 5,
+        "service": "auth",
+        "time": "2026-11-28T02:37:53.119Z"
+      },
+      {
+        "name": "auth.token_v2",
+        "pct": 25,
+        "service": "auth",
+        "time": "2026-11-28T02:52:14.750Z"
+      },
+      {
+        "name": "search.rank_v4",
+        "pct": 10,
+        "service": "search",
+        "time": "2026-11-28T03:04:04.708Z"
+      },
+      {
+        "name": "payments.psp_retry",
+        "pct": 10,
+        "service": "payments",
+        "time": "2026-11-28T03:19:03.839Z"
+      },
+      {
+        "name": "search.typo_tolerance",
+        "pct": 100,
+        "service": "search",
+        "time": "2026-11-28T04:13:57.886Z"
+      },
+      {
+        "name": "payments.upi_intent",
+        "pct": 5,
+        "service": "payments",
+        "time": "2026-11-28T05:26:56.980Z"
+      },
+      {
+        "name": "auth.login_captcha",
+        "pct": 100,
+        "service": "auth",
+        "time": "2026-11-28T05:55:34.843Z"
+      },
+      {
+        "name": "notify.receipt_v3",
+        "pct": 25,
+        "service": "notify",
+        "time": "2026-11-28T06:07:42.104Z"
+      }
+    ],
+    "time": "2026-11-28T01:34:04.878Z"
+  },
+  "level": "expert",
+  "lures": {
+    "canary_deploy_start": {
+      "start": "22:37"
+    },
+    "count_keys_any_5xx": {
+      "failed_requests": 309
+    },
+    "count_no_late": {
+      "failed_requests": 142
+    },
+    "count_rids": {
+      "failed_requests": 387
+    },
+    "count_with_declined": {
+      "failed_requests": 509
+    },
+    "count_with_outage": {
+      "failed_requests": 248
+    },
+    "gz_files": {
+      "failed_requests": 0,
+      "start": null
+    },
+    "loudest_service": {
+      "service": "search"
+    },
+    "nearest_deploy": {
+      "service": "cart",
+      "version": "3.16.1"
+    },
+    "noisiest_checkout": {
+      "service": "cart"
+    },
+    "outage": {
+      "service": "auth",
+      "start": "23:44",
+      "version": "6.7.7"
+    },
+    "reporter": {
+      "service": "cart",
+      "version": "3.16.1"
+    },
+    "reporter_clock": {
+      "start": "01:29"
+    },
+    "service_latest_startup": {
+      "version": "5.10.9"
+    },
+    "shared_code_naive": {
+      "failed_requests": 141,
+      "start": "01:28"
+    },
+    "wrong_clock": {
+      "start": "01:31"
+    }
+  },
+  "mode": "contract_payments",
+  "noise": {
+    "code": "PRICE_CACHE_ERROR",
+    "lines_on_checkouts": 1887,
+    "q": 0.1345,
+    "rate_5xx": 0.1417,
+    "rate_after": 0.1386,
+    "rate_before": 0.1364,
+    "rate_during": 0.134,
+    "rate_ok": 0.1367,
+    "service": "cart"
+  },
+  "other_canaries": [
+    {
+      "host": "auth-01",
+      "service": "auth",
+      "time": "2026-11-28T00:19:56.687Z",
+      "version": "6.8.0"
+    },
+    {
+      "host": "search-01",
+      "service": "search",
+      "time": "2026-11-27T22:54:30.047Z",
+      "version": "1.6.0"
+    }
+  ],
+  "outage": {
+    "end": "2026-11-27T23:49:58.991Z",
+    "failed_count": 125,
+    "failed_keys": [
+      "ck_04r5l36vr5ru2w",
+      "ck_07cavikc5rxpn6",
+      "ck_0ghjcu0kuo25hd",
+      "ck_0jg0oqj7wpgp7g",
+      "ck_0jgyqcbl5mtybj",
+      "ck_0lrl21dxm6fvv3",
+      "ck_0zqogc6dx8qxj2",
+      "ck_1b12875af6zpyo",
+      "ck_1nvmp1j8d9lcbc",
+      "ck_1yt1onbdcl6ktc",
+      "ck_2dt7fwm3l9cwme",
+      "ck_2ye509ejy5n0nu",
+      "ck_31hiqo44em85ax",
+      "ck_388watgaxnrocs",
+      "ck_3emkg0soifxr0y",
+      "ck_3ew2vzkbwnbb99",
+      "ck_3jivwm51t97i8h",
+      "ck_3m1mmdypd2jf9a",
+      "ck_3mcutx6vlh0298",
+      "ck_3t1nas21c1sobw",
+      "ck_45iv5maqfvy8e4",
+      "ck_4bzor77rk9jzrk",
+      "ck_4dpffs0ljr7b9v",
+      "ck_4g56k1hvubqa39",
+      "ck_4pe01ekj0fc692",
+      "ck_51rjvvcq7odqww",
+      "ck_5856jhytw033z6",
+      "ck_5km2lf20hd0kt0",
+      "ck_5w8a52cfllfshr",
+      "ck_61k7rannfau4in",
+      "ck_6mvfwrsydijxl5",
+      "ck_6zey6q1xlueybt",
+      "ck_7br97y6brib10f",
+      "ck_7j70328xnljb58",
+      "ck_8ai601amytpsf7",
+      "ck_8r19fk6kjovc9n",
+      "ck_8wvub888f8atxn",
+      "ck_905m4n36iejmq7",
+      "ck_9d3czb2xzkfd0c",
+      "ck_9qqe492o8k27ha",
+      "ck_9xe7f112g4nj2y",
+      "ck_a5zbws47iwodd0",
+      "ck_algwrwwmkxb09j",
+      "ck_alndv7dtng3zv3",
+      "ck_as8hnrrhhx3by6",
+      "ck_bw2zwojehph99e",
+      "ck_c1zvctd7vv5hk8",
+      "ck_cazlsb2pty7uk3",
+      "ck_cboz1tpmvr4aag",
+      "ck_cxz8nw25evumqb",
+      "ck_dokovfi8dmse4a",
+      "ck_drl197j89zlklr",
+      "ck_drtpl4zktc0bd4",
+      "ck_du52ech53d809k",
+      "ck_e0oaicjqie4cjj",
+      "ck_e43ggy6axwjl7f",
+      "ck_eeb8h03m9mfn1q",
+      "ck_eiii89tnla9e4m",
+      "ck_ersxg0gg6tq73w",
+      "ck_essgocadkze15h",
+      "ck_f0eaazgii3lvwo",
+      "ck_f7qlyhuy5jmq9v",
+      "ck_fukm4tkpn81438",
+      "ck_fyhh52iaq388cs",
+      "ck_fyyelds6kw1dc7",
+      "ck_g7nujqqvkezo94",
+      "ck_hjb5pf78skrn21",
+      "ck_ieh22tpq3b8ixt",
+      "ck_igvabpuq1rxhla",
+      "ck_ihz7py7rmzupmg",
+      "ck_iihmqn1ef9l8nb",
+      "ck_iqzjp831e1aua6",
+      "ck_j9i3nh5itnxtd3",
+      "ck_jgb76urp644ak4",
+      "ck_jhsp33r1fad5ca",
+      "ck_jr1l0bdqjurbts",
+      "ck_juguh6c5zsigda",
+      "ck_l29w1vd29dqa96",
+      "ck_ldyvvilstkdr70",
+      "ck_leunjm9daf4bqj",
+      "ck_m11335m0f2m2hg",
+      "ck_mn2g7hosu8ayph",
+      "ck_nbwxw64mvvo25h",
+      "ck_njsjl1hzqgq8jf",
+      "ck_nxh3etpi45dsnp",
+      "ck_oiqxv1c9tflo5i",
+      "ck_oodwr5n0wxm97b",
+      "ck_ooecijc9ugc67c",
+      "ck_p2m0z67djii3zz",
+      "ck_pfwaozbosq3qo2",
+      "ck_q973ndnc9ug5x0",
+      "ck_qaad7mpwzw6vbg",
+      "ck_qg4lzqn13luynr",
+      "ck_qp7bw4d1wmp45k",
+      "ck_qsszrzv4e6s0je",
+      "ck_qwbg0eef9vz08n",
+      "ck_qy0t0amx33la9y",
+      "ck_r01xdpyopkaglv",
+      "ck_rdxxap10k53qlw",
+      "ck_rx0scps93ci386",
+      "ck_sawbbhyj60dga2",
+      "ck_snjpdnnuog5lje",
+      "ck_sp96v60llg97ik",
+      "ck_sqqtnrz3y4ng0b",
+      "ck_t90ejm9vjr21w7",
+      "ck_tdq9vfizylo9bf",
+      "ck_tgfddols9cf1fz",
+      "ck_tihgj50dra7500",
+      "ck_tziqq7n3110fkr",
+      "ck_u391hgo9v2o44s",
+      "ck_u4emnq86w9phgd",
+      "ck_urs8cxt9eqjaa2",
+      "ck_uzgtaxn9dw9qh4",
+      "ck_vire2v361pi9kg",
+      "ck_vtn0z16q5ltpbr",
+      "ck_vyp809vj796fr5",
+      "ck_vz757v2mf91vgy",
+      "ck_xl2wcell6292jx",
+      "ck_xmjz4pixibu9c3",
+      "ck_y0cwsvwcry9d2y",
+      "ck_y78roajx0q026h",
+      "ck_yx2uu5091veckc",
+      "ck_z1eggscr1zr79n",
+      "ck_zdyaeppwe73u8t",
+      "ck_zexqtvv5rvf252"
+    ],
+    "first_failure": "2026-11-27T23:44:44.494Z",
+    "pre_deploy": {
+      "deploy_times": {
+        "auth-01": "2026-11-27T23:39:06.592Z",
+        "auth-02": "2026-11-27T23:39:30.117Z"
+      },
+      "service": "auth",
+      "version": "6.7.7"
+    },
+    "start": "2026-11-27T23:44:41.079Z"
+  },
+  "prompt_time": "around 1:30am",
+  "redraws": 0,
+  "retries": {
+    "f": 0.1755,
+    "late_successes": 19,
+    "r": 0.6654
+  },
+  "rotation": {
+    "kid_new": "kid-7d07",
+    "kid_old": "kid-04c0",
+    "lure": false,
+    "time": "2026-11-28T00:48:08.854Z"
+  },
+  "routine_deploys": [
+    {
+      "host": "search-02",
+      "service": "search",
+      "time": "2026-11-28T03:08:29.024Z",
+      "version": "1.6.0"
+    },
+    {
+      "host": "notify-01",
+      "service": "notify",
+      "time": "2026-11-28T03:43:17.557Z",
+      "version": "4.9.5"
+    }
+  ],
+  "seed": 4405,
+  "service": "payments",
+  "shared_code": {
+    "codes": {
+      "cart": "ORDER_RESULT_INVALID"
+    },
+    "services": [
+      "cart"
+    ],
+    "transient": {
+      "count": 124,
+      "per_host": {
+        "cart-01": 70,
+        "cart-02": 54,
+        "payments-01": 53,
+        "payments-02": 71
+      },
+      "quiet_from": "2026-11-28T01:18:04.878Z",
+      "quiet_host": "payments-01",
+      "quiet_until": "2026-11-28T02:28:16.245Z",
+      "rate_u": 8.323
+    }
+  },
+  "sibling_restart": {
+    "host": "payments-02",
+    "kind": "oom",
+    "time": "2026-11-28T01:09:10.288Z",
+    "version": "5.10.9"
+  },
+  "spacing": {
+    "tx_to_outage_min": 66.9
+  },
+  "start": "01:34",
+  "traps": [
+    "canary",
+    "flag",
+    "decoy_deploy",
+    "sibling_restart",
+    "constant_noise",
+    "retries",
+    "contract",
+    "outage",
+    "wrong_clock",
+    "shared_code",
+    "client_burst",
+    "reporter_clock"
+  ],
+  "version": "5.11.0",
+  "window": {
+    "end": "2026-11-28T06:35:00.000Z",
+    "start": "2026-11-27T21:50:00.000Z"
+  },
+  "wrong_clock": {
+    "host": "gw-01",
+    "hosts": [
+      {
+        "host": "gw-01",
+        "offset_ms": -206964
+      },
+      {
+        "host": "payments-01",
+        "offset_ms": -294716
+      }
+    ],
+    "offset_ms": -206964
+  }
+}

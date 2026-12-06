@@ -124,6 +124,12 @@ CODES = {
     "TEMPLATE_SYNC_FAILED": ("error", "templates", "template sync failed, will retry", "template store returned 500"),
     "INDEX_SYNC_FAILED": ("error", "index", None, "read tcp i/o timeout"),
 }
+# AM2 (expert): the partner client (name, user agent) and the attempt kinds that write the incident lines
+PARTNERS = [("brindle-orders", "BrindleOrders/2.4.1 python-httpx/0.27.0"),
+            ("quillmart-sync", "QuillmartSync/1.9.3 okhttp/4.12.0"),
+            ("orbisell-connect", "Orbisell-Connect/3.0.7 Go-http-client/1.1"),
+            ("tessaly-feed", "TessalyFeed/5.2.0 Java/17.0.9")]
+AFF = ("aff", "tr", "burst")
 DECLINE_ERRS = ["issuer response 51 insufficient_funds", "issuer response 05 do_not_honor",
                 "issuer response 54 expired_card"]
 
@@ -270,7 +276,8 @@ def _window_and_versions(rng, w):
 def _story(rng, seed, level):
     w = SimpleNamespace(seed=seed, level=level, restarts=[], down={}, fevents=[], other_canaries=[],
                         routine=[], rotation=None, outage=None, decoy=None, sib=None, redeploy=None)
-    mh, hard = level != "easy", level == "hard"
+    mh, hard = level != "easy", level in ("hard", "expert")
+    w.expert = level == "expert"
     _window_and_versions(rng, w)
 
     # culprit and mode (5.3)
@@ -295,6 +302,7 @@ def _story(rng, seed, level):
         w.wc_host, w.offset = rng.choice(HOSTS["gateway"]), -rng.randint(200_000, 420_000)
     else:
         w.wc_host, w.offset = None, 0
+    w.skew = {w.wc_host: w.offset} if w.wc_host else {}
     w.decline = rng.uniform(0.02, 0.04)
     ph = w.base * 3600 * 0.85
     w.rate = {k: rng.uniform(a, b) for k, (a, b) in sorted({
@@ -397,8 +405,11 @@ def _story(rng, seed, level):
         w.p = w.p_max = (lo + hi) / 2
         # card processor outage and the deploy before it (hard)
         if hard:
-            O_e = rng.uniform(w.W0 + 80 * MIN, T0t - 61 * MIN)
-            O_s = O_e - rng.uniform(4, 9) * MIN
+            for _ in range(50 if w.expert else 1):  # AM2.3: expert redraws only the outage time
+                O_e = rng.uniform(w.W0 + 80 * MIN, T0t - 61 * MIN)
+                O_s = O_e - rng.uniform(4, 9) * MIN
+                if not (w.expert and O_s - 30 * MIN <= w.T_X <= O_e + 30 * MIN):
+                    break
             pre = rng.choice([x for x in JSON_SVCS if x not in (w.cs, w.nb)])
             Mp, mp, pp = w.old[pre]
             v_pre = f"{Mp}.{mp}.{pp + 1}"
@@ -407,6 +418,8 @@ def _story(rng, seed, level):
                 raise Bad("pre-outage deploy late")
             w.outage = {"O_s": O_s, "O_e": O_e, "pre": pre, "version": v_pre, "rs": prs,
                         "warns": rng.randint(0, 2)}
+            if w.expert and O_s - 30 * MIN <= w.T_X <= O_e + 30 * MIN:  # AM2.3
+                raise Bad("AM2.3 spacing")
         # AM1 staged rollouts on the other two-host services
         for s_ in [x for x in ("auth", "cart", "payments", "search") if x not in (w.cs, w.nb)]:
             lo_t = w.W0 + 10 * MIN
@@ -509,7 +522,25 @@ def _story(rng, seed, level):
     w.restarts.sort(key=lambda r: r["s1"])
     for h in w.down:
         w.down[h].sort()
+    if w.expert:
+        _story_am2(rng, w)
     return w
+
+
+def _story_am2(rng, w):
+    """AM2: transient rate, partner client and its burst window, wrong clock on the bad host."""
+    w.tr_u = rng.uniform(6, 14)
+    w.partner, w.partner_ua = rng.choice(PARTNERS)
+    w.partner_ips = [ip(rng), ip(rng)]
+    w.partner_rate = rng.uniform(3, 8)
+    B_s = w.T_flag - rng.uniform(3.5, 9.5) * MIN
+    lo = max(6.0, (w.T_flag - B_s) / MIN + 2)
+    w.B_s, w.B_e = B_s, B_s + rng.uniform(lo, 12) * MIN
+    w.quiet = (w.T_flag - 16 * MIN, w.T_end + 1 * MIN)
+    w.o_b = 0
+    if rng.random() < 2 / 3:
+        w.o_b = rng.choice([-1, 1]) * rng.randint(150_000, 360_000)
+        w.skew[w.canary] = w.o_b
 
 
 # ---------------------------------------------------------------- story: traffic
@@ -561,7 +592,7 @@ def _times(w, at):
     ae = a + at["d0"] + at["adur"]
     t = {"ae": ae}
     kind = at["kind"]
-    aff = kind == "aff"
+    aff = kind in AFF
     if aff and w.cs == "auth":
         t.update(fin=ae + at["d4"], urt=at["adur"], up="auth")
         return t
@@ -596,7 +627,8 @@ def _rid(rng, w):
     return _new_id(rng, w.seen, lambda: f"{rng.getrandbits(64):016x}")
 
 
-def _attempt(rng, w, a, dec=False, force=False, late=False):
+def _attempt(rng, w, a, dec=False, force=False, late=False, spec=None):
+    """spec (expert): "tr" transient single, "burst" partner burst, "safe" an attempt that must get 200."""
     at = {"rid": _rid(rng, w), "a": a, "late": late, "gw": HOSTS["gateway"][rng.randrange(2)],
           "ah": _pick(rng, w, "auth", a), "ch": _pick(rng, w, "cart", a), "ph": _pick(rng, w, "payments", a)}
     f = FIELD[w.cs]
@@ -609,17 +641,19 @@ def _attempt(rng, w, a, dec=False, force=False, late=False):
     else:
         if force:
             at[f] = w.canary
-        elif (dec or late) and _fault_on(w, at[f], a):
+        elif (dec or late or spec == "safe") and _fault_on(w, at[f], a):
             sib = other(w.cs, at[f])
             if not _is_down(w, sib, a):
                 at[f] = sib
         p = w.p if _fault_on(w, at[f], a) else 0.0
     kind = "dec" if dec else ("ok" if late else ("aff" if force or u < p else "ok"))
+    if spec:
+        kind = "ok" if spec == "safe" else spec
     at["kind"] = kind
     h = at[f]
     leak_slow = rng.uniform(300, 2200) if kind != "aff" and _pool_full(w, h, a) else 0.0
     at["d0"] = rng.uniform(0, 2)
-    at["tc"] = rng.random() < w.p_tc and not (kind == "aff" and w.cs == "auth")
+    at["tc"] = rng.random() < w.p_tc and not (kind in AFF and w.cs == "auth")
     at["adur"] = rng.uniform(150, 260) if at["tc"] else rng.uniform(6, 30)
     at["d1"] = rng.uniform(1, 2)
     at["clocal"] = rng.uniform(10, 40)
@@ -631,14 +665,21 @@ def _attempt(rng, w, a, dec=False, force=False, late=False):
     at["noise_u"] = rng.random()
     if kind == "dec":
         at["pdur"] = rng.uniform(1200, 2000)
-    if kind == "aff":
+    if kind in AFF:
         if w.mode == "leak":
             if w.cs == "auth":
-                at["adur"] = rng.uniform(1000.0, 1000.9)
+                new = {"adur": rng.uniform(1000.0, 1000.9)}
+                lt = a + at["d0"] + new["adur"]
             elif w.cs == "cart":
-                at["cdur"] = rng.uniform(2002.0, 2006.9)
+                new = {"cdur": rng.uniform(2002.0, 2006.9)}
+                lt = a + at["d0"] + at["adur"] + at["d1"] + new["cdur"]
             else:
-                at["pdur"], at["d3"] = rng.uniform(2500.0, 2500.9), rng.uniform(4, 7)
+                new = {"pdur": rng.uniform(2500.0, 2500.9), "d3": rng.uniform(4, 7)}
+                lt = a + at["d0"] + at["adur"] + at["d1"] + at["clocal"] + new["pdur"]
+            if any(r["host"] == h and a < r["shut"] and r["s1"] <= lt for r in w.restarts):
+                at["kind"] = kind = "ok"  # F1: its timeout would print after the new process started
+            else:
+                at.update(new)
         elif w.mode == "breakage":
             if w.cs == "cart":
                 at["cdur"] = at["clocal"]
@@ -652,13 +693,13 @@ def _attempt(rng, w, a, dec=False, force=False, late=False):
         else:
             at["pdur"] += min(leak_slow, max(0.0, 2450 - at["pdur"]))
     # card processor outage: every attempt that reaches payments inside it fails
-    if w.outage and kind == "ok" and not late:
+    if w.outage and kind == "ok" and not late and not spec:
         pstart = a + at["d0"] + at["adur"] + at["d1"] + at["clocal"]
         if w.outage["O_s"] <= pstart <= w.outage["O_e"]:
             at["kind"] = kind = "out"
             at["pdur"] = rng.uniform(15, 60)
             at["psp"] = at["smtp"] = False
-    if kind == "aff":
+    if kind in AFF:
         at["status"] = EASY_STATUS[(w.cs, w.mode)] if w.level == "easy" else (500 if w.cs in ("auth", "cart") and w.mode == "breakage" else 502)
     else:
         at["status"] = {"ok": 200, "dec": 402, "out": 502}[kind]
@@ -716,6 +757,62 @@ def _traffic(rng, w):
         a = key["atts"][-1]["t"]["fin"] + rng.uniform(3000, 12000)
         key["atts"].append(_attempt(rng, w, a, force=True))
     w.forced = key
+    if w.expert:
+        _traffic_am2(rng, w, idems)
+
+
+def _new_key(rng, idems, addr, ua):
+    return {"idem": _new_id(rng, idems, lambda: "ck_" + _b36(rng.randrange(36 ** 14))), "ip": addr, "ua": ua,
+            "dec": False, "atts": []}
+
+
+def _traffic_am2(rng, w, idems):
+    """AM2.1: transient singles, the partner client's ordinary checkouts and its burst."""
+    f, out = FIELD[w.cs], w.outage
+    n_fail = sum(1 for k in w.keys if any(at["kind"] == "aff" for at in k["atts"])
+                 and not any(at["status"] == 200 for at in k["atts"]))
+
+    def arrivals(rate_h, pad_burst=False):
+        t = w.W0
+        while True:
+            t += rng.expovariate(rate_h / H)
+            if t > w.W1 - 5 * MIN:
+                return
+            if out["O_s"] - 60_000 <= t <= out["O_e"] + 60_000:
+                continue
+            if pad_burst and w.B_s - 3 * MIN <= t <= w.B_e + 3 * MIN:
+                continue
+            yield t
+    w.tr_keys = []
+    for t in arrivals(2 * w.tr_u):
+        at = _attempt(rng, w, t, spec="tr")
+        if at[f] == w.canary and w.quiet[0] <= t <= w.quiet[1]:
+            continue  # dropped, not moved: the sibling's rate stays as it is
+        key = _new_key(rng, idems, ip(rng), rng.randrange(len(UAS)))
+        key["atts"] = [at, _attempt(rng, w, at["t"]["fin"] + rng.uniform(3000, 12000), spec="safe")]
+        w.tr_keys.append(key)
+    pua = (w.partner_ua, False)
+    w.partner_keys = []
+    for t in arrivals(w.partner_rate, pad_burst=True):
+        key = _new_key(rng, idems, rng.choice(w.partner_ips), pua)
+        key["partner"] = True
+        key["atts"] = [_attempt(rng, w, t, spec="safe")]
+        w.partner_keys.append(key)
+    lo = max(15, math.ceil(0.10 * n_fail))
+    if lo > 40:
+        raise Bad("AM2 burst size")
+    w.burst_keys = []
+    for a in sorted(rng.uniform(w.B_s, w.B_e) for _ in range(rng.randint(lo, 40))):
+        key = _new_key(rng, idems, rng.choice(w.partner_ips), pua)
+        key["partner"] = key["burst"] = True
+        while True:
+            at = _attempt(rng, w, a, spec="burst")
+            key["atts"].append(at)
+            if len(key["atts"]) == 3 or not rng.random() < w.r:
+                break
+            a = at["t"]["fin"] + rng.uniform(3000, 12000)
+        w.burst_keys.append(key)
+    w.keys += w.tr_keys + w.partner_keys + w.burst_keys
 
 
 def _b36(n):
@@ -763,9 +860,10 @@ def _version_at(w, host, t):
 
 def _facts(w):
     """count the answer and every lure from the facts; raise Bad on any failed MUST."""
-    mh, hard = w.level != "easy", w.level == "hard"
+    mh, hard = w.level != "easy", w.level in ("hard", "expert")
     keys = w.keys
-    atts5 = sorted(((k, at) for k in keys for at in k["atts"] if at["status"] >= 500), key=lambda x: x[1]["t"]["fin"])
+    atts5 = sorted(((k, at) for k in keys for at in k["atts"] if at["status"] >= 500 and at["kind"] in ("aff", "out")),
+                   key=lambda x: x[1]["t"]["fin"])
     cl = _clusters(atts5)
     kinds = [{at["kind"] for _, at in c} for c in cl]
     if any(len(k) != 1 for k in kinds):
@@ -860,14 +958,17 @@ def _facts(w):
     w.asym, w.clusters = {}, []
     for c in cl:
         lo_t, hi_t = c[0][1]["t"]["fin"], c[-1][1]["t"]["fin"]
-        n5, routed = {}, {}
+        n5, routed, n5f = {}, {}, {}
         for k in keys:
+            cand = id(k) not in ok200 and not k.get("partner")  # AM2 reference chain step 3
             for at in k["atts"]:
                 if lo_t <= at["t"]["fin"] <= hi_t:
                     for h in _known(w, at):
                         routed[h] = routed.get(h, 0) + 1
-                        if at["status"] >= 500:
+                        if at["status"] >= 500 and at["kind"] not in ("tr", "burst"):
                             n5[h] = n5.get(h, 0) + 1
+                        if at["status"] >= 500 and cand:
+                            n5f[h] = n5f.get(h, 0) + 1
         tot = len(c)
         qual = [h for s_ in ("auth", "cart", "payments") for h in HOSTS[s_]
                 if n5.get(h, 0) >= 25 and n5.get(other(s_, h), 0) == 0]
@@ -881,6 +982,9 @@ def _facts(w):
             exp_q = [w.canary] if kind == "deploy" else []
             if qual != exp_q or qual2 != exp_q:
                 raise Bad(f"G13 qualify {kind}")
+            if w.expert and [h for s_ in ("auth", "cart", "payments") for h in HOSTS[s_]
+                             if n5f.get(h, 0) >= 25 and n5f.get(other(s_, h), 0) == 0] != exp_q:
+                raise Bad(f"AM2 qualify {kind}")
             for s_ in ("auth", "cart", "payments"):
                 for h in HOSTS[s_]:
                     if h != w.canary and n5.get(h, 0) >= 10 and n5.get(other(s_, h), 0) < 3:
@@ -961,7 +1065,7 @@ def _facts(w):
                 err_idem[s_] += 1
     top = sorted(err_idem.values(), reverse=True)
     if err_idem[w.N] != top[0] or top[0] < 2.5 * top[1]:
-        raise Bad("G18b")
+        raise Bad(f"G18b {top[0] / max(1, top[1]):.2f}")
     # B6a (contract nights): most error lines on the deploy cluster rids is not the culprit
     if w.mode.startswith("contract"):
         cnt = {s_: 0 for s_ in JSON_SVCS}
@@ -976,11 +1080,64 @@ def _facts(w):
         for k in keys:
             for at in k["atts"]:
                 if w.rotation["t"] <= at["a"] <= w.T_end and at["ch"] != w.canary:
-                    if at["status"] >= 500:
+                    if at["status"] >= 500 and at["kind"] not in ("tr", "burst"):
                         raise Bad("G19 non canary failed")
                     good += at["status"] == 200
         if good < 200:
             raise Bad("G19 count")
+    if w.expert:
+        _facts_am2(w, ok200)
+
+
+CODE_SVCS = {"contract_cart": ["payments", "cart"], "contract_payments": ["cart"]}
+# true time field of the code line (naive start) and of the bad host's own line on an incident attempt
+CODE_T = {"contract_cart": "pe", "contract_payments": "ce"}
+BAD_T = {"auth": "ae", "cart": "ce", "payments": "pe"}
+
+
+def _facts_am2(w, ok200):
+    """AM2 MUSTs (a) to (g) and the two new lures."""
+    if any(not any(at["status"] == 200 for at in k["atts"]) for k in w.tr_keys):
+        raise Bad("AM2 transient without 200")
+    if any(at["status"] == 200 for k in w.burst_keys for at in k["atts"]):
+        raise Bad("AM2 burst got 200")
+    if any(k["atts"][0]["status"] != 200 for k in w.partner_keys):
+        raise Bad("AM2 partner ordinary failed")
+    batts = [at for k in w.burst_keys for at in k["atts"]]
+    w.code_svcs = CODE_SVCS.get(w.mode, [w.cs])
+    per = {}
+    for at in batts:
+        for s_ in set(w.code_svcs + [w.cs]):
+            per[at[FIELD[s_]]] = per.get(at[FIELD[s_]], 0) + 1
+    w.burst_hosts = dict(sorted(per.items()))
+    if any(per.get(h, 0) < 3 for s_ in set(w.code_svcs + [w.cs]) for h in HOSTS[s_]):
+        raise Bad("AM2 burst hosts")
+    w.b_first = min(at["t"]["fin"] for at in batts)
+    w.b_last = max(at["t"]["fin"] for at in batts)
+    if not (w.b_first < w.T0 < w.b_last and mdist(w.b_first, w.T0) >= 3 and w.T0 - w.b_first <= 11 * MIN):
+        raise Bad("AM2 burst timing")
+    w.b_bad = sum(1 for at in batts if _fault_on(w, at[FIELD[w.cs]], at["a"]))
+    naive = [k for k in w.keys if id(k) not in ok200 and any(at["kind"] in AFF for at in k["atts"])]
+    w.n_naive = len(naive)
+    if w.n_naive != w.n_failed + len(w.burst_keys) or len(w.burst_keys) < max(8, 0.08 * w.n_failed):
+        raise Bad("AM2 naive count")
+    lt = CODE_T.get(w.mode, BAD_T[w.cs])
+    w.naive_start = min(at["t"][lt] for k in naive for at in k["atts"] if at["kind"] in AFF)
+    if mdist(w.naive_start, w.T0) < 3 or w.naive_start > w.T0:
+        raise Bad("AM2 naive start")
+    f = FIELD[w.cs]
+    w.tr_per_host = {}
+    for k in w.tr_keys:
+        at = k["atts"][0]
+        if at[f] == w.canary and w.T0 - 15 * MIN <= at["a"] <= w.T_end:
+            raise Bad("AM2 quiet")
+        for s_ in set(w.code_svcs + [w.cs]):
+            w.tr_per_host[at[FIELD[s_]]] = w.tr_per_host.get(at[FIELD[s_]], 0) + 1
+    w.L_rep = None
+    if w.o_b:
+        w.L_rep = min(at["t"][BAD_T[w.cs]] for k in w.failed for at in k["atts"] if at["kind"] == "aff") + w.o_b
+        if mdist(w.L_rep, w.T0) < 2:
+            raise Bad("AM2 reporter clock")
 
 
 def _error_services(w, at):
@@ -991,7 +1148,7 @@ def _error_services(w, at):
     k = at["kind"]
     if k == "out":
         out += ["payments", "cart"]
-    elif k == "aff":
+    elif k in AFF:
         if w.mode in ("leak", "breakage"):
             out.append(w.cs)
             if w.cs == "payments":
@@ -1004,7 +1161,7 @@ def _error_services(w, at):
 
 
 def _printed(w, host, t):
-    return t + w.offset if host == w.wc_host else t
+    return t + w.skew.get(host, 0)
 
 
 # ---------------------------------------------------------------- diary
@@ -1016,6 +1173,7 @@ class Diary:
         self.gw = {h: [] for h in HOSTS["gateway"]}   # [t, seq, ip, req, status, bytes, ref, ua, rid, rt, urt, up, idem]
         self.js = {h: [] for h in JSON_HOSTS}          # [t, seq, level, logger, msg, extras]
         self.inn_cands = []
+        self.client = None  # AM2.1c: `client` of the checkout being written (expert only)
 
     def j(self, host, t, level, logger, msg, extras=None):
         self.seq += 1
@@ -1027,6 +1185,8 @@ class Diary:
         ex = {"rid": rid}
         if idem:
             ex["idem"] = idem
+            if code and self.client:
+                ex["client"] = self.client
         ex.update(op=op, status=status, dur_ms=round(dur, 1))
         if peer:
             ex["peer"] = peer
@@ -1041,7 +1201,7 @@ class Diary:
 
     def g(self, host, t_fin, a, ipaddr, method, path, status, ua_i, rid, urt, up, idem=None):
         self.seq += 1
-        ua, web = UAS[ua_i]
+        ua, web = UAS[ua_i] if isinstance(ua_i, int) else ua_i
         nbytes = BYTES.get(status) or (self.rng.randint(480, 540) if path.endswith("checkout")
                                        else self.rng.randint(200, 9000))
         ref = ("https://shop.example.in/cart" if path.endswith("checkout") else "https://shop.example.in/") if web else "-"
@@ -1061,8 +1221,15 @@ class Diary:
     # ---- checkouts from the story
     def checkouts(self):
         for key in self.w.keys:
+            if self.w.expert:
+                if key.get("partner"):
+                    self.client = self.w.partner
+                else:
+                    ua, web = UAS[key["ua"]]
+                    self.client = "web" if web else ("ios" if "iOS" in ua else "android")
             for at in key["atts"]:
                 self.checkout_attempt(key, at)
+        self.client = None
 
     def checkout_attempt(self, key, at):
         w = self.w
@@ -1072,7 +1239,7 @@ class Diary:
         self.g(at["gw"], t["fin"], at["a"], key["ip"], "POST", "/api/v1/checkout", at["status"], key["ua"], rid,
                t["urt"], up, idem)
         adur = at["adur"]
-        aff = kind == "aff"
+        aff = kind in AFF
         if at["noise"] and w.N == "auth":
             self.code_req(ah, t["ae"], "TOKEN_CACHE_ERROR", rid, idem, "POST /v1/verify", 200, adur)
         if aff and w.cs == "auth":
@@ -1116,7 +1283,7 @@ class Diary:
         else:
             f = self.req(ph, t["pe"], "info", "http", "charge captured", rid, idem, op_p, 200, pdur)
             if self.inn_window(ph, t["pe"]):
-                self.inn_cands.append(("mut", f))
+                self.inn_cands.append(("mut", f, self.client))
         self.req("notify-01", t["ne"], "info", "http", "receipt queued", rid, idem, "POST /v1/receipts", 202, at["ndur"])
         if at["smtp"]:
             d = self.rng.uniform(10000.0, 10010.0)
@@ -1334,6 +1501,9 @@ class Diary:
             lv, lg, msg, err = self.inn_text(code)
             if c[0] == "mut":
                 f = c[1]
+                if c[2] and "idem" in f[5]:  # AM2.1c: the line now carries a code, so it carries `client`
+                    f[5] = {k_: v_ for kv in f[5].items() for k_, v_ in
+                            ((kv,) if kv[0] != "idem" else (kv, ("client", c[2])))}
                 f[2], f[3], f[4] = lv, lg, msg
                 f[5]["err"], f[5]["error_code"] = err, code
             else:
@@ -1380,7 +1550,7 @@ def _p_slow(w):
             exp["payments"] += at["kind"] == "dec" or at["psp"]
             exp["notify"] += at["smtp"]
             exp["auth"] += at["tc"]
-            if at["kind"] == "aff" and w.mode == "contract_cart":
+            if at["kind"] in AFF and w.mode == "contract_cart":
                 exp["cart"] += 1
     cart_calls = sum(w.base * 0.18 * m * 60 for m in w.mults)
     exp["auth"] += w.rate["lrl"] * hrs + w.rate["tc"] * hrs * 0.6
@@ -1424,11 +1594,12 @@ def _format(w, d):
         s = SVC_OF[h]
         rows = []
         for t, seq, lv, lg, msg, ex in facts:
-            obj = {"time": ts(t), "level": lv, "service": s, "host": h, "pid": d.proc(h, t)[1],
+            p = _printed(w, h, t)
+            obj = {"time": ts(p), "level": lv, "service": s, "host": h, "pid": d.proc(h, t)[1],
                    "logger": lg, "msg": msg}
             if ex:
                 obj.update(ex)
-            rows.append((int(t), seq, dumps(obj)))
+            rows.append((int(p), seq, dumps(obj)))
         rows.sort()
         out[h] = rows
     return out
@@ -1479,6 +1650,15 @@ def _paper_checks(w, d, files):
     if w.wc_host:  # G8
         if sum(1 for f in d.gw[w.wc_host] if abs(f[0] - w.T0) <= 30 * MIN and "/api/v1/search" in f[3]) < 50:
             raise Bad("G8")
+    if w.level == "expert" and w.o_b:  # AM2.2: the bad host's clock is measurable against both gateways
+        gw_of = {f[8]: gh for gh, facts in d.gw.items() for f in facts}
+        per = {}
+        for f in d.js[w.canary]:
+            if f[5] and "rid" in f[5]:
+                gh = gw_of.get(f[5]["rid"])
+                per[gh] = per.get(gh, 0) + 1
+        if any(per.get(gh, 0) < 25 for gh in HOSTS["gateway"]):
+            raise Bad("AM2 G8 json")
     lps = {}
     for h, rows in files.items():
         lps[SVC_OF[h]] = lps.get(SVC_OF[h], 0) + len(rows)
@@ -1487,8 +1667,8 @@ def _paper_checks(w, d, files):
 
 
 def _night(seed: int, level: str):
-    if level not in ("easy", "medium", "hard"):
-        raise ValueError("level must be easy, medium or hard")
+    if level not in ("easy", "medium", "hard", "expert"):
+        raise ValueError("level must be easy, medium, hard or expert")
     whys = []
     for k in range(51):
         _PREFIX.clear()
@@ -1525,7 +1705,7 @@ def _latest_version_before(w, svc, t):
 
 
 def _key(w, extra, d):
-    mh, hard = w.level != "easy", w.level == "hard"
+    mh, hard = w.level != "easy", w.level in ("hard", "expert")
     traps = []
     if mh:
         traps += ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise"]
@@ -1582,7 +1762,7 @@ def _key(w, extra, d):
                  "rate_before": rate("before"), "rate_during": rate("during"), "rate_after": rate("after"),
                  "rate_5xx": rate("5xx"), "rate_ok": rate("ok")}
     o = w.outage
-    return {
+    key = {
         "service": w.cs,
         "version": w.v_bad,
         "start": hhmm(w.T0),
@@ -1632,6 +1812,35 @@ def _key(w, extra, d):
         "failed_keys": sorted(k["idem"] for k in w.failed),
         "redraws": w.k,
     }
+    if w.expert:
+        _key_am2(w, key)
+    return key
+
+
+def _key_am2(w, key):
+    key["traps"] += ["shared_code", "client_burst"] + (["reporter_clock"] if w.o_b else [])
+    codes = {s_: c for s_, c in [("auth", "TOKEN_VERIFY_FAILED"), ("cart", "CART_DECODE_FAILED"),
+                                 ("payments", "PSP_AUTH_FAILED")] if s_ == w.cs}
+    if w.mode == "contract_cart":
+        codes = {"payments": "CHARGE_TOKEN_REJECTED", "cart": "CHARGE_REJECTED"}
+    elif w.mode == "contract_payments":
+        codes = {"cart": "ORDER_RESULT_INVALID"}
+    key["shared_code"] = {
+        "codes": codes, "services": w.code_svcs,
+        "transient": {"rate_u": round(w.tr_u, 3), "count": len(w.tr_keys), "per_host": dict(sorted(w.tr_per_host.items())),
+                      "quiet_host": w.canary, "quiet_from": ts(w.quiet[0]), "quiet_until": ts(w.quiet[1])}}
+    batts = sum(len(k["atts"]) for k in w.burst_keys)
+    key["client_burst"] = {
+        "client": w.partner, "user_agent": w.partner_ua, "addresses": w.partner_ips,
+        "window": {"start": ts(w.b_first), "end": ts(w.b_last)}, "ids": sorted(k["idem"] for k in w.burst_keys),
+        "count": len(w.burst_keys), "attempts": batts, "hosts": w.burst_hosts,
+        "on_bad_host_during_fault": w.b_bad, "ordinary_keys": len(w.partner_keys)}
+    key["wrong_clock"]["hosts"] = [{"host": h, "offset_ms": o} for h, o in w.skew.items()]
+    o = w.outage
+    key["spacing"] = {"tx_to_outage_min": round(min(abs(w.T_X - o["O_s"]), abs(w.T_X - o["O_e"])) / MIN, 1)}
+    key["lures"]["shared_code_naive"] = {"start": hhmm(w.naive_start), "failed_requests": w.n_naive}
+    if w.o_b:
+        key["lures"]["reporter_clock"] = {"start": hhmm(w.L_rep)}
 
 
 def _write(out_dir, files):
@@ -1680,7 +1889,7 @@ def _selfcheck(stats=False):
                        r'"(GET|POST) (\S+) HTTP/1\.1" (\d{3}) (\d+) "([^"]*)" "([^"]*)" '
                        r'rid=([0-9a-f]{16})(?: idem=(ck_[a-z0-9]{14}))? rt=(\d+\.\d{3}) urt=(\d+\.\d{3}|-) up=(\S+)$')
     banned = re.compile(r"\b(seed|trap|culprit|innocent|lure|answer|bad deploy|incident|canary|outage|sibling|"
-                        r"decoy|noise)s?\b", re.I)
+                        r"decoy|noise|burst|transient|partner|shared)s?\b", re.I)
     root = Path("/tmp/gen_check")
 
     def tree_hash(p):
@@ -1701,7 +1910,48 @@ def _selfcheck(stats=False):
     shutil.rmtree(root, ignore_errors=True)
     print("determinism ok")
 
-    for level in ("easy", "medium", "hard"):
+    def iso_ms(stamp):
+        p = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
+        return (p - _EPOCH).total_seconds() * 1000
+
+    def check_am2(key, gw, jl):
+        """AM2 from the files: overcount, start shift, burst on both hosts, quiet gap, clock, spacing."""
+        cb, sc = key["client_burst"], key["shared_code"]
+        F, T0m = key["failed_requests"], mod(iso_ms(key["culprit"]["t0"]))
+        skew = {x["host"]: x["offset_ms"] for x in key["wrong_clock"]["hosts"]}
+        ok = {i for _, i, s, _ in gw if s == 200}
+        codes = set(sc["codes"].values())
+        code_lines = [x for x in jl if x[4] in codes]
+        # reference chain step 3 on printed gateway lines: failed keys minus the partner's user agent
+        five = sorted((t, i) for t, i, s, ua in gw if s >= 500 and i not in ok and ua != cb["user_agent"])
+        cl = []
+        for t, i in five:
+            if cl and t - cl[-1][-1][0] < 10 * MIN:
+                cl[-1].append((t, i))
+            else:
+                cl.append([(t, i)])
+        assert len(cl) == 2 and len({i for _, i in cl[-1]}) == F and mod(cl[-1][0][0]) == T0m, "AM2 chain"
+        naive = {x[2] for x in code_lines} - ok
+        assert len(naive) == F + cb["count"] and len(naive) - F >= max(8, 0.08 * F) and len(naive) > 1.02 * F + 1
+        ns = min(x[1] for x in code_lines if x[2] in naive)  # printed, uncorrected
+        assert (T0m - mod(ns)) % 1440 >= 3, "AM2 start shift"
+        for s_ in set(sc["services"] + [key["service"]]):
+            for h in HOSTS[s_]:
+                assert sum(1 for x in jl if x[0] == h and x[2] in set(cb["ids"])) >= 3, ("AM2 burst host", h)
+        bad = key["culprit"]["canary_host"]
+        own = [x[1] - skew.get(bad, 0) for x in jl if x[0] == bad and x[4] in codes and x[3] != cb["client"]
+               and x[2] in ok]  # transient singles on the bad host
+        t0 = iso_ms(key["culprit"]["t0"])
+        assert not [t for t in own if t0 - 15 * MIN <= t < t0], "AM2 quiet"  # during the fault: _facts_am2 (e)
+        if bad in skew:
+            fk = set(key["failed_keys"])
+            rep_ = min(x[1] for x in jl if x[0] == bad and x[2] in fk)
+            assert mdist(rep_, t0) >= 2, "AM2 clock"
+        tx, o = iso_ms(key["culprit"]["deploy_times"][bad]), key["outage"]
+        assert not iso_ms(o["start"]) - 30 * MIN <= tx <= iso_ms(o["end"]) + 30 * MIN, "AM2.3"
+        assert all(x[3] for x in jl), "AM2 client field"
+
+    for level in ("easy", "medium", "hard", "expert"):
         for seed in range(6):
             out = root / f"{level}_{seed}"
             t_start = time.time()
@@ -1710,7 +1960,8 @@ def _selfcheck(stats=False):
             logs = out / "logs"
             assert sorted(p.name for p in logs.iterdir()) == sorted(HOSTS)
             nlines = 0
-            gw = []  # (corrected true ms, idem, status, gz)
+            gw = []  # (corrected true ms, idem, status, user agent)
+            jl = []  # json lines with idem and error_code: (host, printed ms, idem, client, code)
             for svc in HOSTS:
                 for h in HOSTS[svc]:
                     names = sorted(p.name for p in (logs / svc).iterdir() if p.name.startswith(h + "."))
@@ -1733,7 +1984,7 @@ def _selfcheck(stats=False):
                                     tms = (p - _EPOCH).total_seconds() * 1000
                                     if key["wrong_clock"] and key["wrong_clock"]["host"] == h:
                                         tms -= key["wrong_clock"]["offset_ms"]
-                                    gw.append((tms, m.group(10), int(m.group(5))))
+                                    gw.append((tms, m.group(10), int(m.group(5)), m.group(8)))
                             else:
                                 o = json.loads(line)
                                 assert list(o)[:7] == ["time", "level", "service", "host", "pid", "logger", "msg"]
@@ -1743,6 +1994,11 @@ def _selfcheck(stats=False):
                                 stamp = o["time"]
                                 if "error_code" in o:
                                     assert o["error_code"] in CODES, line
+                                    if "idem" in o:
+                                        jl.append((h, iso_ms(o["time"]), o["idem"], o.get("client"), o["error_code"]))
+                                elif level == "expert" and "idem" in o and (o["host"] == key["culprit"]["canary_host"]
+                                                                            or o["idem"] in set(key["client_burst"]["ids"])):
+                                    jl.append((h, iso_ms(o["time"]), o["idem"], "-", None))  # ok lines worth checking
                             assert stamp >= prev, (nm, stamp, prev)
                             prev = stamp
                             assert hr is None or stamp[:13] == hr, (nm, "mixed hours")
@@ -1757,18 +2013,22 @@ def _selfcheck(stats=False):
             assert fx == key["failed_requests"], (fx, key["failed_requests"])
             # and recounted from the printed gateway lines (10 min gap clusters, last = deploy)
             gw.sort()
-            ok = {i for _, i, s in gw if s == 200}
-            five = [(t, i) for t, i, s in gw if s >= 500]
+            if level == "expert":
+                check_am2(key, gw, jl)
+                gw = []  # the plain 5xx clustering below does not apply on expert (AM2 reference chain)
+            ok = {i for _, i, s, _ in gw if s == 200}
+            five = [(t, i) for t, i, s, _ in gw if s >= 500]
             cl = []
             for t, i in five:
                 if cl and t - cl[-1][-1][0] < 10 * MIN:
                     cl[-1].append((t, i))
                 else:
                     cl.append([(t, i)])
-            dep = {i for _, i in cl[-1]}
-            assert len(dep - ok) == key["failed_requests"], (len(dep - ok), key["failed_requests"])
-            assert len(cl) == (2 if level == "hard" else 1)
-            assert min(t for t, i in cl[-1] if i not in ok) // MIN == w.T0 // MIN
+            if level != "expert":
+                dep = {i for _, i in cl[-1]}
+                assert len(dep - ok) == key["failed_requests"], (len(dep - ok), key["failed_requests"])
+                assert len(cl) == (2 if level == "hard" else 1)
+                assert min(t for t, i in cl[-1] if i not in ok) // MIN == w.T0 // MIN
             _facts(w)  # every fact level MUST again (host asymmetry, flags, noise, outage, AM1, order)
             if level != "easy":
                 bad = [e for e in w.fevents if e["name"] == w.bad_flag and e["pct"] > 0]
@@ -1782,7 +2042,7 @@ def _selfcheck(stats=False):
     if not stats:
         return
     print("\nlevel   culprits                     modes                                  failed min/med/max  lines min/max      secs max  redraws mean/max")
-    for level in ("easy", "medium", "hard"):
+    for level in ("easy", "medium", "hard", "expert"):
         cul, mode, fail, lines, secs, rd = {}, {}, [], [], [], []
         for seed in range(30):
             t_start = time.time()
@@ -1802,7 +2062,7 @@ def _selfcheck(stats=False):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seed", type=int)
-    ap.add_argument("--level", default="easy", choices=["easy", "medium", "hard"])
+    ap.add_argument("--level", default="easy", choices=["easy", "medium", "hard", "expert"])
     ap.add_argument("--out")
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument("--stats", action="store_true", help="with --selfcheck: also the seeds 0..29 table")

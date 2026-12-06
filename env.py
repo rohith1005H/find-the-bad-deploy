@@ -135,8 +135,8 @@ async def _shutdown() -> None:
 @env.template(id="find-bad-deploy", description="Find the deploy that broke checkout from one night of logs.")
 async def find_bad_deploy(seed: int, level: str = "easy"):
     global _night
-    if level not in ("easy", "medium", "hard"):
-        raise ValueError("level must be easy, medium or hard")
+    if level not in ("easy", "medium", "hard", "expert"):
+        raise ValueError("level must be easy, medium, hard or expert")
     await workspace.discard_sandbox()  # a sandbox from a previous task may hold the old mount
     _drop_night()
     _night = Path(tempfile.mkdtemp(prefix="night-", dir=BASE))
