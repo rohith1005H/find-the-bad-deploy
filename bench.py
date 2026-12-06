@@ -1,18 +1,26 @@
 """Benchmark runner and report for "find the bad deploy". Standard library only.
 
   python bench.py keys [--force]
-  python bench.py run --models a,b --tries 3 [--task-ids easy-01,...] [--max-steps 60]
-                      [--max-concurrent 4] [--max-runs 50] [--dry-run]
+  python bench.py run --models a,b --tries 3 [--task-ids easy-01,...] [--agent claude_cli|gateway]
+                      [--timeout-seconds 1200] [--max-steps 60] [--max-concurrent 2] [--max-runs 50]
+                      [--hud-bin PATH] [--dry-run]
   python bench.py report
 
-Run it with the HUD venv python (it imports tasks.py for the task list).
+Run it with the HUD venv python (it imports tasks.py for the task list; `hud` is taken from
+next to that python unless --hud-bin says otherwise).
+
+--agent claude_cli (default) runs `hud eval ... claude_cli` on the local Claude Code login
+(BAD_DEPLOY_CLAUDE_LOGIN=1, HUD_API_KEY empty so nothing goes through the HUD gateway);
+--timeout-seconds is its limit, --max-steps is ignored. --agent gateway is the HUD gateway.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -25,7 +33,7 @@ from grader import WEIGHTS, _last_json_object, _score
 
 ROOT = Path(__file__).resolve().parent
 RES = ROOT / "results"
-HUD = "hud"
+HUD = str(Path(sys.executable).with_name("hud"))  # the venv `hud`; override with --hud-bin
 TRACES = Path.home() / ".hud" / "traces"
 LEVELS = ("easy", "medium", "hard")
 FIELDS = tuple(WEIGHTS)
@@ -33,6 +41,26 @@ FIELDS = tuple(WEIGHTS)
 LURE_FIELD = {"failed_requests_lines": "failed_requests", "version_first": "version", "version_last": "version"}
 ACCOUNT = re.compile(r"\b40[13]\b|credit balance|permission_error|authentication_error|unauthori[sz]ed|"
                      r"invalid (x-)?api.?key|billing|quota", re.I)
+# Claude Code login problems (claude_cli agent).
+LOGIN_EXPIRED = re.compile(r"\b401\b|token (has )?expired|expired token|not logged in|please run /login|"
+                           r"failed to authenticate|authentication_error|invalid (x-)?api.?key", re.I)
+LIMIT = re.compile(r"rate.?limit|usage limit|limit reached|limit (will )?reset|\b429\b|overloaded", re.I)
+
+
+def account_problem(text: str, agent: str) -> str | None:
+    """What to do when `text` looks like an account/login error that will fail every run, else None."""
+    if not text:
+        return None
+    if agent == "claude_cli" and LOGIN_EXPIRED.search(text):
+        return ("the Claude login looks expired or missing. Run `claude` once on the host to refresh the login "
+                "(or `claude /login`), then rerun the same command; it resumes where it stopped.")
+    if agent == "claude_cli" and LIMIT.search(text):
+        return ("the Claude account hit a rate or usage limit. Wait until the limit resets, then rerun the same "
+                "command; it resumes where it stopped.")
+    if ACCOUNT.search(text):
+        return ("looks like an account/auth problem (credits, key, permission). Fix it, then rerun the same "
+                "command; it resumes where it stopped.")
+    return None
 
 
 def scrub(text):
@@ -88,6 +116,8 @@ def read_trace(path: Path) -> dict:
     tok = {"prompt": 0, "completion": 0, "cached": 0}
     seen_tok = False
     last_agent_text = None
+    turns = set()  # one model call can emit several agent spans (text, then each tool call) with the same usage
+    meta = {}
     for line in path.read_text().splitlines():
         if not line.strip():
             continue
@@ -95,6 +125,7 @@ def read_trace(path: Path) -> dict:
         p = (span.get("attributes") or {}).get("hud.payload") or {}
         if span.get("name") == "trace":
             out["status"], out["error"], out["reward"] = p.get("status"), p.get("error"), p.get("reward")
+            meta = p.get("metadata") or {}  # claude_cli: num_turns, total_cost_usd, duration_ms, subtype
             subs = (p.get("evaluation_result") or {}).get("subscores") or []
             out["subscores"] = {s["name"]: s["value"] for s in subs} or None
             try:
@@ -104,9 +135,12 @@ def read_trace(path: Path) -> dict:
             except (KeyError, ValueError, AttributeError):
                 pass
         elif p.get("source") == "agent":
-            out["steps"] += 1
             if p.get("content"):
                 last_agent_text = p["content"]
+            turn = p.get("started_at") or len(turns)
+            if turn in turns:
+                continue
+            turns.add(turn)
             u = p.get("usage") or {}
             for k, src in (("prompt", "prompt_tokens"), ("completion", "completion_tokens"), ("cached", "cached_tokens")):
                 if u.get(src) is not None:
@@ -118,6 +152,11 @@ def read_trace(path: Path) -> dict:
             out["answer"] = (p["task_call"].get("arguments") or {}).get("answer")
     if out["answer"] is None:
         out["answer"] = last_agent_text
+    out["steps"] = meta.get("num_turns") or len(turns)
+    if meta.get("total_cost_usd") is not None:
+        out["cost_usd"] = meta["total_cost_usd"]
+    if meta.get("is_error") and out["status"] != "error":  # CLI result was an error (login, limit) but got graded
+        out["status"], out["error"] = "error", out["error"] or str(meta.get("result") or meta.get("subtype"))
     if seen_tok:
         out["tokens"] = tok
     return out
@@ -137,12 +176,32 @@ def plan(models, task_ids, tries, runs) -> list[tuple[str, str, list[int]]]:
     return out
 
 
-def eval_cmd(model, task, n, max_steps, max_concurrent) -> list[str]:
-    return [HUD, "eval", "tasks.py", model, "--gateway", "--max-steps", str(max_steps), "--task-ids", task,
-            "--group", str(n), "--max-concurrent", str(max_concurrent), "--yes", "--json"]
+CLAUDE_ENV = {"BAD_DEPLOY_CLAUDE_LOGIN": "1", "HUD_API_KEY": ""}  # empty key: the SDK would use the gateway
 
 
-def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_runs, dry_run) -> int:
+def eval_cmd(model, task, n, max_steps, max_concurrent, agent="claude_cli", timeout_seconds=1200,
+             hud=None) -> list[str]:
+    hud = hud or HUD
+    tail = ["--task-ids", task, "--group", str(n), "--max-concurrent", str(max_concurrent), "--yes", "--json"]
+    if agent == "gateway":
+        return [hud, "eval", "tasks.py", model, "--gateway", "--max-steps", str(max_steps), *tail]
+    return [hud, "eval", "tasks.py", "claude_cli", "--model", model, *tail,
+            "--config", 'disallowed_tools=["WebSearch","WebFetch"]', "--config", f"timeout_seconds={timeout_seconds}"]
+
+
+def eval_env(agent) -> dict | None:
+    """Env for the child process only; None = inherit."""
+    return {**os.environ, **CLAUDE_ENV} if agent == "claude_cli" else None
+
+
+def show(cmd, agent) -> str:
+    prefix = " ".join(f"{k}={v}" for k, v in CLAUDE_ENV.items()) + " " if agent == "claude_cli" else ""
+    return prefix + shlex.join(cmd)
+
+
+def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_runs, dry_run,
+            agent="claude_cli", timeout_seconds=1200, hud=None) -> int:
+    ev = lambda m, t, n: eval_cmd(m, t, n, max_steps, max_concurrent, agent, timeout_seconds, hud)
     task_ids = task_ids or [s for s, _, _ in all_tasks()]
     runs = load_runs(res)
     todo = plan(models, task_ids, tries, runs)
@@ -151,7 +210,7 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
           f"{len(models) * len(task_ids) * tries - total} already recorded)")
     if dry_run:
         for m, t, missing in todo:
-            print(" ".join(eval_cmd(m, t, len(missing), max_steps, max_concurrent)), f"  # tries {missing}")
+            print(show(ev(m, t, len(missing)), agent), f"  # tries {missing}")
         return 0
     if total > max_runs:
         print(f"REFUSING: {total} runs exceeds --max-runs {max_runs}. Raise --max-runs or narrow the matrix.")
@@ -161,10 +220,10 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
     tally = defaultdict(list)  # model -> rewards of non error runs this session
     errors = 0
     for m, t, missing in todo:
-        cmd = eval_cmd(m, t, len(missing), max_steps, max_concurrent)
-        print("$", " ".join(cmd), flush=True)
+        cmd = ev(m, t, len(missing))
+        print("$", show(cmd, agent), flush=True)
         t0 = time.time()
-        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=eval_env(agent))
         stamp = time.strftime("%Y%m%d-%H%M%S")
         raw_path = res / "raw" / f"{stamp}__{m}__{t}.json"
         raw_path.write_text(proc.stdout or "")
@@ -176,9 +235,9 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
             tail = scrub((proc.stderr or proc.stdout or "")[-1500:])
             (res / "raw" / f"{stamp}__{m}__{t}.stderr.txt").write_text(tail)
             print(f"STOP: hud eval exit {proc.returncode} without JSON output.\n{tail}")
-            if ACCOUNT.search(tail):
-                print("STOP: looks like an account/auth problem (credits, key, permission). Fix it, then rerun; "
-                      "finished runs are kept.")
+            hint = account_problem(tail, agent)
+            if hint:
+                print(f"STOP: {hint}")
             return 1
         rows, tries_left = [], list(missing)
         for r in out["runs"]:
@@ -190,6 +249,9 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
             is_error = bool(r.get("is_error")) or info.get("status") == "error"
             answer = info.get("answer")
             parsed = _last_json_object(answer if isinstance(answer, str) else json.dumps(answer)) if answer else None
+            if (not is_error and not parsed and agent == "claude_cli" and isinstance(answer, str) and len(answer) < 500
+                    and (LOGIN_EXPIRED.search(answer) or LIMIT.search(answer))):
+                is_error, err = True, answer  # the CLI printed a login/limit error and it got graded as the answer
             rows.append({
                 "model": m, "task_id": r.get("slug") or t, "level": level_of(r.get("slug") or t),
                 "try": tries_left.pop(0) if tries_left else None,
@@ -198,7 +260,7 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
                 "parsed": parsed, "is_error": is_error, "error": scrub(err) if is_error else None,
                 "steps": info.get("steps"), "tokens": info.get("tokens"), "cost_usd": info.get("cost_usd"),
                 "seconds": info.get("seconds") or round((time.time() - t0) / max(len(out["runs"]), 1), 1),
-                "trace_id": r.get("trace_id"), "job_id": out.get("job_id"),
+                "trace_id": r.get("trace_id"), "job_id": out.get("job_id"), "agent": agent,
             })
         with open(res / "runs.jsonl", "a") as f:
             for row in rows:
@@ -211,9 +273,10 @@ def cmd_run(res: Path, models, tries, task_ids, max_steps, max_concurrent, max_r
                   + (f"ERROR {(row['error'] or '')[:120]}" if row["is_error"] else f"reward {row['reward']}"))
         print("  tally: " + "; ".join(f"{k} {len(v)} ok mean {sum(v) / len(v):.3f}" for k, v in tally.items() if v)
               + f"; errors {errors}", flush=True)
-        if rows and all(r["is_error"] for r in rows) and any(ACCOUNT.search(r["error"] or "") for r in rows):
-            print(f"STOP: every run in this batch failed with an account/auth error:\n  {rows[0]['error']}\n"
-                  "Fix credits or the API key, then rerun the same command; it resumes where it stopped.")
+        hint = rows and all(r["is_error"] for r in rows) and next(
+            (h for r in rows if (h := account_problem(r["error"], agent))), None)
+        if hint:
+            print(f"STOP: every run in this batch failed:\n  {rows[0]['error']}\n{hint}")
             return 1
     return 0
 
@@ -370,8 +433,11 @@ def main(argv=None) -> int:
     r.add_argument("--models", required=True)
     r.add_argument("--tries", type=int, default=3)
     r.add_argument("--task-ids", default="")
-    r.add_argument("--max-steps", type=int, default=60)
-    r.add_argument("--max-concurrent", type=int, default=4)
+    r.add_argument("--agent", choices=("claude_cli", "gateway"), default="claude_cli")
+    r.add_argument("--timeout-seconds", type=int, default=1200, help="claude_cli time limit per run")
+    r.add_argument("--max-steps", type=int, default=60, help="gateway only; CLI agents ignore it")
+    r.add_argument("--max-concurrent", type=int, default=None, help="default 2 (claude_cli) or 4 (gateway)")
+    r.add_argument("--hud-bin", default=None, help="hud executable (default: next to this python)")
     r.add_argument("--max-runs", type=int, default=50, help="refuse to start if the plan needs more runs (default 50)")
     r.add_argument("--dry-run", action="store_true")
     sub.add_parser("report")
@@ -379,10 +445,11 @@ def main(argv=None) -> int:
     if a.cmd == "keys":
         cmd_keys(RES, a.force)
     elif a.cmd == "run":
-        if a.max_concurrent > 4:
+        conc = a.max_concurrent or (2 if a.agent == "claude_cli" else 4)
+        if conc > 4:
             print("note: this machine takes at most 4 concurrent runs")
-        return cmd_run(RES, [m for m in a.models.split(",") if m], a.tries,
-                       [t for t in a.task_ids.split(",") if t], a.max_steps, a.max_concurrent, a.max_runs, a.dry_run)
+        return cmd_run(RES, [m for m in a.models.split(",") if m], a.tries, [t for t in a.task_ids.split(",") if t],
+                       a.max_steps, conc, a.max_runs, a.dry_run, a.agent, a.timeout_seconds, a.hud_bin)
     else:
         cmd_report(RES)
     return 0

@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import tempfile
+from datetime import date
 from pathlib import Path
 
 from hud import Environment
@@ -21,7 +22,7 @@ from hud.graders import SubScore, combine
 from generate import generate_night
 from grader import WEIGHTS, grade_answer
 
-PROMPT = """hey, need a hand. support says a bunch of customers couldn't check out last night, {prompt_time} UTC. all the service logs from that night are in /logs (one folder per service, one file per host, older files are rotated).
+PROMPT = """hey, need a hand. support says a bunch of customers couldn't check out {night}, {prompt_time} UTC. all the service logs from that night are in /logs (one folder per service, one file per host, older files are rotated).
 
 can you work out which deploy caused it? i need:
 * the service and the exact version that broke checkout
@@ -30,6 +31,15 @@ can you work out which deploy caused it? i need:
 
 reply with just this json so i can paste it into the incident doc:
 {{"service": "", "version": "", "start": "HH:MM", "failed_requests": 0}}"""
+
+
+def _night_words(key: dict) -> str:
+    """'on the night of 12 nov' from the UTC date of the first failure (culprit.t0), else window.start."""
+    iso = (key.get("culprit") or {}).get("t0") or (key.get("window") or {}).get("start")
+    if not iso:
+        return "last night"
+    d = date.fromisoformat(str(iso)[:10])
+    return f"on the night of {d.day} {d.strftime('%b').lower()}"
 
 # Outside the project folder; created when the env serves, removed when it stops. Each
 # task's night goes in a fresh mkdtemp under it, and LOGS_LINK points /logs at it.
@@ -78,9 +88,7 @@ workspace: Workspace = env.workspace(
         *([Mount("ro", src=str(CLAUDE_BIN.resolve()), dst="/opt/claude/bin/claude"),
            Mount("rw", src=str(CLAUDE_CFG), dst="/opt/claude/config")] if CLAUDE_LOGIN else []),
     ],
-    env={"HOME": "/scratch",
-         **({"CLAUDE_CONFIG_DIR": "/opt/claude/config",
-             "PATH": "/opt/claude/bin:/usr/local/bin:/usr/bin:/bin"} if CLAUDE_LOGIN else {})},
+    env={"HOME": "/scratch", **({"CLAUDE_CONFIG_DIR": "/opt/claude/config"} if CLAUDE_LOGIN else {})},
     shell_uid=1000,  # only acts when the env runs as root (docker); a no-op on a dev box
     require_isolation=True,
 )
@@ -109,6 +117,8 @@ def _drop_night() -> None:
     LOGS_LINK.symlink_to(BASE / "empty")
     for p in SCRATCH.iterdir():
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() and not p.is_symlink() else p.unlink()
+    if CLAUDE_LOGIN:  # sessions are `bash -l`, whose /etc/profile resets PATH; this puts claude back
+        (SCRATCH / ".profile").write_text('PATH="/opt/claude/bin:$PATH"\n')
 
 
 @env.task_teardown
@@ -133,7 +143,7 @@ async def find_bad_deploy(seed: int, level: str = "easy"):
     LOGS_LINK.unlink()
     LOGS_LINK.symlink_to(_night / "logs")
     try:
-        answer = yield PROMPT.format(prompt_time=key["prompt_time"])
+        answer = yield PROMPT.format(night=_night_words(key), prompt_time=key["prompt_time"])
         text = answer if isinstance(answer, str) else json.dumps(answer, default=str)
         result = grade_answer(text, key)
     finally:

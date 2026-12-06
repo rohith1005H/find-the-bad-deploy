@@ -126,9 +126,11 @@ def test_plan_resumes():
     assert bench.plan(["m1"], ["easy-01"], 1, runs) == []
 
 
-def _fake_eval(runs_by_call, calls):
+def _fake_eval(runs_by_call, calls, envs=None):
     def fake(cmd, **kw):
         calls.append(cmd)
+        if envs is not None:
+            envs.append(kw.get("env"))
         out = runs_by_call[len(calls) - 1]
         return SimpleNamespace(returncode=0, stdout=json.dumps(out), stderr="")
     return fake
@@ -141,12 +143,13 @@ def test_early_stop_on_account_error(tmp_path, monkeypatch, capsys):
                                     "trace_id": f"t{i}"} for i in range(3)]}
     calls = []
     monkeypatch.setattr(subprocess, "run", _fake_eval([out] * 10, calls))
-    rc = bench.cmd_run(tmp_path, ["m1", "m2"], 3, ["easy-01", "hard-01"], 60, 4, 50, False)
+    rc = bench.cmd_run(tmp_path, ["m1", "m2"], 3, ["easy-01", "hard-01"], 60, 4, 50, False, agent="gateway")
     assert rc == 1 and len(calls) == 1
     assert "--group" in calls[0] and calls[0][calls[0].index("--group") + 1] == "3"
     assert "STOP" in capsys.readouterr().out
     rows = bench.load_runs(tmp_path)
     assert [r["try"] for r in rows] == [1, 2, 3] and all(r["is_error"] for r in rows)
+    assert {r["agent"] for r in rows} == {"gateway"}
     assert "someone-org" not in rows[0]["error"] and "<redacted>" in rows[0]["error"]
     assert len(bench.plan(["m1", "m2"], ["easy-01", "hard-01"], 3, rows)) == 4  # errors are retried
 
@@ -154,29 +157,33 @@ def test_early_stop_on_account_error(tmp_path, monkeypatch, capsys):
 def test_run_records_and_resumes(tmp_path, monkeypatch):
     traces = tmp_path / "traces-src"
     traces.mkdir()
-    spans = [
-        {"name": "step.agent", "attributes": {"hud.payload": {"source": "agent", "content": "looking",
-                                                               "usage": {"prompt_tokens": 100, "completion_tokens": 10}}}},
-        {"name": "step.agent", "attributes": {"hud.payload": {"source": "agent", "content": "{\"service\": \"payments\"}",
-                                                               "usage": {"prompt_tokens": 200, "completion_tokens": 20,
-                                                                         "cost_usd": 0.5}}}},
+    agent = lambda at, content, u: {"name": "step.agent", "attributes": {"hud.payload": {
+        "source": "agent", "started_at": at, "content": content, "tool_calls": [], "usage": u}}}
+    u1, u2 = {"prompt_tokens": 100, "completion_tokens": 10, "cached_tokens": 50}, {"prompt_tokens": 200, "completion_tokens": 20}
+    spans = [  # shape of a real claude_cli trace: one model turn emits a span per text/tool call, same usage
+        agent("T1", "", u1), agent("T1", "", u1),
+        agent("T2", "", u2), agent("T2", "{\"service\": \"payments\"}", u2),
         {"name": "step.task", "attributes": {"hud.payload": {"source": "task", "task_call": {
             "phase": "evaluate", "arguments": {"answer": "ok: {\"service\": \"payments\", \"start\": \"02:31\"}"}}}}},
         {"name": "trace", "start_time": "2026-12-06T03:42:45.0Z", "end_time": "2026-12-06T03:43:15.5Z",
-         "attributes": {"hud.payload": {"status": "completed", "reward": 0.5, "evaluation_result": {"subscores": [
+         "attributes": {"hud.payload": {"status": "completed", "reward": 0.5,
+                                        "metadata": {"subtype": "success", "num_turns": 3, "total_cost_usd": 0.5,
+                                                     "duration_ms": 18548}, "evaluation_result": {"subscores": [
              {"name": f, "value": v} for f, v in zip(bench.FIELDS, (1, 0, 1, 0))]}}}},
     ]
     (traces / "tA.jsonl").write_text("".join(json.dumps(s) + "\n" for s in spans))
     monkeypatch.setattr(bench, "TRACES", traces)
-    calls = []
+    calls, envs = [], []
     good = {"job_id": "j", "runs": [{"slug": "easy-01", "reward": 0.5, "is_error": False, "trace_id": "tA"}]}
-    monkeypatch.setattr(subprocess, "run", _fake_eval([good, good], calls))
+    monkeypatch.setattr(subprocess, "run", _fake_eval([good, good], calls, envs))
     assert bench.cmd_run(tmp_path, ["m1"], 2, ["easy-01"], 60, 4, 50, False) == 0
     rows = bench.load_runs(tmp_path)
     assert len(calls) == 1 and [r["try"] for r in rows] == [1]  # fake returned 1 of 2 runs
+    assert envs[0]["BAD_DEPLOY_CLAUDE_LOGIN"] == "1" and envs[0]["HUD_API_KEY"] == ""
     r = rows[0]
-    assert r["parsed"] == {"service": "payments", "start": "02:31"} and r["steps"] == 2 and r["cost_usd"] == 0.5
-    assert r["tokens"] == {"prompt": 300, "completion": 30, "cached": 0} and r["seconds"] == 30.5
+    assert r["parsed"] == {"service": "payments", "start": "02:31"} and r["agent"] == "claude_cli"
+    assert r["steps"] == 3 and r["cost_usd"] == 0.5  # from the trace metadata
+    assert r["tokens"] == {"prompt": 300, "completion": 30, "cached": 50} and r["seconds"] == 30.5  # turns deduped
     assert r["subscores"] == {"service": 1, "version": 0, "start": 1, "failed_requests": 0}
     assert (tmp_path / "traces" / "tA.jsonl").exists() and list((tmp_path / "raw").glob("*.json"))
     # resume: only try 2 is left
@@ -190,3 +197,53 @@ def test_max_runs_refused(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(subprocess, "run", _fake_eval([], calls))
     assert bench.cmd_run(tmp_path, ["m1", "m2"], 3, ["easy-01", "hard-01"], 60, 4, 11, False) == 2
     assert calls == [] and "REFUSING" in capsys.readouterr().out
+
+
+def test_eval_cmd():
+    cli = bench.eval_cmd("claude-haiku-5-5", "easy-01", 3, 60, 2, "claude_cli", 900, "hud")
+    assert cli == ["hud", "eval", "tasks.py", "claude_cli", "--model", "claude-haiku-5-5", "--task-ids", "easy-01",
+                   "--group", "3", "--max-concurrent", "2", "--yes", "--json",
+                   "--config", 'disallowed_tools=["WebSearch","WebFetch"]', "--config", "timeout_seconds=900"]
+    assert bench.show(cli, "claude_cli").startswith("BAD_DEPLOY_CLAUDE_LOGIN=1 HUD_API_KEY= hud eval")
+    gw = bench.eval_cmd("gpt-x", "easy-01", 1, 60, 4, "gateway", 900, "hud")
+    assert gw[:6] == ["hud", "eval", "tasks.py", "gpt-x", "--gateway", "--max-steps"] and "--config" not in gw
+    assert bench.eval_env("gateway") is None
+    assert bench.HUD.endswith("/hud") and "/home/" not in open(bench.__file__).read()
+
+
+@pytest.mark.parametrize("err,word", [
+    ("API Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\"}}", "refresh the login"),
+    ("OAuth token has expired. Please obtain a new token or refresh your existing token.", "refresh the login"),
+    ("Not logged in · Please run /login", "refresh the login"),
+    ("Claude AI usage limit reached|1796529253", "limit resets"),
+    ("API Error: 429 rate_limit_error", "limit resets"),
+])
+def test_early_stop_on_claude_login(tmp_path, monkeypatch, capsys, err, word):
+    monkeypatch.setattr(bench, "TRACES", tmp_path / "no-traces")
+    out = {"job_id": "j", "runs": [{"slug": "easy-01", "reward": 0.0, "is_error": True, "trace_error": err,
+                                    "trace_id": f"t{i}"} for i in range(2)]}
+    calls = []
+    monkeypatch.setattr(subprocess, "run", _fake_eval([out] * 10, calls))
+    assert bench.cmd_run(tmp_path, ["m1"], 2, ["easy-01", "hard-01"], 60, 2, 50, False) == 1 and len(calls) == 1
+    assert word in capsys.readouterr().out
+
+
+def test_login_error_graded_as_answer_is_an_error(tmp_path, monkeypatch, capsys):
+    traces = tmp_path / "traces-src"
+    traces.mkdir()
+    spans = [{"name": "step.task", "attributes": {"hud.payload": {"source": "task", "task_call": {
+                 "phase": "evaluate", "arguments": {"answer": "Invalid API key · Please run /login"}}}}},
+             {"name": "trace", "attributes": {"hud.payload": {"status": "completed", "reward": 0.0}}}]
+    (traces / "tL.jsonl").write_text("".join(json.dumps(s) + "\n" for s in spans))
+    monkeypatch.setattr(bench, "TRACES", traces)
+    out = {"job_id": "j", "runs": [{"slug": "easy-01", "reward": 0.0, "is_error": False, "trace_id": "tL"}]}
+    monkeypatch.setattr(subprocess, "run", _fake_eval([out] * 3, []))
+    assert bench.cmd_run(tmp_path, ["m1"], 1, ["easy-01", "hard-01"], 60, 2, 50, False) == 1
+    assert bench.load_runs(tmp_path)[0]["is_error"] and "claude" in capsys.readouterr().out
+
+
+def test_no_json_output_login_hint(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: SimpleNamespace(
+        returncode=1, stdout="", stderr="Error: OAuth token has expired"))
+    assert bench.cmd_run(tmp_path, ["m1"], 1, ["easy-01"], 60, 2, 50, False) == 1
+    assert "Run `claude` once on the host" in capsys.readouterr().out
