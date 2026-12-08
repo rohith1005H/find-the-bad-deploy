@@ -88,7 +88,7 @@ Version 1 (`results/v1`, spec in `results/v1/SPEC.v1.md`) was too easy: 24 of 26
 
 Round 3 runs are kept in `results/earlier/`. After round 4 the scores did not move, but sonnet took 4 to 10 minutes per expert night instead of 1.5 to 3.5.
 
-Plainly: the strongest model tested (gemini 4 hydrogen, high thinking) has not missed a single night. Sonnet still gets full marks on most single runs.
+Plainly: the strongest model tested (gemini 4 hydrogen, high thinking) scored 1.0 on all 16 of its runs on hard and expert, 2 tries per night. Over 3 tries per night, sonnet scored 1.0 on 10 of 12 hard runs and 9 of 12 expert runs. Haiku scored 1.0 on 6 of 12 hard runs and 0 of 12 expert runs.
 
 For strong models the remaining headroom is consistency across repeated tries, not single run score. `results/VALIDATION.md` also records that the cheapest route on expert is still open: a 50 line script that finds the host every failure passes through scores 1.0 on all 24 expert nights it was tried on.
 
@@ -125,29 +125,37 @@ Next steps would be more services and hosts per night and several incidents in o
 
 Each lure on its own, put into an otherwise correct answer, scores 0.20 to 0.80: the outage 0.20; nearest deploy, error reporter, decoy host, rollback ending, error text 0.40; skipping `.gz` files and the naive shared code count 0.60; loudest or noisiest service, latest service startup 0.70; every other count, clock or start lure 0.80.
 
-**Wrong answers were checked.** Every wrong model answer on the pilot nights was checked against the logs. None was defensible.
+**Wrong answers were checked.** Every wrong model answer was checked against the logs: the pilot runs, and the 14 wrong runs among the 36 Claude runs of 8 Dec (12 haiku, 2 sonnet). None was defensible. On hard, haiku blamed an innocent release that also served checkouts that did not fail (the nearest deploy or the error reporter). On expert, haiku counted the broken partner client's checkouts, which fail on hosts without the bad version, and took the start from that burst. Both sonnet misses read the start off a host with a wrong clock. Most wrong fields match a lure recorded in the key. The rest combine two lures, for example the partner burst read off a slow gateway clock, or are counting slips on top of them.
 
 **Sandbox.** The agent's shell runs through the HUD workspace in `bwrap`, sees `/logs` read only and `/scratch`, and has no network. The key exists only in the environment process. `tests/test_leak.py` probes from inside the agent's shell for the generator, spec and key, tries the network and writes to `/logs`.
 
 ## Results
 
 <!-- RESULTS:START -->
-From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). 1 try per night so far.
+From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). The Claude models ran 3 tries per night on all 12 nights. Gemini ran 2 tries per night on hard and expert, and none on easy and medium.
 
 | model | easy | medium | hard | expert | all |
 |---|---|---|---|---|---|
-| claude-haiku-5-5 | 1.000 (1, 100%) | 1.000 (2, 100%) | 0.700 (4, 50%) | 0.300 (4, 0%) | 0.636 (11, 45%) |
-| claude-sonnet-5-5 | 1.000 (1, 100%) | 1.000 (2, 100%) | 0.800 (4, 50%) | 0.950 (4, 75%) | 0.909 (11, 73%) |
-| gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) |
+| claude-haiku-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.700 (12, 50%) | 0.500 (12, 0%) | 0.733 (36, 50%) |
+| claude-sonnet-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.933 (12, 83%) | 0.950 (12, 75%) | 0.961 (36, 86%) |
+| gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (16, 100%) |
 
 | model | service | version | start | failed_requests |
 |---|---|---|---|---|
-| claude-haiku-5-5 | 64% | 64% | 64% | 64% |
-| claude-sonnet-5-5 | 91% | 91% | 100% | 82% |
+| claude-haiku-5-5 | 78% | 78% | 67% | 67% |
+| claude-sonnet-5-5 | 97% | 97% | 94% | 94% |
 | gemini-4-hydrogen (external_unsandboxed) | 100% | 100% | 100% | 100% |
+
+Consistency, from `results/runs.jsonl`: nights on which every try scored 1.0.
+
+| model | easy | medium | hard | expert |
+|---|---|---|---|---|
+| claude-haiku-5-5 (3 tries) | 2 of 2 | 2 of 2 | 1 of 4 | 0 of 4 |
+| claude-sonnet-5-5 (3 tries) | 2 of 2 | 2 of 2 | 2 of 4 | 1 of 4 |
+| gemini-4-hydrogen (2 tries) | n/a | n/a | 4 of 4 | 4 of 4 |
 <!-- RESULTS:END -->
 
-A run of 3 tries per night is in progress. "Perfect 3 of 3" on a night means all three tries scored 1.0, which measures consistency rather than a lucky single run. `results/RESULTS.md` also has scores per mode, how often each lure was taken, spread per task, and cost.
+The consistency table counts a night only when all its tries scored 1.0, which measures consistency rather than a lucky single run. `results/RESULTS.md` also has scores per mode, how often each lure was taken, spread per task, and cost.
 
 ## Run it
 
@@ -177,7 +185,10 @@ python bench.py report                                            # writes resul
 * Gemini cannot run in the sandbox here. It was given the same logs and prompt outside it, with written ground rules, and its scripts and commands were audited by hand. Its rows are labelled `external_unsandboxed`.
 * A CLI agent can read its own short lived login token inside the sandbox. The token has no refresh token, and the sandbox can only reach `api.anthropic.com`.
 * hard-03 (seed 0) has a known soft spot, documented in `results/VALIDATION.md`: the culprit's own deploy is the nearest deploy before the earlier outage, so blaming the outage on "the deploy right before it" gets service and version. Hard is frozen; expert closes this with a spacing rule.
-* Try counts are low: 1 try per night so far, 4 nights per level at most.
+* Try counts are low: 3 tries per night for the Claude models, 2 for gemini on hard and expert only, and 2 to 4 nights per level.
+* The Claude runs were made on two days. 6 Dec: every try 1, plus tries 2 and 3 on the easy nights (both models) and on the medium nights (sonnet). 8 Dec: all other tries. On hard, sonnet took 64.5 to 86.3 seconds and 12 to 17 steps per run on 8 Dec, against 74 to 284 seconds and 10 to 16 steps on 6 Dec. The traces show the same chain from the logs on both days, and no reads outside `/logs` and scratch space. The step counts are similar but each step took about 5 seconds on 8 Dec against 7 to 18 on 6 Dec, so the gap looks like faster model serving. The traces do not record thinking length, so this is not proven.
+* Agents do look beyond the logs. In one pilot run haiku ran `find / -xdev -name "CHANGELOG*"`; the sandbox returned nothing. Some runs kept working files in `/tmp`, which is an empty tmpfs inside each sandbox. No run tried the network.
+* In one of the 36 Claude runs of 8 Dec, haiku searched its tool list for an internal tool of the organisation behind the local login, which it had read about in the injected standing instructions. No such tool was loaded and it answered from the logs. Its answer mentioned the tool; the name is redacted in `results/runs.jsonl`.
 * `env.py` overrides one private method of the SDK workspace so the agent's shell starts with a clean environment. It is pinned to hud 0.6.24.
 
 ## Repo map
