@@ -44,7 +44,6 @@ SIB = {h: next(o for o in hs if o != h) for s, hs in HOSTS.items() if len(hs) ==
 ADDR = {"10.0.1.11": "gw-01", "10.0.1.12": "gw-02", "10.0.2.21": "auth-01", "10.0.2.22": "auth-02",
         "10.0.2.11": "cart-01", "10.0.2.12": "cart-02", "10.0.3.11": "payments-01", "10.0.3.12": "payments-02",
         "10.0.4.21": "search-01", "10.0.4.22": "search-02", "10.0.5.11": "notify-01"}
-HOST_ADDR = {h: a for a, h in ADDR.items()}
 ROUTED_SVCS = ("auth", "cart", "payments")
 POOL_MAX = {"auth": 16, "cart": 30, "payments": 20, "search": 24, "notify": 8}
 NEIGHBOUR = {"cart": "payments", "payments": "cart", "auth": "cart"}
@@ -56,8 +55,6 @@ FLAGS = {"auth": ["auth.token_v2", "auth.session_refresh", "auth.login_captcha"]
 UNRELEASED = {"auth": "auth.passkeys", "cart": "cart.gift_wrap", "payments": "payments.bnpl",
               "search": "search.vector_recall", "notify": "notify.whatsapp"}
 HARD = ("hard", "expert")  # expert = hard plus AM2 and AM3
-TRAP_ORDER = ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise", "retries", "contract",
-              "rotation_lure", "outage", "wrong_clock", "rollback_redeploy"]
 V1_CULPRIT = {"DB_POOL_TIMEOUT", "TOKEN_VERIFY_FAILED", "CART_DECODE_FAILED", "PSP_AUTH_FAILED"}
 CONTRACT_CODES = {"CHARGE_TOKEN_REJECTED", "CHARGE_REJECTED", "ORDER_RESULT_INVALID"}
 CAUSE_CODES = V1_CULPRIT | CONTRACT_CODES | {"UPSTREAM_TIMEOUT", "UPSTREAM_ERROR", "PSP_UNAVAILABLE"}
@@ -443,7 +440,7 @@ def scan(logs: Path) -> tuple[SimpleNamespace, Lint]:
         search_rids={},  # rid -> time (G8)
         lines=Counter(), warn_err=Counter(), err_idem=Counter(), startups=[], shutdowns=[], flags=[], rotations=[],
         pid_last={}, problems=[], leaks=Counter(), listening=[], leaks_substring=Counter(), non_checkout_5xx_bad=0,
-        ua_versions=set(), files=[], idem_code_lines=0, idem_code_client=Counter(),
+        ua_versions=set(), idem_code_lines=0, idem_code_client=Counter(),
     )
     if sorted(d.name for d in logs.iterdir()) != sorted(HOSTS):
         lint("service dirs != the 6 services", str(sorted(p.name for p in logs.iterdir())))
@@ -683,7 +680,6 @@ def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
         if rid in gw_t:
             for l in ls:
                 jd[l.host].append(gw_t[rid] - l.tp)
-    n.json_shared = {h: len(v) for h, v in jd.items()}
     est.update({h: -statistics.median(v) for h, v in jd.items() if len(v) >= 20})  # + = host prints ahead of true time
     n.clock_est = {h: round(v, 3) for h, v in est.items()}
     skewed = {h: v for h, v in est.items() if abs(v) > 60}
@@ -728,17 +724,14 @@ def read_night(f, key, C: Checks, level: str) -> SimpleNamespace:
         A[rid] = a
     n.A = A
     # idem rules on json lines
-    bad_idem, orphan = [], 0
+    bad_idem = []
     for rid, ls in f.jl.items():
         g = f.gw.get(rid)
-        if rid not in f.gw_rid_count:
-            orphan += 1
         for l in ls:
             want = g["idem"] if g else None
             if l.idem != want:
                 bad_idem.append(f"rid {rid} json idem {l.idem} gateway idem {want}: {l.line[:200]}")
     C("idem_json_lines", not bad_idem, f"{len(bad_idem)} lines, e.g. {bad_idem[:2]}")
-    n.orphan_json_rids = orphan
     dup = [r for r, c in f.gw_rid_count.items() if c > 1]
     C("rid_unique_per_attempt", not dup, f"{len(dup)} rids on several gateway lines, e.g. {dup[:3]}")
     # keys
@@ -844,7 +837,7 @@ def check_logs(logs: Path, key: dict, level: str) -> dict:
     C("G11_non_checkout_5xx", not f.non_checkout_5xx_bad, f"{f.non_checkout_5xx_bad} non-checkout 5xx outside search 503")
 
     n = read_night(f, key, C, level)
-    ctx = SimpleNamespace(f=f, n=n, key=key, level=level, C=C, row=row, logs=logs)
+    ctx = SimpleNamespace(f=f, n=n, key=key, level=level, C=C, row=row)
     for section in (s_schema, s_story_basics, s_failed_sets, s_truth_table, s_g4_g7_g8, s_g10, s_asymmetry,
                     s_flags, s_order, s_ends, s_retries, s_noise, s_rotation, s_outage, s_routine_am1,
                     s_prompt, s_key_counts, s_am2, s_am3, s_lures, s_baselines):
@@ -1620,7 +1613,6 @@ def s_key_counts(x):
     no_late = len(x.dfailed) + getattr(x, "late_dep", 0)
     mine = {"rids_5xx": rids5, "keys_any_5xx": len(x.dkeys), "keys_no_late": no_late, "declined_keys": len(x.declined),
             "outage_failed_keys": len(x.ofailed), "total_lines": sum(f.lines.values()), "lines_per_service": dict(f.lines)}
-    x.mine_counts = mine
     for name, v in mine.items():
         C("key_counts_match_logs", kc.get(name) == v, f"counts.{name}: key {kc.get(name)} logs {v}")
     kcl = key.get("clusters") or []

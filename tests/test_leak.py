@@ -38,17 +38,14 @@ async def _probe():
     async with served(r) as client:
         tasks = await client.list_tasks()
         started = await client.start_task(r.id, r.args)
-        base = None
         ssh = await client.open("shell")
-        # the env's host temp dir name is derived from its pid; find it via the mount table
-        mounts = (await ssh.run("cat /proc/self/mountinfo")).stdout
         out = (await ssh.run(PROBE, env={"PROJECT": str(ROOT), "BASE": "/tmp/hud-bad-deploy-"})).stdout
         await client.grade({"answer": "{}"})
-    return tasks, started, mounts, out
+    return tasks, started, out
 
 
 def test_agent_cannot_see_key_or_sources(key):
-    tasks, started, mounts, out = run(_probe())
+    tasks, started, out = run(_probe())
     print(out)
     lines = out.splitlines()
     assert not [l for l in lines if l.startswith(("VISIBLE:", "FOUND:", "LOGS_WRITABLE", "NET_OPEN", "MISSING_TOOL"))], out

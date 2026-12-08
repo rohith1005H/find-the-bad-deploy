@@ -42,8 +42,6 @@ SVC_OF = {h: s for s, hs in HOSTS.items() for h in hs}
 JSON_SVCS = ["auth", "cart", "payments", "search", "notify"]
 JSON_HOSTS = [h for s in JSON_SVCS for h in HOSTS[s]]
 POOL = {"auth": 16, "cart": 30, "payments": 20, "search": 24, "notify": 8}
-TRAPS2 = ["canary", "flag", "decoy_deploy", "sibling_restart", "constant_noise", "retries", "contract",
-          "rotation_lure", "outage", "wrong_clock", "rollback_redeploy"]
 FLAGS = {
     "auth": ["auth.token_v2", "auth.session_refresh", "auth.login_captcha"],
     "cart": ["cart.items_v2", "cart.saved_items", "cart.bundle_pricing"],
@@ -77,9 +75,6 @@ WORDS = ["saree", "kurti", "sneakers", "earrings", "bedsheet", "backpack", "lips
 BYTES = {402: 143, 404: 153, 401: 61, 429: 72, 500: 96, 502: 112, 503: 104, 504: 98}
 EASY_STATUS = {("payments", "leak"): 504, ("payments", "breakage"): 502, ("cart", "leak"): 503,
                ("cart", "breakage"): 500, ("auth", "leak"): 503, ("auth", "breakage"): 500}
-LOUD_CODE = {"auth": "TOKEN_VERIFY_FAILED", "cart": "CART_DECODE_FAILED", "payments": "PSP_AUTH_FAILED"}
-CULPRIT_CODES = ["DB_POOL_TIMEOUT", "TOKEN_VERIFY_FAILED", "CART_DECODE_FAILED", "PSP_AUTH_FAILED"]
-CONTRACT_CODES = ["CHARGE_TOKEN_REJECTED", "CHARGE_REJECTED", "ORDER_RESULT_INVALID"]
 INNOCENT_REQ = {"search": "SHARD_COLD", "notify": "TEMPLATE_CACHE_COLD", "auth": "TOKEN_CACHE_COLD",
                 "cart": "PRICE_CACHE_COLD", "payments": "PSP_CONN_RESET"}
 INNOCENT_ERR = {"search": "INDEX_SYNC_FAILED", "notify": "TEMPLATE_SYNC_FAILED", "auth": "JWKS_REFRESH_FAILED",
@@ -280,7 +275,6 @@ def _window_and_versions(rng, w):
     w.mults = [mult(w.W0 + i * MIN) for i in range(length + 1)]
     w.hours = length / 60
     exp_req = sum(w.base * m * 60 for m in w.mults)
-    w.exp_req = exp_req
     f = 1.875 if w.level == "easy" else 1.93
     if not 156_000 <= exp_req * f + 11 * length + 1500 <= 244_000:
         raise Bad("volume")
@@ -348,12 +342,11 @@ def _story(rng, seed, level):
     w.fh_end = fh_end
     upper = fh_end - (2.25 * H if w.end == "rollback_redeploy" else 1.25 * H)
     T0t = rng.uniform(w.W0 + 2.5 * H, upper)
-    w.T0t = T0t
     hs = HOSTS[w.cs]
     w.bad_flag = None
     w.T_flag = None
     if level == "easy":
-        w.fill = w.ramp = w.delay = 0.0
+        w.fill = w.ramp = 0.0
         if w.mode == "leak":
             w.p_max = rng.uniform(0.5, 0.9)
             w.fill = rng.uniform(40_000, 100_000)
@@ -429,7 +422,7 @@ def _story(rng, seed, level):
         for _ in range(50):
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if share(mid) < s else (lo, mid)
-        w.p = w.p_max = (lo + hi) / 2
+        w.p = (lo + hi) / 2
         # card processor outage and the deploy before it (hard)
         if hard:
             for _ in range(50 if w.expert else 1):  # AM2.3: expert redraws only the outage time
@@ -460,7 +453,7 @@ def _story(rng, seed, level):
             v = f"{Ms}.{ms_ + 1}.0"
             hst = rng.choice(HOSTS[s_])
             r = _restart(rng, w, hst, v, s1=rng.uniform(lo_t, hi_t))
-            w.other_canaries.append({"service": s_, "host": hst, "version": v, "time": r["s1"], "r": r})
+            w.other_canaries.append({"service": s_, "host": hst, "version": v, "time": r["s1"]})
         # key rotation on both auth hosts
         if w.mode == "contract_cart":
             tr = T_flag - rng.uniform(4, 9) * MIN
@@ -503,7 +496,7 @@ def _story(rng, seed, level):
             ver = f"{M_}.{m_}.{p_ + 1}"
             for h in rng.sample(HOSTS[c], len(HOSTS[c])):
                 r = _restart(rng, w, h, ver, s1=t)
-                w.routine.append({"service": c, "version": ver, "host": h, "time": t, "r": r,
+                w.routine.append({"service": c, "version": ver, "host": h, "r": r,
                                   "warns": rng.randint(0, 2) if h == HOSTS[c][0] else 0})
                 t += rng.uniform(20_000, 60_000)
         else:  # the staged rollout's sibling catches up after the incident
@@ -515,7 +508,7 @@ def _story(rng, seed, level):
                 continue
             h = other(c["service"], c["host"])
             r = _restart(rng, w, h, c["version"], s1=rng.uniform(lo_t, hi_t))
-            w.routine.append({"service": c["service"], "version": c["version"], "host": h, "time": r["s1"],
+            w.routine.append({"service": c["service"], "version": c["version"], "host": h,
                               "r": r, "warns": rng.randint(0, 2)})
     if not w.routine:
         raise Bad("routine placement")
@@ -582,7 +575,7 @@ def _p_easy(w, h, t):
     if w.mode == "leak":
         full = s + w.fill
         return 0.0 if t < full else w.p_max * min(1.0, (t - full) / w.ramp)
-    return w.p_max if t >= s + w.delay else 0.0
+    return w.p_max
 
 
 def _pool_full(w, h, t):
@@ -652,7 +645,7 @@ def _times(w, at):
     return t
 
 
-def _new_id(rng, seen, make):
+def _new_id(seen, make):
     x = make()
     while x in seen:
         x = make()
@@ -661,7 +654,7 @@ def _new_id(rng, seen, make):
 
 
 def _rid(rng, w):
-    return _new_id(rng, w.seen, lambda: f"{rng.getrandbits(64):016x}")
+    return _new_id(w.seen, lambda: f"{rng.getrandbits(64):016x}")
 
 
 def _attempt(rng, w, a, dec=False, force=False, late=False, spec=None):
@@ -752,10 +745,10 @@ def _attempt(rng, w, a, dec=False, force=False, late=False, spec=None):
     return at
 
 
-def _quick(rng, w, key, a, force=False):
+def _quick(rng, w, key, a):
     while True:
         n = len(key["atts"])
-        at = _attempt(rng, w, a, dec=key["dec"] and n == 0, force=force and n > 0)
+        at = _attempt(rng, w, a, dec=key["dec"] and n == 0)
         key["atts"].append(at)
         if at["status"] < 500 or n + 1 == 3 or not rng.random() < w.r:
             return
@@ -781,7 +774,7 @@ def _traffic(rng, w):
         lam = w.base * 0.12 * w.mults[sec // 60]
         for _ in range(poisson(rng, lam)):
             a = w.W0 + sec * 1000 + rng.random() * 1000
-            idem = _new_id(rng, idems, lambda: "ck_" + _b36(rng.randrange(36 ** 14)))
+            idem = _new_id(idems, lambda: "ck_" + _b36(rng.randrange(36 ** 14)))
             dec = rng.random() < w.decline and not (out and out["O_s"] - 5000 <= a <= out["O_e"])
             key = {"idem": idem, "ip": ip(rng), "ua": rng.randrange(len(UAS)), "dec": dec, "atts": []}
             if w.expert and rng.random() < w.int_share:  # AM3.5: an ordinary checkout from an integration client
@@ -807,7 +800,7 @@ def _traffic(rng, w):
 
 
 def _new_key(rng, idems, addr, ua):
-    return {"idem": _new_id(rng, idems, lambda: "ck_" + _b36(rng.randrange(36 ** 14))), "ip": addr, "ua": ua,
+    return {"idem": _new_id(idems, lambda: "ck_" + _b36(rng.randrange(36 ** 14))), "ip": addr, "ua": ua,
             "dec": False, "atts": []}
 
 
@@ -849,7 +842,7 @@ def _traffic_am2(rng, w, idems):
     w.burst_keys = []
     for a in sorted(rng.uniform(w.B_s, w.B_e) for _ in range(rng.randint(lo, 40))):
         key = _new_key(rng, idems, rng.choice(w.partner_ips), pua)
-        key["partner"] = key["burst"] = True
+        key["partner"] = True
         while True:
             at = _attempt(rng, w, a, spec="burst")
             key["atts"].append(at)
@@ -917,7 +910,7 @@ def _facts(w):
     if kinds != want:
         raise Bad(f"G15 clusters {len(cl)}")
     dep = cl[-1]
-    w.dep_first, w.dep_last = dep[0][1]["t"]["fin"], dep[-1][1]["t"]["fin"]
+    w.dep_last = dep[-1][1]["t"]["fin"]
     ok200 = {id(k) for k in keys if any(at["status"] == 200 for at in k["atts"])}
     dep_keys = list({id(k): k for k, _ in dep}.values())
     failed = [k for k in dep_keys if id(k) not in ok200]
@@ -1391,7 +1384,6 @@ class Diary:
         p_lrl = w.rate["lrl"] / (w.base * 3600 * 0.85 * 0.06)
         p_stale = w.rate["stale"] / (w.base * 3600 * 0.85 * 0.18)
         cum = [(0.40, "search"), (0.64, "product"), (0.76, "cart_get"), (0.82, "cart_post"), (0.88, "login")]
-        self.search_ok = []
         for sec in range(nsec):
             lam = w.base * 0.88 * w.mults[sec // 60]
             for _ in range(poisson(rng, lam)):
@@ -1770,8 +1762,7 @@ def _paper_checks(w, d, files):
     lps = {}
     for h, rows in files.items():
         lps[SVC_OF[h]] = lps.get(SVC_OF[h], 0) + len(rows)
-    return {"total": total, "lps": lps, "gz_only": gz_only, "vis_failed": vis_failed, "vis_start": vis_start,
-            "we": we}
+    return {"total": total, "lps": lps, "gz_only": gz_only, "vis_failed": vis_failed, "vis_start": vis_start}
 
 
 def _broken_clients(atts, err):
@@ -1814,7 +1805,7 @@ def _night(seed: int, level: str):
         except Bad as e:
             whys.append(str(e))
             continue
-        w.k, w.whys = k, whys
+        w.k = k
         return w, d, files, extra
     raise RuntimeError(f"no valid night for seed={seed} level={level} after 51 draws: {whys}")
 
@@ -1834,7 +1825,7 @@ def _latest_version_before(w, svc, t):
     return max(rs, key=lambda r: r["s1"])["version"] if rs else ""
 
 
-def _key(w, extra, d):
+def _key(w, extra):
     mh, hard = w.level != "easy", w.level in ("hard", "expert")
     traps = []
     if mh:
@@ -2011,10 +2002,10 @@ def _generate(seed, level, out_dir):
     logs = Path(out_dir) / "logs"
     if logs.exists() and any(logs.iterdir()):
         raise FileExistsError(f"{logs} is not empty; pick a fresh --out")
-    w, d, files, extra = _night(seed, level)
-    key = _key(w, extra, d)
+    w, _, files, extra = _night(seed, level)
+    key = _key(w, extra)
     _write(out_dir, files)
-    return key, w, d, files
+    return key, w
 
 
 def generate_night(seed: int, level: str, out_dir) -> dict:
@@ -2101,7 +2092,7 @@ def _selfcheck(stats=False):
         assert _broken_clients(atts, errh) == {key["client_burst"]["user_agent"]}, "AM3.5 broken clients"
         for h, xs in pids.items():  # an old pid that stopped without SIGTERM writes nothing in its last 3 s
             xs.sort(key=lambda x: x[0])
-            for (t0, p0, _), (t1, p1, m1) in zip(xs, xs[1:]):
+            for (t0, p0, _), (t1, p1, _) in zip(xs, xs[1:]):
                 if p0 != p1 and not any(p == p0 and m.startswith("received SIGTERM") for _, p, m in xs):
                     assert t1 - t0 >= 3000, ("crash restart gap", h, t1 - t0)
 
@@ -2148,7 +2139,7 @@ def _selfcheck(stats=False):
         for seed in range(6):
             out = root / f"{level}_{seed}"
             t_start = time.time()
-            key, w, d, files = _generate(seed, level, out)
+            key, w = _generate(seed, level, out)
             secs = time.time() - t_start
             logs = out / "logs"
             assert sorted(p.name for p in logs.iterdir()) == sorted(HOSTS)
@@ -2175,8 +2166,7 @@ def _selfcheck(stats=False):
                                 stamp = m.group(2)
                                 assert (m.group(10) is not None) == (m.group(4) == "/api/v1/checkout"), line
                                 if m.group(10):
-                                    p = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
-                                    tms = (p - _EPOCH).total_seconds() * 1000
+                                    tms = iso_ms(stamp)
                                     if key["wrong_clock"] and key["wrong_clock"]["host"] == h:
                                         tms -= key["wrong_clock"]["offset_ms"]
                                     gw.append((tms, m.group(10), int(m.group(5)), m.group(8)))

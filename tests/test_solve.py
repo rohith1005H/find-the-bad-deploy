@@ -244,7 +244,6 @@ def test_easy_loud_both_hosts(tmp_path):
     bad = {h: n.restart(h, hm("00:20") + 40 * i, "1.5.0") for i, h in enumerate(HOSTS["payments"])}
     fixed = {h: n.restart(h, hm("00:45") + 40 * i, "1.5.1") for i, h in enumerate(HOSTS["payments"])}
     n.restart("notify-01", hm("01:40"), "6.4.2")  # routine deploy
-    n.avoid = set()
 
     def cause(t, hops):
         p = hops[3]

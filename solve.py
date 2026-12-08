@@ -272,7 +272,6 @@ def solve_night(logs_dir) -> dict:
     first5xx = cl[0][0]
 
     # Service, host, process, version.
-    vnote = {}
     if dc["qualifying_hosts"]:
         host = dc["qualifying_hosts"][0]
         service = next(s for s, hs in hosts_of.items() if host in hs)
