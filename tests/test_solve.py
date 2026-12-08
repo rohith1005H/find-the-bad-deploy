@@ -1,4 +1,4 @@
-"""solve.py on hand built miniature version 2 nights (SPEC.next.md line formats, hourly rotation by printed
+"""solve.py on hand built miniature version 2 nights (SPEC.md line formats, hourly rotation by printed
 hour, .gz from .log.2 up). The nights are written by the small helpers below, not by generate.py.
 
 Each test scripts one night (true times, BASE = 2026-12-02 22:00 UTC, crossing midnight) and keeps its own

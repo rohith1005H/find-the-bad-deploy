@@ -1,6 +1,6 @@
 """Reference solver for "find the bad deploy", version 2. Reads one night of logs and nothing else.
 
-Works like a careful on-call engineer (SPEC.next.md 9.2, with the AM2 chain that also covers expert
+Works like a careful on-call engineer (SPEC.md 9.2, with the 9.4 chain that also covers expert
 nights; one chain for every level, it is never told the level):
 1. read every file (gunzip .gz). Clocks: for every (gateway host g, json host j) pair with >= 20 shared
    rids, d(g,j) = median(g printed finish - j printed line time). o_g = median over j of d(g,j); o_j =

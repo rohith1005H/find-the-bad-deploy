@@ -1,6 +1,6 @@
 # Validation, version 2 (expert level with AM3)
 
-Generator (`generate.py`), blind solver (`solve.py`) and checker (`validate.py`) run together on 2026-12-06, after amendment AM3 (SPEC.next.md: host affinity, one host decoy, flag lines without a service, coarse `client=api` channel, restart gap fix, fixed mode mix) was added to the `expert` level.
+Generator (`generate.py`), blind solver (`solve.py`) and checker (`validate.py`) run together on 2026-12-06, after amendment AM3 (SPEC.md: host affinity, one host decoy, flag lines without a service, coarse `client=api` channel, restart gap fix, fixed mode mix) was added to the `expert` level.
 Raw per-night rows: `results/validation.json` (version 1's results are in `results/v1/`).
 
 Runs, one night after another:
@@ -119,7 +119,7 @@ The solver scores 1.0 against the key on all 21 distinct nights above. The 2 fai
 ## How to read the lazy approach table
 
 Lure rows (lower case) put one lure into an otherwise correct answer, so each shows what falling for that one trap costs. For example, `loudest_service` = 0.70 means the service is wrong but the other three fields are kept. Every lure scores below 1.0 on every night (G5).
-Baselines (B rows) are whole lazy answers, per SPEC.next.md 7.2, plus the expert rows:
+Baselines (B rows) are whole lazy answers, per SPEC.md 7.2, plus the expert rows:
 * B1, the loudest service: the start and count are given, so 0.40 means 0 on both service and version.
 * B3, constants. On expert the culprit is payments on 7 of every 12 seeds (AM3.4), so `B3_payments` is about 0.175 over a full block of 12 plus any lucky `02:00` start. The sweep crosses two blocks and has 9 payments nights of 12, hence 0.23. See "Risks" below.
 * B4, the shallow investigator: 0.00 on hard, 0.00 to 0.15 on expert (it gets the service on some loud nights).
@@ -166,7 +166,7 @@ The 25 failure floor is the spec's (G13); two hand built nights in tests/test_so
 
 ## Generator problems found, not fixed
 
-* **Expert 4409: a culprit hop starts 24 ms after T_end and still fails (G14, `story_no_failures_after_T_end`).** rid 9585d38361447ef2, key ck_0zexqp4lbuxqbs, contract_payments, bad host payments-01 (clock -258.399 s), flag off at T_end 01:06:11.749 (key `culprit.end_times`). Gateway gw-01 printed 00:59:30.310, offset -401.832 s, so true finish 01:06:12.142, rt 0.410, arrival 01:06:11.732 (17 ms before T_end). payments-01 printed `charge captured` at 01:01:53.739 = true 01:06:12.138, dur_ms 364.7, so that hop started at 01:06:11.773, after T_end; cart-01 then wrote ORDER_RESULT_INVALID at 01:06:12.140 and the gateway returned 502. SPEC.next.md section 1 says a request may still fail only if its line's `time - dur_ms` is before T_end. Cause: the fault is decided at gateway arrival, not at the culprit hop's start. It is a 17 ms window at T_end, not specific to AM3 (hard uses the same decision), first hit here. The answer is unaffected (the key counts that key, the solver agrees).
+* **Expert 4409: a culprit hop starts 24 ms after T_end and still fails (G14, `story_no_failures_after_T_end`).** rid 9585d38361447ef2, key ck_0zexqp4lbuxqbs, contract_payments, bad host payments-01 (clock -258.399 s), flag off at T_end 01:06:11.749 (key `culprit.end_times`). Gateway gw-01 printed 00:59:30.310, offset -401.832 s, so true finish 01:06:12.142, rt 0.410, arrival 01:06:11.732 (17 ms before T_end). payments-01 printed `charge captured` at 01:01:53.739 = true 01:06:12.138, dur_ms 364.7, so that hop started at 01:06:11.773, after T_end; cart-01 then wrote ORDER_RESULT_INVALID at 01:06:12.140 and the gateway returned 502. The T_end definition in SPEC.md says a request may still fail only if its line's `time - dur_ms` is before T_end. Cause: the fault is decided at gateway arrival, not at the culprit hop's start. It is a 17 ms window at T_end, not specific to AM3 (hard uses the same decision), first hit here. The answer is unaffected (the key counts that key, the solver agrees).
 
 ## Risks
 

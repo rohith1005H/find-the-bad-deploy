@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Log generator for "find the bad deploy", version 2 (see SPEC.next.md).
+"""Log generator for "find the bad deploy", version 2 (see SPEC.md).
 
 Story first, then the diary: the night is simulated as facts (checkouts, attempts,
 hosts and process versions over time, flags, deploys, clock offset, outage), the

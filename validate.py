@@ -1,4 +1,4 @@
-"""Validator for "find the bad deploy", version 2 (SPEC.next.md): the gate every generated night must pass.
+"""Validator for "find the bad deploy", version 2 (SPEC.md): the gate every generated night must pass.
 
     python validate.py --seeds 0-11 --levels easy,medium,hard,expert [--json out.json]
     python validate.py --tasks [--json out.json]          # exactly the nights listed in tasks.py
@@ -6,7 +6,7 @@
 Per night: generate twice in a child process (determinism, seconds, peak RSS), lint every line,
 then read the night a second time from the printed logs alone (clock offsets, attempts, keys,
 routing, clusters, canary host) and compare every fact the key states against that reading.
-Every guarantee of SPEC.next.md section 7 (plus AM1, and AM2 and AM3 on expert) is a named check; lures and baselines are
+Every guarantee of SPEC.md section 7 (plus AM1, and AM2 and AM3 on expert) is a named check; lures and baselines are
 graded through grader.py; solve.py must score 1.0. At most 2 nights on disk at a time, in temp
 dirs under /tmp, removed after. Exit code 1 if any hard check fails.
 """

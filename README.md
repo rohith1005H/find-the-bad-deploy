@@ -1,181 +1,203 @@
 # Find the bad deploy
 
-An eval task for agents that do on call work. The agent gets a sandboxed shell with one night of logs from a small online store (about 200,000 lines, 6 services, 11 hosts) and a short message from a teammate: customers could not check out last night, which deploy did it? It has to name the service and the exact version, the minute failures started, and how many checkouts really failed. The task measures whether an agent does the slow parts of an investigation (tie the failures to a deploy, ignore a louder coincidental deploy, dedupe retries, correct a wrong clock) instead of stopping at the first plausible answer. Every night is generated from a seed. Grading is deterministic, with no LLM judge.
+An eval task for agents that do on call work, built as a HUD SDK environment. The agent gets a shell in a sandbox with one night of synthetic logs from a six service online store (about 190,000 lines, 11 hosts). It must answer three questions: which service and exact version broke checkout, the minute customers first failed, and how many checkouts failed because of it. Grading is deterministic, with no LLM judge. Every night is generated from a seed, so there is no fixed answer set to memorise and new tasks cost nothing.
 
 ## The task
 
-The prompt, exactly as in `env.py`. The date and the rough hour are filled in per night; this is seed 3301, level hard:
+The prompt, exactly as in `env.py`. The date and the rough time are filled in per night. This is task `expert-01` (seed 4402):
 
 ```
-hey, need a hand. support says a bunch of customers couldn't check out on the night of 5 nov, around 2am UTC. all the service logs from that night are in /logs (one folder per service, one file per host, older files are rotated).
+hey, need a hand. support says a bunch of customers couldn't check out on the night of 24 nov, around 3am UTC. all the service logs from that night are in /logs (one folder per service, one file per host, older files are rotated).
 
-can you work out which deploy caused it? i need:
+can you work out which release broke it? i need:
 * the service and the exact version that broke checkout
 * the minute (UTC) customers first started getting failures from it
-* how many checkouts actually failed. if a checkout went through on a retry it doesn't count, and declined cards are the customer's problem, not ours.
+* how many checkouts failed because of it. if a checkout went through on a retry it doesn't count, and declined cards are the customer's problem, not ours.
 
 reply with just this json so i can paste it into the incident doc:
 {"service": "", "version": "", "start": "HH:MM", "failed_requests": 0}
 ```
 
-The grader (`grader.py`) takes the last JSON object in the reply, so prose or a code fence around it is fine.
-
 | field | weight | right when |
 |---|---|---|
-| `service` | 0.3 | same name, case and surrounding spaces ignored |
-| `version` | 0.3 | same string, a leading `v` ignored |
-| `start` | 0.2 | within 1 minute of the key, wrapping midnight (`02:32`, `02:32 UTC` and a full ISO time all parse) |
+| `service` | 0.3 | same name (case and spaces ignored) |
+| `version` | 0.3 | same string (a leading `v` ignored) |
+| `start` | 0.2 | within 1 minute of the key, wrapping midnight |
 | `failed_requests` | 0.2 | within 2% of the key |
 
-The reward is the weighted sum, reported to HUD as four subscores so partial credit is visible per field. A failed checkout is a request id whose every gateway attempt returned a 5xx. `start` is the minute of the first such failure on the true clock.
+`grader.py` reads the last JSON object in the reply, so prose around it is fine. The four fields go to HUD as subscores.
 
-## What the agent sees
-
-```
-/logs/gateway/   gw-01.log  gw-01.log.1  gw-01.log.2.gz ... gw-01.log.8.gz   gw-02.log ...
-/logs/auth/  /logs/cart/  /logs/payments/  /logs/search/  /logs/notify/   (same layout per host)
-/scratch/        writable working directory
-```
-
-Files rotate hourly; `.log` and `.log.1` are plain text, older ones are gzipped. The gateway writes plain access lines, the other services write one JSON object per line. Real lines from seed 3301 (hard), in the order an investigation might find them:
+The agent sees `/logs/<service>/<host>.log`, `.log.1`, then `.log.2.gz` and older (hourly rotation), plus a writable `/scratch`. The gateway writes access lines; the other services write one JSON object per line. Here is the first failed checkout of that night, as the three hosts it touched logged it:
 
 ```
-139.251.183.141 - - [2026-11-05T02:32:00.495Z] "POST /api/v1/checkout HTTP/1.1" 503 104 "-" "ShopApp/7.4.1 (Android 14; SM-A146B)" rid=3e6a2c02c2c98010 rt=2.022 urt=2.006 up=10.0.2.12:8080
-{"time":"2026-11-05T02:32:00.491Z","level":"error","service":"cart","host":"cart-02","pid":29661,"logger":"db.pool","msg":"could not get a db connection","rid":"3e6a2c02c2c98010","attempt":1,"op":"POST /v1/checkout","status":503,"dur_ms":2005.9,"err":"waited 2000ms for a db connection (max=30)","error_code":"DB_POOL_TIMEOUT"}
-{"time":"2026-11-05T02:18:53.587Z","level":"info","service":"cart","host":"cart-02","pid":29661,"logger":"main","msg":"starting cart","version":"5.12.0","commit":"23b056a"}
-{"time":"2026-11-05T02:31:25.119Z","level":"info","service":"cart","host":"cart-02","pid":29661,"logger":"health","msg":"heartbeat","uptime_s":751,"inflight":4,"pool_active":29,"pool_idle":1}
-139.251.183.141 - - [2026-11-05T02:25:48.049Z] "POST /api/v1/checkout HTTP/1.1" 503 104 "-" "ShopApp/7.4.1 (Android 14; SM-A146B)" rid=3e6a2c02c2c98010 rt=2.034 urt=2.004 up=10.0.2.12:8080
+122.43.71.156 - - [2026-11-24T02:47:30.884Z] "POST /api/v1/checkout HTTP/1.1" 502 112 "-" "ShopApp/7.4.1 (Android 14; SM-A146B)" rid=5ee28a76b17243df idem=ck_zjqsiwsrvedpw9 rt=0.053 urt=0.037 up=10.0.2.12:8080
+{"time":"2026-11-24T02:47:30.876Z","level":"error","service":"payments","host":"payments-02","pid":26378,"logger":"authn","msg":"charge rejected: caller token not accepted","rid":"5ee28a76b17243df","idem":"ck_zjqsiwsrvedpw9","client":"android","op":"POST /charge","status":401,"dur_ms":6.2,"err":"token rejected: signature invalid (issuer=auth)","error_code":"CHARGE_TOKEN_REJECTED"}
+{"time":"2026-11-24T02:44:13.681Z","level":"warn","service":"cart","host":"cart-02","pid":44137,"logger":"client.payments","msg":"checkout failed, payments rejected the charge request","rid":"5ee28a76b17243df","idem":"ck_zjqsiwsrvedpw9","client":"android","op":"POST /v1/checkout","status":502,"dur_ms":36.7,"peer":"payments-02:8080","err":"POST /charge returned 401: token rejected","error_code":"CHARGE_REJECTED"}
 ```
 
-The first line is on `gw-01`, the last is the retry of the same request on `gw-02`, whose clock runs 382 seconds slow, so it prints a time six minutes earlier. The key for this night is `cart`, `5.12.0`, `02:32`, `255`.
+The error level line is on payments, and its text names auth. Payments released 3.13.2 on payments-02 five minutes earlier. Neither is the cause. The culprit is cart 4.10.0, which has run on cart-02 since about 00:41 and broke when a config flag reached it at 02:44 (printed time). cart-02's clock runs 197 seconds slow, which is why its line looks three minutes early. The key is `cart`, `4.10.0`, `02:47`, `93`.
 
-## Why it is hard
+The key also records what each shortcut would answer on this night, so a wrong field can be traced to the trap it fell for:
 
-The culprit is one of payments, cart or auth. It fails in one of two ways: a connection pool leak (the pool fills over time, then requests time out) or a breakage (a fixed share of requests error). On top of that the generator switches on traps: one at random on easy, three on medium, all five on hard. Each trap is something a real on call engineer would recognise, and each has a lazy answer that it is built to catch.
-
-| trap | what is in the logs | lazy answer | field hit |
-|---|---|---|---|
-| innocent deploy | another service deploys near the incident and logs 25 to 70 warnings and errors (cold caches, failed syncs) for 5 to 12 minutes, but never fails a request | blame the latest deploy before the first error | service, version |
-| retries | clients retry a failed checkout up to 3 times with the same request id; many succeed on a later attempt | count 5xx lines, or ids that ever saw a 5xx | failed_requests |
-| wrong clock | one gateway host prints times 200 to 420 seconds slow all night; the same request id also appears on correctly clocked hosts | take the earliest timestamp | start |
-| two versions | the culprit service ran an older version earlier in the night and is rolled back or forward afterwards | report the first or last version seen | version |
-| slow burn | failures start 7 to 14 minutes after the deploy (the pool fills slowly, or the breakage is delayed); heartbeats show the pool filling | use the deploy time as the start | start |
-
-There is also one catch on every night: 2% to 4% of checkouts are declined cards (HTTP 402), which the prompt says not to count. And scenery on every night: background warnings and errors on every service, search padded to be the loudest service by at least 1.3 times (search is never the culprit), the first failures always inside gzipped files, and bot 404s on the gateway.
-
-Why these traps and not others:
-
-* Changes are the most common cause of outages (the Google SRE book says so), which is exactly why a deploy that happens to land near an incident is so convincing.
-* Retries multiply load and turn one failed user action into several error lines (Google SRE book, "Addressing Cascading Failures"). Counting real failures means deduplicating by request id and checking the final outcome.
-* Clocks drifting apart between hosts is a common real problem. Here the skew is minutes, not seconds, so it changes the answer instead of hiding inside the 1 minute tolerance.
-* arXiv 2510.04711 observes that root cause benchmarks tend to be too easy because the faulty service is usually the loudest one. Here the loudest service is always wrong.
-
-## Why you can trust the score
-
-**Story first.** `generate.py` simulates the night as facts first: every checkout and each of its attempts, the host each hop went to, every deploy and restart, the clock offset. The answer key and every lure are counted from those facts. Only then are log lines printed from them. The key never comes from parsing the logs, and the validator checks that the logs, parsed independently, agree with it.
-
-**A blind solver.** `solve.py` (stdlib only) was written from `SPEC.md`, not from the generator, and imports nothing from it. It reads only the log files and works the way a careful engineer would: measure each gateway host's clock against hosts that saw the same request ids, group checkout lines by request id, keep ids where every attempt failed, find the service whose own errors carry those ids, and match the error lines' pid to a `starting` line to get the version. It must score 1.0 on every night. If a night needed information that is not in the logs, this check fails.
-
-**The validator** (`validate.py`, SPEC section 7) generates each night twice and checks:
-
-* determinism: byte identical logs and key for the same seed and level;
-* format: every line matches the spec, and every error code is from a closed list;
-* size and range: 150k to 250k lines, 120 to 800 failed checkouts, generation under 30 s and 500 MB;
-* fairness of `start`: five reasonable readings of "first failure" (first failed checkout, first 5xx of any checkout, the same by arrival time, first culprit error line, first caller error) all fall within 1 minute of the key;
-* story: every 5xx checkout is caused by the culprit, no request mixes a 402 and a 5xx, the first affected request ends as failed;
-* lures: each one is recomputed from the raw logs and must match the key, must be at least 3 minutes or 10% from the truth, and scores at most 0.8;
-* shortcuts: the loudest service never scores on `service`; "latest deploy before the first error" scores at most 0.2 whenever the innocent deploy is on; constant answers average at most 0.2;
-* no leaks: no file name or line under `logs/` contains words like `culprit`, `incident` or `answer`, and the key is never written there;
-* the solver scores 1.0.
-
-**The sandbox.** The agent's shell runs in a `bwrap` sandbox through the HUD workspace. It sees `/logs` read only and `/scratch`, with no network (except `api.anthropic.com` when the local CLI agent is used). The key exists only in the environment process's memory. `tests/test_leak.py` runs a probe from inside the agent's own shell: it searches the filesystem for the generator, spec and key, tries the network, checks that `/logs` is not writable, and checks that the seed appears in neither the prompt nor the task ids (ids look like `hard-01`).
-
-**The lure table.** Every active trap records the answer it would produce in the key, so a wrong field can be attributed to the trap it fell for. For seed 3301 (hard):
-
-| trap | lure answer | truth |
+| shortcut | answer it gives | truth |
 |---|---|---|
-| innocent deploy | `search`, `1.12.2` | `cart`, `5.12.0` |
-| loudest service | `search` | `cart` |
-| two versions | `5.11.6` (first seen), `5.12.1` (last seen) | `5.12.0` |
-| slow burn | start `02:18` (the deploy) | `02:32` |
-| wrong clock | start `02:25` (uncorrected) | `02:32` |
-| retries | 449 ids with any 5xx, 784 5xx lines | 255 |
-| card declined | 603 (failed plus declined) | 255 |
-| gzipped files | 0 failed checkouts in the plain text files | 255 |
+| blame the latest deploy, the error reporter, or the host with most failures | `payments`, `3.13.2` | `cart`, `4.10.0` |
+| blame the service named in the error text | `auth`, `5.11.0` | `cart`, `4.10.0` |
+| blame the earlier card processor outage and the deploy before it | `auth`, `5.10.3`, start `01:12` | `cart`, `4.10.0`, `02:47` |
+| take the culprit service's latest startup (the sibling's restart) | `4.9.0` | `4.10.0` |
+| start at the bad version's deploy | `00:41` | `02:47` |
+| read the start off the slow gateway, or off the bad host's own clock | `02:41`, `02:44` | `02:47` |
+| count every key with the incident's error code (includes the partner burst) | `124`, start `02:40` | `93`, `02:47` |
+| count failed attempts, keys with any 5xx, or keys before late retries | `472`, `325`, `113` | `93` |
+| add declined cards, or the outage's failures | `431`, `181` | `93` |
+| read only the plain text files | no failures found | `93` |
 
-<!-- VALIDATION_TABLE -->
-The table of what each lazy shortcut scores across all validated nights is in `results/VALIDATION.md`.
-<!-- /VALIDATION_TABLE -->
+## Why it is built this way
+
+Published work on root cause benchmarks names a common weakness. arXiv 2510.04711 observes that these benchmarks get easy when the faulty service is also the loudest one. OpenRCA reports about 11 percent strict accuracy for the best agents, and lists taking a symptom for the cause among the top failures. ITBench and Cloud-OpsBench evaluate agents on similar operational tasks. The gray failure paper (HotOS 2017) describes faults that some observers see and others do not. That is the shape of a bad release on one host of two.
+
+The traps borrow from real incident write ups:
+
+* a flag turning on dormant code long after the deploy (Knight Capital 2012, Cloudflare November 2025, Google Cloud June 2025);
+* one customer's action triggering a latent bug (Fastly June 2021), here a partner integration that fails in a burst;
+* retries that share an idempotency key (Stripe's design), so a checkout is a key, not a request id.
+
+Partial credit, distractors and log reading with exact answers all exist in prior work and are not new here. This repo's angle is the combination: the agent must blame a release (service and exact version) and also count the unique checkouts that really failed after retries, with clock correction in the way, on data generated fresh from a seed.
+
+## Difficulty ladder
+
+12 task nights in `tasks.py`: 2 easy, 2 medium, 4 hard, 4 expert. Each level contains everything below it. Full rules are in `SPEC.md`.
+
+| level | what it adds |
+|---|---|
+| easy | loud failure on both hosts of the culprit; the nearest deploy before the failures is the right answer. Already on every level: retries get new request ids but share an idempotency key, some failed checkouts come back 4 to 25 minutes later and succeed, and declined cards must not be counted |
+| medium | the bad version sits dormant on one host for 90+ minutes until a flag turns it on; an innocent neighbour deploys minutes before; another service logs errors on checkouts all night; the culprit's sibling host restarts on the old version |
+| hard | contract failures where the service that logs the error is not the culprit; a card processor outage earlier in the night; a gateway host with a wrong clock; on half the nights the bad version is rolled back and later redeployed cleanly with the flag off |
+| expert | the failing error code also appears all night on single failures that succeed on retry; a broken partner client fails with the same code and overlaps the incident; the bad host itself can have a wrong clock; flag lines name no service; the innocent neighbour's new release sits on the host most failures pass through (78 to 91 percent on the nights checked) |
+
+## How it was calibrated
+
+Version 1 (`results/v1`, spec in `results/v1/SPEC.v1.md`) was too easy: 24 of 26 runs scored full marks. The traces showed why. A request id shared across hops, an `attempt` field, version lines next to the errors and a unique error code on the culprit carried most of the answer. Each later round started from the traces: find the cheapest route to full marks, close it, then check the change with the blind solver and the validator.
+
+| round | what it closed | pilot, 1 try per night |
+|---|---|---|
+| version 1 | | 24 of 26 runs full marks (haiku, sonnet, opus 5.5) |
+| 1 and 2: medium, hard | the shared request id, the culprit's unique error code, the nearest deploy, trusting the first timestamp | hard: sonnet 0.80, haiku 0.70, gemini 1.0; medium: sonnet and haiku 1.0 |
+| 3: expert | "count every line with the incident's error code", reading start off the bad host's own clock | expert: sonnet 0.95, haiku 0.30, gemini 1.0 |
+| 4: expert | "the freshly deployed host with most failures", partner found by its own label | expert: sonnet 0.95, haiku 0.30, gemini 1.0 |
+
+Round 3 runs are kept in `results/earlier/`. After round 4 the scores did not move, but sonnet took 4 to 10 minutes per expert night instead of 1.5 to 3.5.
+
+Plainly: the strongest model tested (gemini 4 hydrogen, high thinking) has not missed a single night. Sonnet still gets full marks on most single runs.
+
+For strong models the remaining headroom is consistency across repeated tries, not single run score. `results/VALIDATION.md` also records that the cheapest route on expert is still open: a 50 line script that finds the host every failure passes through scores 1.0 on all 24 expert nights it was tried on.
+
+Next steps would be more services and hosts per night and several incidents in one night, so that "the one host on every failure" stops being unique.
+
+## Why the score can be trusted
+
+**Facts first.** `generate.py` simulates the night as facts (every checkout and attempt, the host each hop used, deploys, flags, clock offsets), counts the key and every lure from those facts, and only then prints log lines.
+
+**A blind reference solver.** `solve.py` uses only the standard library, imports nothing from the generator, and reads only the log files. It runs one chain on every level without being told the level: measure clock offsets from shared request ids, join hops by request id, drop the partner client by behaviour, split failures into clusters, find the host that every failure in a cluster passes through, read its version from its `starting` line, and count keys with no success all night. It matches the key exactly on 35 of 35 nights (the 12 task nights, expert seeds 4401 to 4424, hard seeds 0 to 5).
+
+**A validator.** `validate.py` generates each night twice, lints every line, reads the night back from the logs alone and compares every fact in the key. Each guarantee is a named check, for example: `G1` byte identical determinism; `G4` five readings of "first failure" all within one minute of the key; `G9` no leak words under `logs/`; `G13` the bad host carries 25+ failures and its sibling none; `G14` no failure through any process not running the bad version with the flag on; `G15` exactly one or two clusters; `AM3_cross_table_matches_key` and `AM3_broken_client_rule` on expert; the solver scores 1.0.
+
+**Pass counts.** From `results/VALIDATION.md`:
+
+| set | passes every check | solver exact | failing check |
+|---|---|---|---|
+| 12 task nights | 11 of 12 | 12 of 12 | hard-03 (seed 0): known soft spot, see Limits |
+| expert seeds 4401 to 4412 | 11 of 12 | 12 of 12 | seed 4409: a 17 ms generator race at the incident's end; the answer is unaffected |
+
+**Cheap strategies score low.** From `results/VALIDATION.md`, task nights, mean reward:
+
+| strategy | easy | medium | hard | expert |
+|---|---|---|---|---|
+| constant answer (payments, cart or auth) | 0.00 to 0.15 | 0.00 to 0.15 | 0.07 to 0.15 | 0.00 to 0.15 |
+| loudest service (start and count handed over) | 0.40 | 0.40 | 0.40 | 0.40 |
+| nearest deploy before the first failure | 1.00 (control) | 0.40 | 0.40 | 0.40 |
+| shallow: most errors on failing request ids | 0.80 | 0.50 | 0.00 | 0.00 |
+| right service, latest startup of that service | | 0.70 | 0.70 | 0.70 |
+| host with most code lines | | | | 0.70 |
+| freshly deployed host with most failures | | | | 0.40 |
+| count every key with the error code | | | | 0.60 |
+| drop every `client=api` line | | | | 0.80 |
+
+Each lure on its own, put into an otherwise correct answer, scores 0.20 to 0.80: the outage 0.20; nearest deploy, error reporter, decoy host, rollback ending, error text 0.40; skipping `.gz` files and the naive shared code count 0.60; loudest or noisiest service, latest service startup 0.70; every other count, clock or start lure 0.80.
+
+**Wrong answers were checked.** Every wrong model answer on the pilot nights was checked against the logs. None was defensible.
+
+**Sandbox.** The agent's shell runs through the HUD workspace in `bwrap`, sees `/logs` read only and `/scratch`, and has no network. The key exists only in the environment process. `tests/test_leak.py` probes from inside the agent's shell for the generator, spec and key, tries the network and writes to `/logs`.
 
 ## Results
 
-<!-- RESULTS -->
-Model results (mean reward per level, per field accuracy, how often each trap's lure was taken, spread per task, cost) are in `results/RESULTS.md`.
-<!-- /RESULTS -->
+<!-- RESULTS:START -->
+From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). 1 try per night so far.
 
-How the models were run: Claude Haiku, Sonnet and Opus, through the Claude Code CLI running inside the same sandbox, with `hud eval tasks.py claude_cli`, on the 12 tasks in `tasks.py` (4 per level). They were not run through the HUD gateway. `bench.py` disables web search and web fetch for the agent and sets a time limit per run (1200 s by default). `bench.py run` records every run and `bench.py report` writes `RESULTS.md`, including whether each wrong field matched a trap's lure and which tasks gave every run the same score (no signal).
+| model | easy | medium | hard | expert | all |
+|---|---|---|---|---|---|
+| claude-haiku-5-5 | 1.000 (1, 100%) | 1.000 (2, 100%) | 0.700 (4, 50%) | 0.300 (4, 0%) | 0.636 (11, 45%) |
+| claude-sonnet-5-5 | 1.000 (1, 100%) | 1.000 (2, 100%) | 0.800 (4, 50%) | 0.950 (4, 75%) | 0.909 (11, 73%) |
+| gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) |
 
-## How this maps to HUD's rules for a good task
+| model | service | version | start | failed_requests |
+|---|---|---|---|---|
+| claude-haiku-5-5 | 64% | 64% | 64% | 64% |
+| claude-sonnet-5-5 | 91% | 91% | 100% | 82% |
+| gemini-4-hydrogen (external_unsandboxed) | 100% | 100% | 100% | 100% |
+<!-- RESULTS:END -->
 
-| rule | where |
-|---|---|
-| realistic, prompt reads like a real request | the prompt above; nothing in it mentions a test, weights or traps |
-| fair, equivalent answers score the same | fixed JSON reply; case, `v` prefix, time format, prose around the JSON all ignored; `start` fairness check |
-| hard | five traps on hard, each with a recorded lure |
-| no leakage | key only in memory; leak probe from the agent's shell; leak strings checked in every night |
-| cheapest path scores low | shortcut baselines in the validator; loudest service is always wrong |
-| partial credit | four subscores |
-| spread within a group | measured per task in `RESULTS.md` |
-| multi step | find the failures, correct the clock, dedupe retries, find the service, match the version |
-| diverse variants | 3 culprit services, 2 failure modes, 3 ways the incident ends, random trap sets, seeded times and rates |
-| no contamination | every night is generated fresh from a seed |
+A run of 3 tries per night is in progress. "Perfect 3 of 3" on a night means all three tries scored 1.0, which measures consistency rather than a lucky single run. `results/RESULTS.md` also has scores per mode, how often each lure was taken, spread per task, and cost.
 
-## Run it yourself
+## Run it
 
-Needs Python 3.12 on Linux with `bwrap` (bubblewrap) installed, and the HUD SDK version 0.6.24. The generator, solver, grader and validator use only the standard library.
+Needs Python 3.12 on Linux with `bwrap` (bubblewrap), and the HUD SDK 0.6.24. The generator, solver, grader and validator use only the standard library.
 
 ```
 pip install hud==0.6.24 pytest
 
-python generate.py --seed 3301 --level hard --out nights/3301    # writes nights/3301/logs and answer.json
-python solve.py nights/3301/logs                                  # reference answer plus its working notes
-python validate.py --seeds 0-11 --levels easy,medium,hard         # all guarantees, exits 1 on any failure
-python -m pytest tests                                            # grader, solver, env end to end, sandbox leak probe
+python generate.py --seed 4402 --level expert --out /tmp/night   # writes /tmp/night/logs and /tmp/night/answer.json
+python solve.py /tmp/night/logs                                   # the reference answer and its working notes
+python validate.py --tasks                                        # every check on the 12 task nights
+python -m pytest tests                                            # grader, solver, env end to end, leak probe, bench
 
-# one task with a real agent: needs a logged in Claude Code CLI at ~/.local/bin/claude
-BAD_DEPLOY_CLAUDE_LOGIN=1 HUD_API_KEY= hud eval tasks.py claude_cli --model claude-haiku-5-5 --task-ids easy-01 --group 1 --yes
-
-python bench.py keys                                              # answer keys for the 12 tasks into results/keys
-python bench.py run --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5 --tries 3
+# agents: the 12 tasks through HUD
+hud eval tasks.py <agent>
+python bench.py run --models claude-haiku-5-5,claude-sonnet-5-5 --tries 3
 python bench.py report                                            # writes results/RESULTS.md
 ```
 
-`bench.py run --agent gateway` uses the HUD gateway instead (needs `HUD_API_KEY`). `Dockerfile.hud` is for the docker or hosted runtime and is not used by default.
+`validate.py --tasks` exits 1 today because of the known gap on hard-03 (see Limits). `bench.py run` uses the local `claude` CLI login by default (`--agent claude_cli`), or the HUD gateway with `--agent gateway`. `bench.py external-prepare` and `external-record` record a model run by hand outside the sandbox. `Dockerfile.hud` is for the docker or hosted runtime and is not used by default.
 
-## Honest limits
+## Limits
 
-* The logs are synthetic and come from a simulator, not from a running system. AIOpsLab and RCAEval run real applications and inject real faults; this does not.
-* Some fields exist to make the task solvable and are often missing in real systems: the `attempt` field on service lines, heartbeat lines with pool numbers, a closed `error_code` list, and the version printed on the startup line. Real incidents are harder to read partly because of that.
-* Only 3 culprit services and 2 failure modes. Variety comes from seeds, traps and timing, not from many kinds of fault.
-* Models from one vendor so far.
-* In CLI mode the agent can read the short lived API token the CLI uses (it holds no refresh token, and the sandbox can only reach `api.anthropic.com` with it).
-* `env.py` overrides one private method of the SDK's workspace so the agent's shell starts with a clean environment instead of the host's. It is pinned to hud 0.6.24 and needs rechecking on upgrade.
+* The logs are synthetic. Service names, fields and formats are invented. Some fields (an idempotency key on every hop, a closed error code list, versions on startup lines) make the task solvable and are often missing in real systems.
+* One incident family: a bad release on one host of one service, in one six service shop.
+* The Claude models ran through the `claude` CLI inside the HUD sandbox on a local login, not through the HUD gateway. That login's organisation injects about 5 KB of standing instructions into every session. They are unrelated to the task and the same for every Claude model, but the context is not clean.
+* Gemini cannot run in the sandbox here. It was given the same logs and prompt outside it, with written ground rules, and its scripts and commands were audited by hand. Its rows are labelled `external_unsandboxed`.
+* A CLI agent can read its own short lived login token inside the sandbox. The token has no refresh token, and the sandbox can only reach `api.anthropic.com`.
+* hard-03 (seed 0) has a known soft spot, documented in `results/VALIDATION.md`: the culprit's own deploy is the nearest deploy before the earlier outage, so blaming the outage on "the deploy right before it" gets service and version. Hard is frozen; expert closes this with a spacing rule.
+* Try counts are low: 1 try per night so far, 4 nights per level at most.
+* `env.py` overrides one private method of the SDK workspace so the agent's shell starts with a clean environment. It is pinned to hud 0.6.24.
 
-Prior work: OpenRCA, AIOpsLab, ITBench, RCAEval and Cloud-OpsBench evaluate root cause analysis, and Terminal-Bench has log reading tasks with exact counts. Partial credit and distractors already exist in that work and are not new here. What is specific to this task is asking for both the deploy to blame and the count of requests that really failed after retries, with a clock correction in the way, on fresh seeded data.
-
-## Repo layout
+## Repo map
 
 ```
-SPEC.md          the design: world, line formats, timing, traps and lures, guarantees, answer key
-generate.py      seeded night generator: simulate facts, count the key, print the logs
-env.py           the HUD environment: sandbox, prompt, grading through subscores
-tasks.py         the 12 tasks (seed and level pairs; ids show only level and index)
-grader.py        deterministic grader, stdlib only
-solve.py         reference solver written from the spec, reads only logs
-validate.py      generates nights and checks every guarantee in SPEC section 7
-bench.py         runs models through hud eval, writes results/RESULTS.md
-Dockerfile.hud   image for the docker or hosted runtime
-tests/           grader, solver on a hand built night, env end to end, sandbox leak probe, bench
-research/        notes on real public log formats and an early hand made sample night
-results/         answer keys for the tasks, model run records, reports
+SPEC.md                  the rules for all four levels: world, line formats, timing, traps, guarantees, key, solving chain
+generate.py              seeded night generator: simulate facts, count the key and lures, print the logs
+env.py                   the HUD environment: sandbox, prompt, grading through four subscores
+tasks.py                 the 12 task nights (seed and level; ids show only level and index)
+grader.py                deterministic grader, standard library only
+solve.py                 blind reference solver, reads only the logs
+validate.py              generates nights and runs every named check
+bench.py                 runs models through hud eval, records runs, writes the report
+Dockerfile.hud           image for the docker or hosted runtime
+tests/                   grader, solver on hand built nights, env end to end, sandbox leak probe, bench
+research/                real public log samples and an early hand made sample night
+results/RESULTS.md       current model results; results.json is the same as data
+results/VALIDATION.md    validator and solver report, cheap strategy table, known gaps
+results/runs.jsonl       one row per model run; keys/ holds the answer keys for the tasks
+results/validation.json  per night validator rows
+results/earlier/         expert round 3 runs
+results/v1/              version 1: spec, runs, calibration, validation
 ```
