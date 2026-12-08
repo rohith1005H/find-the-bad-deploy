@@ -2,62 +2,62 @@
   "by_level": {
     "claude-haiku-5-5": {
       "all": {
-        "mean": 0.6363636363636364,
-        "n": 11,
-        "perfect": 0.45454545454545453
+        "mean": 0.7333333333333333,
+        "n": 36,
+        "perfect": 0.5
       },
       "easy": {
         "mean": 1.0,
-        "n": 1,
+        "n": 6,
         "perfect": 1.0
       },
       "expert": {
-        "mean": 0.3,
-        "n": 4,
+        "mean": 0.5,
+        "n": 12,
         "perfect": 0.0
       },
       "hard": {
-        "mean": 0.7,
-        "n": 4,
+        "mean": 0.7000000000000001,
+        "n": 12,
         "perfect": 0.5
       },
       "medium": {
         "mean": 1.0,
-        "n": 2,
+        "n": 6,
         "perfect": 1.0
       }
     },
     "claude-sonnet-5-5": {
       "all": {
-        "mean": 0.9090909090909091,
-        "n": 11,
-        "perfect": 0.7272727272727273
+        "mean": 0.9611111111111111,
+        "n": 36,
+        "perfect": 0.8611111111111112
       },
       "easy": {
         "mean": 1.0,
-        "n": 1,
+        "n": 6,
         "perfect": 1.0
       },
       "expert": {
-        "mean": 0.95,
-        "n": 4,
+        "mean": 0.9500000000000001,
+        "n": 12,
         "perfect": 0.75
       },
       "hard": {
-        "mean": 0.8,
-        "n": 4,
-        "perfect": 0.5
+        "mean": 0.9333333333333332,
+        "n": 12,
+        "perfect": 0.8333333333333334
       },
       "medium": {
         "mean": 1.0,
-        "n": 2,
+        "n": 6,
         "perfect": 1.0
       }
     },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "all": {
         "mean": 1.0,
-        "n": 8,
+        "n": 16,
         "perfect": 1.0
       },
       "easy": {
@@ -67,12 +67,12 @@
       },
       "expert": {
         "mean": 1.0,
-        "n": 4,
+        "n": 8,
         "perfect": 1.0
       },
       "hard": {
         "mean": 1.0,
-        "n": 4,
+        "n": 8,
         "perfect": 1.0
       },
       "medium": {
@@ -85,77 +85,85 @@
   "by_mode": {
     "claude-haiku-5-5": {
       "easy": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 3
+        },
         "leak": {
           "mean": 1.0,
-          "n": 1
+          "n": 3
         }
       },
       "expert": {
         "contract_cart": {
-          "mean": 0.0,
-          "n": 2
+          "mean": 0.39999999999999997,
+          "n": 6
         },
         "contract_payments": {
           "mean": 0.6,
-          "n": 2
+          "n": 6
         }
       },
       "hard": {
         "breakage": {
           "mean": 1.0,
-          "n": 1
+          "n": 3
         },
         "contract_cart": {
-          "mean": 0.4,
-          "n": 1
+          "mean": 0.6,
+          "n": 3
         },
         "contract_payments": {
-          "mean": 0.7,
-          "n": 2
+          "mean": 0.6,
+          "n": 6
         }
       },
       "medium": {
         "breakage": {
           "mean": 1.0,
-          "n": 2
+          "n": 6
         }
       }
     },
     "claude-sonnet-5-5": {
       "easy": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 3
+        },
         "leak": {
           "mean": 1.0,
-          "n": 1
+          "n": 3
         }
       },
       "expert": {
         "contract_cart": {
-          "mean": 0.9,
-          "n": 2
+          "mean": 0.9333333333333332,
+          "n": 6
         },
         "contract_payments": {
-          "mean": 1.0,
-          "n": 2
+          "mean": 0.9666666666666667,
+          "n": 6
         }
       },
       "hard": {
         "breakage": {
           "mean": 1.0,
-          "n": 1
+          "n": 3
         },
         "contract_cart": {
           "mean": 1.0,
-          "n": 1
+          "n": 3
         },
         "contract_payments": {
-          "mean": 0.6000000000000001,
-          "n": 2
+          "mean": 0.8666666666666667,
+          "n": 6
         }
       },
       "medium": {
         "breakage": {
           "mean": 1.0,
-          "n": 2
+          "n": 6
         }
       }
     },
@@ -163,25 +171,25 @@
       "expert": {
         "contract_cart": {
           "mean": 1.0,
-          "n": 2
+          "n": 4
         },
         "contract_payments": {
           "mean": 1.0,
-          "n": 2
+          "n": 4
         }
       },
       "hard": {
         "breakage": {
           "mean": 1.0,
-          "n": 1
+          "n": 2
         },
         "contract_cart": {
           "mean": 1.0,
-          "n": 1
+          "n": 2
         },
         "contract_payments": {
           "mean": 1.0,
-          "n": 2
+          "n": 4
         }
       }
     }
@@ -189,16 +197,16 @@
   "errors": [],
   "fields": {
     "claude-haiku-5-5": {
-      "failed_requests": 0.6363636363636364,
-      "service": 0.6363636363636364,
-      "start": 0.6363636363636364,
-      "version": 0.6363636363636364
+      "failed_requests": 0.6666666666666666,
+      "service": 0.7777777777777778,
+      "start": 0.6666666666666666,
+      "version": 0.7777777777777778
     },
     "claude-sonnet-5-5": {
-      "failed_requests": 0.8181818181818182,
-      "service": 0.9090909090909091,
-      "start": 1.0,
-      "version": 0.9090909090909091
+      "failed_requests": 0.9444444444444444,
+      "service": 0.9722222222222222,
+      "start": 0.9444444444444444,
+      "version": 0.9722222222222222
     },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "failed_requests": 1.0,
@@ -219,7 +227,17 @@
       "max": 1.0,
       "mean": 1.0,
       "min": 1.0,
-      "n": 2,
+      "n": 6,
+      "no_signal": true,
+      "traps": [
+        "retries"
+      ]
+    },
+    "easy-02": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "n": 6,
       "no_signal": true,
       "traps": [
         "retries"
@@ -227,9 +245,9 @@
     },
     "expert-01": {
       "max": 1.0,
-      "mean": 0.6666666666666666,
+      "mean": 0.75,
       "min": 0,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -251,9 +269,9 @@
     },
     "expert-02": {
       "max": 1.0,
-      "mean": 0.8666666666666667,
+      "mean": 0.85,
       "min": 0.6,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -274,9 +292,9 @@
     },
     "expert-03": {
       "max": 1.0,
-      "mean": 0.6,
+      "mean": 0.75,
       "min": 0,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -298,9 +316,9 @@
     },
     "expert-04": {
       "max": 1.0,
-      "mean": 0.8666666666666667,
+      "mean": 0.825,
       "min": 0.6,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -320,9 +338,9 @@
     },
     "hard-01": {
       "max": 1.0,
-      "mean": 0.7333333333333334,
+      "mean": 0.825,
       "min": 0.4,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -339,9 +357,9 @@
     },
     "hard-02": {
       "max": 1.0,
-      "mean": 0.7999999999999999,
+      "mean": 0.85,
       "min": 0.4,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -360,7 +378,7 @@
       "max": 1.0,
       "mean": 1.0,
       "min": 1.0,
-      "n": 3,
+      "n": 8,
       "no_signal": true,
       "traps": [
         "canary",
@@ -375,9 +393,9 @@
     },
     "hard-04": {
       "max": 1.0,
-      "mean": 0.7999999999999999,
+      "mean": 0.775,
       "min": 0.4,
-      "n": 3,
+      "n": 8,
       "no_signal": false,
       "traps": [
         "canary",
@@ -396,7 +414,7 @@
       "max": 1.0,
       "mean": 1.0,
       "min": 1.0,
-      "n": 2,
+      "n": 6,
       "no_signal": true,
       "traps": [
         "canary",
@@ -411,7 +429,7 @@
       "max": 1.0,
       "mean": 1.0,
       "min": 1.0,
-      "n": 2,
+      "n": 6,
       "no_signal": true,
       "traps": [
         "canary",
@@ -428,22 +446,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 10,
-        "right": 6,
+        "n": 30,
+        "right": 18,
         "right_share": 0.6
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 10,
-        "right": 10,
-        "right_share": 1.0
+        "n": 30,
+        "right": 28,
+        "right_share": 0.9333333333333333
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -451,45 +469,45 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 9,
-        "right_share": 0.8181818181818182
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
     "count_no_late / failed_requests": {
       "claude-haiku-5-5": {
-        "lure": 1,
-        "lure_share": 0.09090909090909091,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "lure": 2,
+        "lure_share": 0.05555555555555555,
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 9,
-        "right_share": 0.8181818181818182
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -497,22 +515,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 9,
-        "right_share": 0.8181818181818182
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -520,22 +538,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 9,
-        "right_share": 0.8181818181818182
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -543,16 +561,39 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 4,
+        "n": 24,
+        "right": 12,
         "right_share": 0.5
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 6,
-        "right_share": 0.75
+        "n": 24,
+        "right": 22,
+        "right_share": 0.9166666666666666
+      },
+      "gemini-4-hydrogen (external_unsandboxed)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 16,
+        "right": 16,
+        "right_share": 1.0
+      }
+    },
+    "decoy_host / service": {
+      "claude-haiku-5-5": {
+        "lure": 1,
+        "lure_share": 0.08333333333333333,
+        "n": 12,
+        "right": 10,
+        "right_share": 0.8333333333333334
+      },
+      "claude-sonnet-5-5": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 12,
+        "right": 12,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -562,118 +603,95 @@
         "right_share": 1.0
       }
     },
-    "decoy_host / service": {
-      "claude-haiku-5-5": {
-        "lure": 1,
-        "lure_share": 0.25,
-        "n": 4,
-        "right": 2,
-        "right_share": 0.5
-      },
-      "claude-sonnet-5-5": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
-        "right_share": 1.0
-      },
-      "gemini-4-hydrogen (external_unsandboxed)": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
-        "right_share": 1.0
-      }
-    },
     "decoy_host / version": {
       "claude-haiku-5-5": {
         "lure": 1,
-        "lure_share": 0.25,
-        "n": 4,
-        "right": 2,
-        "right_share": 0.5
+        "lure_share": 0.08333333333333333,
+        "n": 12,
+        "right": 10,
+        "right_share": 0.8333333333333334
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
+        "n": 12,
+        "right": 12,
         "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
+        "n": 8,
+        "right": 8,
         "right_share": 1.0
       }
     },
     "ending / service": {
       "claude-haiku-5-5": {
-        "lure": 2,
-        "lure_share": 0.4,
-        "n": 5,
-        "right": 2,
-        "right_share": 0.4
+        "lure": 5,
+        "lure_share": 0.3333333333333333,
+        "n": 15,
+        "right": 9,
+        "right_share": 0.6
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.2,
-        "n": 5,
-        "right": 4,
-        "right_share": 0.8
+        "lure_share": 0.06666666666666667,
+        "n": 15,
+        "right": 14,
+        "right_share": 0.9333333333333333
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 5,
-        "right": 5,
+        "n": 10,
+        "right": 10,
         "right_share": 1.0
       }
     },
     "ending / version": {
       "claude-haiku-5-5": {
-        "lure": 2,
-        "lure_share": 0.4,
-        "n": 5,
-        "right": 2,
-        "right_share": 0.4
+        "lure": 5,
+        "lure_share": 0.3333333333333333,
+        "n": 15,
+        "right": 9,
+        "right_share": 0.6
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.2,
-        "n": 5,
-        "right": 4,
-        "right_share": 0.8
+        "lure_share": 0.06666666666666667,
+        "n": 15,
+        "right": 14,
+        "right_share": 0.9333333333333333
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 5,
-        "right": 5,
+        "n": 10,
+        "right": 10,
         "right_share": 1.0
       }
     },
     "error_text / service": {
       "claude-haiku-5-5": {
         "lure": 1,
-        "lure_share": 0.3333333333333333,
-        "n": 3,
-        "right": 0,
-        "right_share": 0.0
+        "lure_share": 0.1111111111111111,
+        "n": 9,
+        "right": 5,
+        "right_share": 0.5555555555555556
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 3,
-        "right": 3,
+        "n": 9,
+        "right": 9,
         "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 3,
-        "right": 3,
+        "n": 6,
+        "right": 6,
         "right_share": 1.0
       }
     },
@@ -681,22 +699,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 3,
-        "right": 0,
-        "right_share": 0.0
+        "n": 9,
+        "right": 5,
+        "right_share": 0.5555555555555556
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 3,
-        "right": 3,
+        "n": 9,
+        "right": 9,
         "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 3,
-        "right": 3,
+        "n": 6,
+        "right": 6,
         "right_share": 1.0
       }
     },
@@ -704,22 +722,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 9,
-        "right_share": 0.8181818181818182
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -727,22 +745,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 24,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 11,
-        "right_share": 1.0
+        "n": 36,
+        "right": 34,
+        "right_share": 0.9444444444444444
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -750,91 +768,91 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 7,
-        "right_share": 0.6363636363636364
+        "n": 36,
+        "right": 28,
+        "right_share": 0.7777777777777778
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 11,
-        "right": 10,
-        "right_share": 0.9090909090909091
+        "n": 36,
+        "right": 35,
+        "right_share": 0.9722222222222222
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
     "nearest_deploy / service": {
       "claude-haiku-5-5": {
-        "lure": 3,
-        "lure_share": 0.3,
-        "n": 10,
-        "right": 6,
-        "right_share": 0.6
+        "lure": 7,
+        "lure_share": 0.23333333333333334,
+        "n": 30,
+        "right": 22,
+        "right_share": 0.7333333333333333
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.1,
-        "n": 10,
-        "right": 9,
-        "right_share": 0.9
+        "lure_share": 0.03333333333333333,
+        "n": 30,
+        "right": 29,
+        "right_share": 0.9666666666666667
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
     "nearest_deploy / version": {
       "claude-haiku-5-5": {
-        "lure": 3,
-        "lure_share": 0.3,
-        "n": 10,
-        "right": 6,
-        "right_share": 0.6
+        "lure": 7,
+        "lure_share": 0.23333333333333334,
+        "n": 30,
+        "right": 22,
+        "right_share": 0.7333333333333333
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.1,
-        "n": 10,
-        "right": 9,
-        "right_share": 0.9
+        "lure_share": 0.03333333333333333,
+        "n": 30,
+        "right": 29,
+        "right_share": 0.9666666666666667
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
     "noisiest_checkout / service": {
       "claude-haiku-5-5": {
-        "lure": 2,
-        "lure_share": 0.2,
-        "n": 10,
-        "right": 6,
-        "right_share": 0.6
+        "lure": 5,
+        "lure_share": 0.16666666666666666,
+        "n": 30,
+        "right": 22,
+        "right_share": 0.7333333333333333
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.1,
-        "n": 10,
-        "right": 9,
-        "right_share": 0.9
+        "lure_share": 0.03333333333333333,
+        "n": 30,
+        "right": 29,
+        "right_share": 0.9666666666666667
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -842,22 +860,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 4,
-        "right_share": 0.5
+        "n": 24,
+        "right": 16,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 7,
-        "right_share": 0.875
+        "n": 24,
+        "right": 23,
+        "right_share": 0.9583333333333334
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -865,22 +883,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 4,
+        "n": 24,
+        "right": 12,
         "right_share": 0.5
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
-        "right_share": 1.0
+        "n": 24,
+        "right": 22,
+        "right_share": 0.9166666666666666
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
@@ -888,68 +906,68 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 4,
-        "right_share": 0.5
+        "n": 24,
+        "right": 16,
+        "right_share": 0.6666666666666666
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 7,
-        "right_share": 0.875
+        "n": 24,
+        "right": 23,
+        "right_share": 0.9583333333333334
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     },
     "reporter / service": {
       "claude-haiku-5-5": {
-        "lure": 3,
-        "lure_share": 0.42857142857142855,
-        "n": 7,
-        "right": 3,
-        "right_share": 0.42857142857142855
+        "lure": 7,
+        "lure_share": 0.3333333333333333,
+        "n": 21,
+        "right": 13,
+        "right_share": 0.6190476190476191
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.14285714285714285,
-        "n": 7,
-        "right": 6,
-        "right_share": 0.8571428571428571
+        "lure_share": 0.047619047619047616,
+        "n": 21,
+        "right": 20,
+        "right_share": 0.9523809523809523
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 7,
-        "right": 7,
+        "n": 14,
+        "right": 14,
         "right_share": 1.0
       }
     },
     "reporter / version": {
       "claude-haiku-5-5": {
-        "lure": 3,
-        "lure_share": 0.42857142857142855,
-        "n": 7,
-        "right": 3,
-        "right_share": 0.42857142857142855
+        "lure": 7,
+        "lure_share": 0.3333333333333333,
+        "n": 21,
+        "right": 13,
+        "right_share": 0.6190476190476191
       },
       "claude-sonnet-5-5": {
         "lure": 1,
-        "lure_share": 0.14285714285714285,
-        "n": 7,
-        "right": 6,
-        "right_share": 0.8571428571428571
+        "lure_share": 0.047619047619047616,
+        "n": 21,
+        "right": 20,
+        "right_share": 0.9523809523809523
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 7,
-        "right": 7,
+        "n": 14,
+        "right": 14,
         "right_share": 1.0
       }
     },
@@ -957,22 +975,22 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
+        "n": 12,
         "right": 0,
         "right_share": 0.0
       },
       "claude-sonnet-5-5": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
-        "right_share": 1.0
+        "lure": 1,
+        "lure_share": 0.08333333333333333,
+        "n": 12,
+        "right": 10,
+        "right_share": 0.8333333333333334
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
+        "n": 8,
+        "right": 8,
         "right_share": 1.0
       }
     },
@@ -980,16 +998,39 @@
       "claude-haiku-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 10,
-        "right": 6,
-        "right_share": 0.6
+        "n": 30,
+        "right": 22,
+        "right_share": 0.7333333333333333
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 10,
-        "right": 9,
-        "right_share": 0.9
+        "n": 30,
+        "right": 29,
+        "right_share": 0.9666666666666667
+      },
+      "gemini-4-hydrogen (external_unsandboxed)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 16,
+        "right": 16,
+        "right_share": 1.0
+      }
+    },
+    "shared_code_naive / failed_requests": {
+      "claude-haiku-5-5": {
+        "lure": 8,
+        "lure_share": 0.6666666666666666,
+        "n": 12,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "claude-sonnet-5-5": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 12,
+        "right": 11,
+        "right_share": 0.9166666666666666
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -999,72 +1040,49 @@
         "right_share": 1.0
       }
     },
-    "shared_code_naive / failed_requests": {
-      "claude-haiku-5-5": {
-        "lure": 3,
-        "lure_share": 0.75,
-        "n": 4,
-        "right": 0,
-        "right_share": 0.0
-      },
-      "claude-sonnet-5-5": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 4,
-        "right": 3,
-        "right_share": 0.75
-      },
-      "gemini-4-hydrogen (external_unsandboxed)": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
-        "right_share": 1.0
-      }
-    },
     "shared_code_naive / start": {
       "claude-haiku-5-5": {
-        "lure": 4,
-        "lure_share": 1.0,
-        "n": 4,
+        "lure": 7,
+        "lure_share": 0.5833333333333334,
+        "n": 12,
         "right": 0,
         "right_share": 0.0
       },
       "claude-sonnet-5-5": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
-        "right_share": 1.0
+        "n": 12,
+        "right": 10,
+        "right_share": 0.8333333333333334
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 4,
-        "right": 4,
+        "n": 8,
+        "right": 8,
         "right_share": 1.0
       }
     },
     "wrong_clock / start": {
       "claude-haiku-5-5": {
         "lure": 2,
-        "lure_share": 0.25,
-        "n": 8,
-        "right": 4,
+        "lure_share": 0.08333333333333333,
+        "n": 24,
+        "right": 12,
         "right_share": 0.5
       },
       "claude-sonnet-5-5": {
-        "lure": 0,
-        "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
-        "right_share": 1.0
+        "lure": 1,
+        "lure_share": 0.041666666666666664,
+        "n": 24,
+        "right": 22,
+        "right_share": 0.9166666666666666
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
-        "n": 8,
-        "right": 8,
+        "n": 16,
+        "right": 16,
         "right_share": 1.0
       }
     }
@@ -1072,27 +1090,27 @@
   "unknown_lures": [],
   "usage": {
     "claude-haiku-5-5": {
-      "mean_completion_tokens": 172.36363636363637,
-      "mean_prompt_tokens": 1848797.4545454546,
-      "mean_seconds": 292.5181818181818,
-      "mean_steps": 26.363636363636363,
-      "runs": 11,
-      "total_cost_usd": 1.23354704
+      "mean_completion_tokens": 157.86111111111111,
+      "mean_prompt_tokens": 1528303.611111111,
+      "mean_seconds": 189.89444444444445,
+      "mean_steps": 23.25,
+      "runs": 36,
+      "total_cost_usd": 3.25304608
     },
     "claude-sonnet-5-5": {
-      "mean_completion_tokens": 204.8181818181818,
-      "mean_prompt_tokens": 1151013.9090909092,
-      "mean_seconds": 202.6909090909091,
-      "mean_steps": 20.545454545454547,
-      "runs": 11,
-      "total_cost_usd": 5.177876400000001
+      "mean_completion_tokens": 256.3611111111111,
+      "mean_prompt_tokens": 928514.2777777778,
+      "mean_seconds": 143.3722222222222,
+      "mean_steps": 18.333333333333332,
+      "runs": 36,
+      "total_cost_usd": 14.160715900000001
     },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "mean_completion_tokens": null,
       "mean_prompt_tokens": null,
-      "mean_seconds": 431.0,
-      "mean_steps": 30.875,
-      "runs": 8,
+      "mean_seconds": 398.625,
+      "mean_steps": 31.1875,
+      "runs": 16,
       "total_cost_usd": null
     }
   }
