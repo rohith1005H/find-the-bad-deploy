@@ -406,7 +406,7 @@ Expert changes to the rows above: G13, G14 / clean before, 5.4 "no culprit code 
 
 Story checks per level: trap set exactly per 5.3; X startup on the canary only before T0 (medium, hard, expert); bad flag never set before T_flag; sibling never on X before T_end; decoy on both neighbour hosts (expert: the one host of AM3.2); outage only on hard and expert. The failed set read from the logs = key `failed_keys` ∪ `outage.failed_keys`.
 
-**Generator self check** (`generate.py --selfcheck`): one medium loud-auth, one hard contract_cart with rollback_redeploy, one hard contract_payments night must pass all MUSTs.
+**Generator check** (`validate.py --tasks`): every night listed in `tasks.py` must pass all MUSTs; `validate.py --seeds 0-11 --levels easy,medium,hard,expert` runs the same checks on a wider seed sweep.
 
 ### 7.1 Lines per affected attempt (validator truth table)
 | cause | json lines with that rid (status ≥ 400 lines carry codes) | gateway |
