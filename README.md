@@ -88,7 +88,7 @@ Version 1 (`results/v1`, spec in `results/v1/SPEC.v1.md`) was too easy: 24 of 26
 
 Round 3 runs are kept in `results/earlier/`. After round 4 the scores did not move, but sonnet took 4 to 10 minutes per expert night instead of 1.5 to 3.5.
 
-Plainly: the strongest model tested (gemini 4 hydrogen, high thinking) scored 1.0 on all 16 of its runs on hard and expert, 2 tries per night. Over 3 tries per night, sonnet scored 1.0 on 10 of 12 hard runs and 9 of 12 expert runs. Haiku scored 1.0 on 6 of 12 hard runs and 0 of 12 expert runs.
+Plainly: the strongest model tested (gemini 4 hydrogen, high thinking) scored 1.0 on all 16 of its runs on hard and expert, 2 tries per night. Over 3 tries per night, sonnet scored 1.0 on 10 of 12 hard runs and 9 of 12 expert runs. Haiku scored 1.0 on 6 of 12 hard runs and 0 of 12 expert runs. The levels were tuned against haiku, sonnet and gemini only. The scan of other models in Results came afterwards and was not used to tune anything.
 
 For strong models the remaining headroom is consistency across repeated tries, not single run score. `results/VALIDATION.md` also records that the cheapest route on expert is still open: a 50 line script that finds the host every failure passes through scores 1.0 on all 24 expert nights it was tried on.
 
@@ -125,54 +125,69 @@ Next steps would be more services and hosts per night and several incidents in o
 
 Each lure on its own, put into an otherwise correct answer, scores 0.20 to 0.80: the outage 0.20; nearest deploy, error reporter, decoy host, rollback ending, error text 0.40; skipping `.gz` files and the naive shared code count 0.60; loudest or noisiest service, latest service startup 0.70; every other count, clock or start lure 0.80.
 
-**Wrong answers were checked.** Every wrong answer from the Claude models was checked against the logs (gemini had none): the pilot runs, and the 14 wrong runs among the 36 Claude runs of 8 Dec (12 haiku, 2 sonnet). None was defensible. On hard, haiku blamed an innocent release that also served checkouts that did not fail (the nearest deploy or the error reporter). On expert, haiku counted the broken partner client's checkouts, which fail on hosts without the bad version, and took the start from that burst. Both sonnet misses read the start off a host with a wrong clock. Most wrong fields match a lure recorded in the key. The rest combine two lures, for example the partner burst read off a slow gateway clock, or are counting slips on top of them. The wrong answers of the four models added later were not checked one by one; the paragraph after the Results tables sums up how they failed.
+**Wrong answers were checked.** Every wrong answer from the Claude models was checked against the logs (gemini had none): the pilot runs, and the 14 wrong runs among the 36 Claude runs of 8 Dec (12 haiku, 2 sonnet). None was defensible. On hard, haiku blamed an innocent release that also served checkouts that did not fail (the nearest deploy or the error reporter). On expert, haiku counted the broken partner client's checkouts, which fail on hosts without the bad version, and took the start from that burst. Both sonnet misses read the start off a host with a wrong clock. Most wrong fields match a lure recorded in the key. The rest combine two lures, for example the partner burst read off a slow gateway clock, or are counting slips on top of them. The wrong answers of the models run through `api_agent.py` were not checked one by one against the logs; the paragraphs after the Results tables sum up how they failed and which lures in the key they match.
 
 **Sandbox.** The agent's shell runs through the HUD workspace in `bwrap`, sees `/logs` read only and `/scratch`, and has no network. The key exists only in the environment process. `tests/test_leak.py` probes from inside the agent's shell for the generator, spec and key, tries the network and writes to `/logs`.
 
 ## Results
 
 <!-- RESULTS:START -->
-From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). Error runs are excluded. Rows go from strongest to weakest by overall mean; inkling is last and unranked. How each model ran:
+From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). Error rows are excluded. Rows go from strongest to weakest by overall mean. How each model ran:
 
 * haiku, sonnet: `claude_cli` (the `claude` CLI in the sandbox), 3 tries per night on all 12 nights.
 * gemini: `external_unsandboxed`, 2 tries per night on hard and expert only.
 * gemma, qwen: `ollama_local` (`api_agent.py`, local ollama), 2 tries per night on easy only.
-* nemotron: `openai_compatible` (`api_agent.py`, hosted API), 1 try per night on easy and medium, 3 on hard and expert.
-* inkling: `openai_compatible`, 1 try on 5 nights; 2 runs finished, 4 are error rows.
+* nemotron super and nemotron lightning: `openai_compatible` (`api_agent.py`, hosted API), all 12 nights. Super: 2 tries per night on easy and medium, 3 on hard and expert (expert-01 has 2 finished). Lightning: 1 try per night on easy and medium, 3 on hard and expert.
 
 | model | easy | medium | hard | expert | all |
 |---|---|---|---|---|---|
 | gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (16, 100%) |
 | claude-sonnet-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.933 (12, 83%) | 0.950 (12, 75%) | 0.961 (36, 86%) |
 | claude-haiku-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.700 (12, 50%) | 0.500 (12, 0%) | 0.733 (36, 50%) |
+| nvidia/nemotron-3.5-super-vl-120b-a12b (openai_compatible) | 0.850 (4, 50%) | 1.000 (4, 100%) | 0.350 (12, 0%) | 0.045 (11, 0%) | 0.390 (31, 19%) |
 | gemma4:e2b (ollama_local) | 0.100 (4, 0%) | n/a (0, n/a) | n/a (0, n/a) | n/a (0, n/a) | 0.100 (4, 0%) |
 | nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible) | 0.100 (2, 0%) | 0.000 (2, 0%) | 0.092 (12, 0%) | 0.017 (12, 0%) | 0.054 (28, 0%) |
 | qwen3.5:4b (ollama_local) | 0.000 (4, 0%) | n/a (0, n/a) | n/a (0, n/a) | n/a (0, n/a) | 0.000 (4, 0%) |
-| thinkingmachines/inkling-2-small (openai_compatible), unranked | 1.000 (1, 100%) | 1.000 (1, 100%) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (2, 100%) |
 
 | model | service | version | start | failed_requests |
 |---|---|---|---|---|
 | gemini-4-hydrogen (external_unsandboxed) | 100% | 100% | 100% | 100% |
 | claude-sonnet-5-5 | 97% | 97% | 94% | 94% |
 | claude-haiku-5-5 | 78% | 78% | 67% | 67% |
+| nvidia/nemotron-3.5-super-vl-120b-a12b (openai_compatible) | 39% | 35% | 35% | 48% |
 | gemma4:e2b (ollama_local) | 0% | 0% | 50% | 0% |
 | nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible) | 4% | 0% | 21% | 0% |
 | qwen3.5:4b (ollama_local) | 0% | 0% | 0% | 0% |
-| thinkingmachines/inkling-2-small (openai_compatible), unranked | 100% | 100% | 100% | 100% |
 
-Consistency, from `results/runs.jsonl`: nights on which every try scored 1.0. A level is filled only where the model had at least 2 tries per night; inkling is left out because it had 1 try per night.
+Consistency, from `results/runs.jsonl`: nights on which every try scored 1.0. A level is filled only where the model had at least 2 tries per night.
 
 | model | easy | medium | hard | expert |
 |---|---|---|---|---|
 | gemini-4-hydrogen (2 tries) | n/a | n/a | 4 of 4 | 4 of 4 |
 | claude-sonnet-5-5 (3 tries) | 2 of 2 | 2 of 2 | 2 of 4 | 1 of 4 |
 | claude-haiku-5-5 (3 tries) | 2 of 2 | 2 of 2 | 1 of 4 | 0 of 4 |
+| nemotron-3.5-super (2 tries, 3 on hard and expert) | 1 of 2 | 2 of 2 | 0 of 4 | 0 of 4 |
 | gemma4:e2b (2 tries) | 0 of 2 | n/a | n/a | n/a |
 | nemotron-3.5-lightning (3 tries) | 1 try | 1 try | 0 of 4 | 0 of 4 |
 | qwen3.5:4b (2 tries) | 0 of 2 | n/a | n/a | n/a |
+
+**Single try scan (one night per level, 1 try).** Same `openai_compatible` harness (see Limits). These are a first look, not a ranking. Cell: reward of the one finished run.
+
+| model | easy-01 | medium-01 | hard-01 | expert-01 |
+|---|---|---|---|---|
+| minimaxai/minimax-m3.1-flash | 1.0 | 1.0 (c) | 0.4 | error (a) |
+| poolside/laguna-xs-2.1 | 0.6 | 0.0 | 0.0 | 0.0 |
+| nvidia/nemotron-3.5-bolt-e4b | 0.0 | 0.0 | 0.2 | 0.0 |
+| nvidia/nemotron-3-nano-omni-30b-a3b-reasoning | 0.0 | 0.0 | 0.0 | 0.0 |
+| thinkingmachines/inkling-2-small | 1.0 | 1.0 | error (b) | error (a) |
+| z-ai/glm-5.3-flash, no finished run | error (a) | error (a) | error (a) | error (a) |
+
+(a) time limit. glm stopped there after 4 to 6 steps on every night. (b) time limit on hard-01 and on hard-02 (an extra night), and an HTTP 400 on a second hard-01 run. (c) a first run hit a rate limit; the 1.0 is the rerun. laguna's three zeros used all 80 steps without answering.
 <!-- RESULTS:END -->
 
-**What the ladder shows.** The two small local models score at or near zero even on easy. qwen3.5:4b gave no answer in any of its 4 runs: each stopped after 18 to 25 steps when its 16k context filled. gemma4:e2b answered after 2 to 5 steps. Two answers were placeholders ("unknown"), and two blamed payments with versions (`v2.1.5`, `v1.5.3`) that appear nowhere in that night's logs; its only points are the start field on easy-02 (see Limits). nemotron answered every one of its 28 runs in 59 to 165 seconds, always as valid JSON, but its only right fields were the start, 6 times, and the service, once. It never got a version or a count right, and named `gateway` as the culprit in 16 runs. Haiku scored 1.0 on all 12 easy and medium runs, 6 of 12 hard runs, and never on expert (0 of 12). Sonnet scored 1.0 on 31 of 36 single runs, but on every try on only 7 of 12 nights (2 of 4 hard, 1 of 4 expert). Gemini has not missed: 1.0 on all 16 of its runs. inkling has too few finished runs to place: 2, both 1.0, on easy-01 and medium-01. The hosted endpoint took about a minute per step (its two finished runs took 956 and 1383 seconds), so of its 4 other runs three hit the time limit and one failed with an HTTP 400. Error rows are excluded from every mean.
+**What the ladder shows.** Each level separates some pair of models. Easy and medium separate the small models from the rest: gemma, qwen, nemotron lightning, and in the scan laguna, nemotron bolt and nemotron nano omni never scored above 0.6 on an easy or medium run, and most of those runs scored 0 (qwen filled its 16k context before answering in all 4 runs). Haiku and sonnet each scored 1.0 on all 12 of their easy and medium runs. Hard separates nemotron super (0.350, 0 of 12 perfect) from haiku (0.700, 6 of 12) from sonnet (0.933, 10 of 12). Expert separates haiku (0.500, 0 of 12) from sonnet (0.950, 9 of 12, but every try right on only 1 of 4 nights) from gemini (1.0 on all 8 runs, 4 of 4 nights).
+
+Before the scan, nothing sat between nemotron lightning (0.054) and haiku (0.733), and every model that solved any night got full marks on every easy and medium run it finished. The scan found one model in that gap. nemotron super scored 0.850 on easy (2 of 4 perfect; both easy-01 runs missed the count), 1.000 on medium (4 of 4), 0.350 on hard and 0.045 on expert, with no perfect run in 12 on hard or in 11 finished on expert. On hard it blamed the innocent neighbour's release in 8 of 12 runs and got the right release only on hard-03, the night with the known soft spot (see Limits). On hard-01, all three of its runs and the one minimax run answered cart 1.12.0, the neighbour that deployed two minutes before the first failure; the key lists it as the nearest deploy and error reporter lure. On expert, 8 of its 11 finished runs blamed the innocent release on the decoy host. minimax looks similar on its single tries (1.0 on easy-01 and medium-01, 0.4 on hard-01) but has too few runs to place; inkling scored 1.0 on its only two finished runs.
 
 The consistency table counts a night only when all its tries scored 1.0, which measures consistency rather than a lucky single run. `results/RESULTS.md` also has scores per mode, how often each lure was taken, spread per task, and cost.
 
@@ -207,16 +222,17 @@ python bench.py report                                            # writes resul
 
 * The logs are synthetic. Service names, fields and formats are invented. Some fields (an idempotency key on every hop, a closed error code list, versions on startup lines) make the task solvable and are often missing in real systems.
 * One incident family: a bad release on one host of one service, in one six service shop.
-* The harnesses differ. Haiku and sonnet ran in the `claude` CLI with its own tool set. The four models added later ran through the SDK's OpenAI compatible agent (`api_agent.py`) with a single shell tool, tool output cut at 4000 characters for the local models and 30000 for the hosted ones, and a limit of 40 or 80 steps. Gemini ran outside the sandbox. No model went through the HUD gateway. Scores across harnesses are comparable only roughly.
+* The harnesses differ. Haiku and sonnet ran in the `claude` CLI with its own tool set. Every other model except gemini ran through the SDK's OpenAI compatible agent (`api_agent.py`) with a single shell tool, tool output cut at 4000 characters for the local models and 30000 for the hosted ones, a limit of 40 steps (local) or 80 (hosted), and 20 minutes per run (60 on three inkling runs). Gemini ran outside the sandbox. No model went through the HUD gateway. Scores across harnesses are comparable only roughly.
 * The local models ran with 16k context on a laptop with a 4 GB graphics card. Their results are limited by that hardware, not only by the models.
 * The start field can be earned without analysis. The prompt gives a rough time ("around 2:30am"), and on 2 of the 12 task nights (easy-02, expert-03) that time written as HH:MM is within one minute of the key's start, so echoing it scores the start field. gemma's only points came on easy-02. This is worth at most 0.2. A fix would be to round the hint more coarsely, or keep it at least several minutes from the truth.
 * The Claude models ran through the `claude` CLI inside the HUD sandbox on a local login, not through the HUD gateway. That login's organisation injects about 5 KB of standing instructions into every session. They are unrelated to the task and the same for every Claude model, but the context is not clean.
 * Gemini cannot run in the sandbox here. It was given the same logs and prompt outside it, with written ground rules, and its scripts and commands were audited by hand. Its rows are labelled `external_unsandboxed`.
 * A CLI agent can read its own short lived login token inside the sandbox. The token has no refresh token, and the sandbox can only reach `api.anthropic.com`.
 * hard-03 (seed 0) has a known soft spot, documented in `results/VALIDATION.md`: the culprit's own deploy is the nearest deploy before the earlier outage, so blaming the outage on "the deploy right before it" gets service and version. Hard is frozen; expert closes this with a spacing rule.
-* Try counts are low, and 2 to 4 nights per level: 3 tries per night for haiku and sonnet; 2 for gemini on hard and expert only; 2 for gemma and qwen on easy only; 1 for nemotron on easy and medium and 3 on hard and expert; 1 for inkling on 5 nights, with 2 finished runs.
+* Try counts are low, and 2 to 4 nights per level: 3 tries per night for haiku and sonnet; 2 for gemini on hard and expert only; 2 for gemma and qwen on easy only; nemotron super 2 on easy and medium and 3 on hard and expert; nemotron lightning 1 on easy and medium and 3 on hard and expert. The scan models had 1 try on one night per level (inkling also on hard-02), so their cells are single runs.
+* Hosted runs depend on a rate limited free endpoint. A run that died on a rate limit, the time limit or an HTTP error is an error row and is left out of every mean, which can flatter a slow model. Error rows: nemotron super 5 (4 rate limit, 1 time limit, all on expert), minimax 2 (1 rate limit, 1 time limit), inkling 4 (3 time limit, 1 HTTP 400), glm 4 (all time limit), nemotron lightning, laguna, nemotron bolt and nemotron nano omni none.
 * The Claude runs were made on two days. 6 Dec: every try 1, plus tries 2 and 3 on the easy nights (both models) and on the medium nights (sonnet). 8 Dec: all other tries. On hard, sonnet took 64.5 to 86.3 seconds and 12 to 17 steps per run on 8 Dec, against 74 to 284 seconds and 10 to 16 steps on 6 Dec. The traces show the same chain from the logs on both days, and no reads outside `/logs` and scratch space. The step counts are similar but each step took about 5 seconds on 8 Dec against 7 to 18 on 6 Dec, so the gap looks like faster model serving. The traces do not record thinking length, so this is not proven.
-* Agents do look beyond the logs. In one pilot run haiku ran `find / -xdev -name "CHANGELOG*"`; the sandbox returned nothing. Some runs kept working files in `/tmp`, which is an empty tmpfs inside each sandbox. No Claude run tried the network; the traces of the four models added later were not read for this.
+* Agents do look beyond the logs. In one pilot run haiku ran `find / -xdev -name "CHANGELOG*"`; the sandbox returned nothing. Some runs kept working files in `/tmp`, which is an empty tmpfs inside each sandbox. No Claude run tried the network; the traces of the models run through `api_agent.py` were not read for this.
 * In one of the 36 Claude runs of 8 Dec, haiku searched its tool list for an internal tool of the organisation behind the local login, which it had read about in the injected standing instructions. No such tool was loaded and it answered from the logs. Its answer mentioned the tool; the name is redacted in `results/runs.jsonl`.
 * `env.py` overrides one private method of the SDK workspace so the agent's shell starts with a clean environment. It is pinned to hud 0.6.24.
 
