@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -68,6 +69,67 @@ def _stage_claude_login() -> None:
     creds.chmod(0o600)
 
 
+# Opt in with BAD_DEPLOY_AGY_LOGIN=1 to run agy_agent.py (the Antigravity CLI) on its local login. Same
+# idea as above: the sandbox gets the agy binary, a login file holding only a short lived access token,
+# and a way out to AGY_HOSTS only. The CLI keeps its login in the desktop keyring, which the sandbox
+# cannot reach, so the token is put in the file the CLI reads when it finds no keyring. The CLI's home
+# is its own mount, not /scratch: the SDK copies changed /scratch files into the trace, and the CLI's
+# home holds the token and a log that names the account.
+AGY_LOGIN = os.environ.get("BAD_DEPLOY_AGY_LOGIN") == "1"
+AGY_BIN = Path.home() / ".local/bin/agy"
+AGY_HOME = BASE / "agy"
+AGY_HOSTS = {"daily-cloudcode-pa.googleapis.com", "www.googleapis.com"}  # model calls; the sign in check
+AGY_SETTINGS = {  # the CLI's own command sandbox off (this sandbox replaces it), no prompts, no web, no MCP
+    "toolPermission": "always-proceed", "enableTerminalSandbox": False, "enableTelemetry": False,
+    "permissions": {"deny": ["read_url(*)", "execute_url(*)", "download_url(*)", "mcp(*)"]},
+}
+AGY_HOOKS = {"no-web": {"PreToolUse": [{  # web search runs on the model provider's side, so deny it by tool name
+    "matcher": "search_web|read_url_content|.*browser.*",
+    "hooks": [{"command": """echo '{"decision": "deny", "reason": "no web access in this sandbox"}'"""}],
+}]}}
+_AGY_KEYRING = ("import secretstorage as s; c = s.dbus_init(); print(next(s.get_default_collection(c)"
+                ".search_items({'service': 'gemini', 'username': 'antigravity'})).get_secret().decode())")
+
+
+def _private(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path.touch(mode=0o600)
+    path.write_text(text)
+
+
+def _stage_agy_login() -> None:
+    """Write a fresh access token (about an hour, no refresh token) and the CLI settings into AGY_HOME.
+
+    The system python reads the CLI's own keyring entry (python3-secretstorage). The CLI only renews a
+    token that has expired, so the login is handed to the CLI once in a private throwaway home, marked
+    expired, in a bwrap that cannot reach the keyring; it renews the token there and the host login is
+    left as it was. Only the renewed access token goes into the sandbox.
+    """
+    for p in AGY_HOME.iterdir():  # whatever the CLI left there on the previous task
+        shutil.rmtree(p, ignore_errors=True) if p.is_dir() and not p.is_symlink() else p.unlink()
+    login = json.loads(subprocess.run(["/usr/bin/python3", "-c", _AGY_KEYRING], capture_output=True,
+                                      text=True, check=True).stdout)
+    old = login["token"]["access_token"]
+    home, name = BASE / "agy-renew", ".gemini/antigravity-cli/antigravity-oauth-token"
+    try:
+        _private(home / name, json.dumps({"token": {**login["token"], "expiry": "2000-01-01T00:00:00Z"},
+                                          "auth_method": login["auth_method"]}))
+        subprocess.run(["bwrap", "--unshare-all", "--share-net", "--die-with-parent", "--clearenv",
+                        *(a for d in ("/usr", "/bin", "/lib", "/lib64", "/etc") for a in ("--ro-bind", d, d)),
+                        "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--bind", str(home), "/home",
+                        "--ro-bind", str(AGY_BIN.resolve()), "/agy", "--setenv", "HOME", "/home", "/agy", "models"],
+                       capture_output=True, timeout=120)
+        token = json.loads((home / name).read_text())["token"]
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    if token["access_token"] == old:
+        raise RuntimeError("the Antigravity CLI did not renew its login; run `agy` once on the host and retry")
+    keep = {k: token[k] for k in ("access_token", "token_type", "expiry")}
+    _private(AGY_HOME / name, json.dumps({"token": keep, "auth_method": login["auth_method"]}))
+    (AGY_HOME / ".gemini/antigravity-cli/settings.json").write_text(json.dumps(AGY_SETTINGS))
+    _private(AGY_HOME / ".gemini/config/hooks.json", json.dumps(AGY_HOOKS))
+
+
 @env.initialize
 async def _initialize() -> None:
     BASE.mkdir(mode=0o700)
@@ -76,20 +138,25 @@ async def _initialize() -> None:
     LOGS_LINK.symlink_to(BASE / "empty")
     if CLAUDE_LOGIN:
         _stage_claude_login()
+    if AGY_LOGIN:
+        AGY_HOME.mkdir(mode=0o700)
 
 
 workspace: Workspace = env.workspace(
     SCRATCH,
     guest_path="/scratch",
     network=False,
-    allowed_hosts={"api.anthropic.com"} if CLAUDE_LOGIN else None,
+    allowed_hosts={"api.anthropic.com"} if CLAUDE_LOGIN else AGY_HOSTS if AGY_LOGIN else None,
     mounts=[
         Mount("ro", src=str(LOGS_LINK), dst="/logs"),
         *([Mount("ro", src=str(CLAUDE_BIN.resolve()), dst="/opt/claude/bin/claude"),
            Mount("rw", src=str(CLAUDE_CFG), dst="/opt/claude/config")] if CLAUDE_LOGIN else []),
+        *([Mount("ro", src=str(AGY_BIN.resolve()), dst="/opt/agy/bin/agy"),
+           Mount("rw", src=str(AGY_HOME), dst="/opt/agy/home")] if AGY_LOGIN else []),
     ],
     env={"HOME": "/scratch", **({"CLAUDE_CONFIG_DIR": "/opt/claude/config",
-                                  "ENABLE_CLAUDEAI_MCP_SERVERS": "false"} if CLAUDE_LOGIN else {})},
+                                  "ENABLE_CLAUDEAI_MCP_SERVERS": "false"} if CLAUDE_LOGIN else {}),
+         **({"HOME": "/opt/agy/home"} if AGY_LOGIN else {})},
     shell_uid=1000,  # only acts when the env runs as root (docker); a no-op on a dev box
     require_isolation=True,
 )
@@ -143,6 +210,8 @@ async def find_bad_deploy(seed: int, level: str = "easy"):
     key = await asyncio.to_thread(generate_night, seed, level, _night)
     LOGS_LINK.unlink()
     LOGS_LINK.symlink_to(_night / "logs")
+    if AGY_LOGIN:
+        await asyncio.to_thread(_stage_agy_login)
     try:
         answer = yield PROMPT.format(night=_night_words(key), prompt_time=key["prompt_time"])
         text = answer if isinstance(answer, str) else json.dumps(answer, default=str)

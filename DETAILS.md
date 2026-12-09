@@ -232,9 +232,10 @@ Each level separates some pair of models.
 
 * **Easy and medium** separate the small models from the rest.
   * gemma, qwen, nemotron lightning, and in the scan laguna, nemotron bolt and nemotron nano omni never scored above 0.6 on an easy or medium run, and most of those runs scored 0 (qwen filled its 16k context before answering in all 4 runs).
-  * Haiku and sonnet each scored 1.0 on all 12 of their easy and medium runs.
+  * Haiku and sonnet each scored 1.0 on all 12 of their easy and medium runs, and sandboxed gemini on all 8 of its.
 * **Hard** separates nemotron super (0.350, 0 of 12 perfect) from haiku (0.700, 6 of 12) from sonnet (0.933, 10 of 12).
-* **Expert** separates haiku (0.500, 0 of 12) from sonnet (0.950, 9 of 12, but every try right on only 1 of 4 nights) from gemini (1.0 on all 8 runs, 4 of 4 nights).
+* **Expert** separates haiku (0.500, 0 of 12) from sonnet (0.950, 9 of 12, but every try right on only 1 of 4 nights) from gemini (1.0 on all 7 finished sandboxed runs and on all 8 runs outside the sandbox).
+* **Gemini in the sandbox** took longer as the levels rose: 93 to 106 seconds and 11 to 14 steps per run on easy, 85 to 156 seconds and 10 to 22 steps on medium, 143 to 344 seconds and 18 to 35 steps on hard, 369 to 489 seconds and 38 to 46 steps on expert.
 
 ### The gap the scan filled
 
@@ -277,6 +278,9 @@ OPENAI_API_KEY="$(cat keyfile)" python api_agent.py --base-url https://integrate
     --agent-label openai_compatible --model nvidia/nemotron-3.5-lightning-30b-a3b \
     --task-ids hard-01,hard-02,hard-03,hard-04 --tries 3 --tool-chars 30000 --max-steps 80
 
+# gemini through the Antigravity CLI (`agy`), same sandbox, on the CLI's local login
+python agy_agent.py --task-ids easy-01,easy-02,medium-01,medium-02 --tries 2
+
 # writes results/RESULTS.md
 python bench.py report
 ```
@@ -284,6 +288,8 @@ python bench.py report
 * `bench.py run` uses the local `claude` CLI login by default (`--agent claude_cli`), or the HUD gateway with `--agent gateway`.
 * `api_agent.py` talks to local ollama by default. ollama ignores the context size sent over its API, so `--model` there is a variant built with a Modelfile (`FROM qwen3.5:4b` and `PARAMETER num_ctx 16384`).
 * For a hosted endpoint `api_agent.py` reads the key only from `OPENAI_API_KEY`.
+* `agy_agent.py` needs the `agy` CLI signed in on the host and the system Python package `secretstorage`. It turns on an opt in path in `env.py` (`BAD_DEPLOY_AGY_LOGIN=1`) that mounts the CLI binary read only, lets the sandbox reach only the two Google hosts the CLI needs, and denies the CLI's web and browser tools.
+* `agy_agent.py` skips a night and try that already has a row for the same model name, whatever the harness. The sandboxed hard and expert runs were made with `--tries 4`, so their rows carry try numbers 3 and 4; tries 1 and 2 there are the runs outside the sandbox.
 * `bench.py external-prepare` and `external-record` record a model run by hand outside the sandbox.
 * `Dockerfile.hud` is for the docker or hosted runtime and is not used by default.
 
@@ -301,17 +307,21 @@ python bench.py report
 * **The harnesses differ.** Scores across harnesses are comparable only roughly.
   * Haiku and sonnet ran in the `claude` CLI with its own tool set.
   * Every other model except gemini ran through the SDK's OpenAI compatible agent (`api_agent.py`) with a single shell tool, tool output cut at 4000 characters for the local models and 30000 for the hosted ones, a limit of 40 steps (local) or 80 (hosted), and 20 minutes per run (60 on three inkling runs).
-  * Gemini ran outside the sandbox.
+  * Gemini ran in the Antigravity CLI with its own tool set (the `antigravity_cli` rows), with 20 minutes per run and no step limit. Its older rows were made outside the sandbox.
   * No model went through the HUD gateway.
 * **The local models ran on small hardware.** The local models ran with 16k context on a laptop with a 4 GB graphics card. Their results are limited by that hardware, not only by the models.
 * **The Claude context is not clean.** The Claude models ran through the `claude` CLI inside the HUD sandbox on a local login, not through the HUD gateway. That login's organisation injects about 5 KB of standing instructions into every session. They are unrelated to the task and the same for every Claude model, but the context is not clean.
-* **Gemini ran unsandboxed.** Gemini cannot run in the sandbox here. It was given the same logs and prompt outside it, with written ground rules, and its scripts and commands were audited by hand. Its rows are labelled `external_unsandboxed`.
+* **Gemini has sandboxed and unsandboxed rows.**
+  * The 24 rows labelled `antigravity_cli` (9 Dec) ran inside the HUD sandbox through the Antigravity CLI on a local login, model id `gemini-4-hydrogen-high`. 23 finished and 1 is an error row.
+  * The 16 rows labelled `external_unsandboxed` (hard and expert, tries 1 and 2) are older. Gemini was given the same logs and prompt outside the sandbox, with written ground rules, and its scripts and commands were audited by hand.
+  * The CLI adds its own system prompt and tool list, about 10,000 input tokens on the first call, plus the local time, the OS and the workspace path. Asked to sum up its context in a probe run, the model listed no user name, email, rule files, memories or MCP servers.
+  * The CLI cuts long tool output itself and saves the full text to a file under its own folder; 8 of the 24 runs read such a file back.
 
 ### Run counts and run data
 
 * **Try counts are low**, and 2 to 4 nights per level:
   * 3 tries per night for haiku and sonnet
-  * 2 for gemini on hard and expert only
+  * 2 for gemini in the sandbox on all 12 nights (1 finished on expert-04), and 2 older tries outside the sandbox on hard and expert only
   * 2 for gemma and qwen on easy only
   * nemotron super 2 on easy and medium and 3 on hard and expert
   * nemotron lightning 1 on easy and medium and 3 on hard and expert
@@ -321,6 +331,7 @@ python bench.py report
   * minimax 2 (1 rate limit, 1 time limit)
   * inkling 4 (3 time limit, 1 HTTP 400)
   * glm 4 (all time limit)
+  * gemini 1 (the login's usage limit, on its second expert-04 try in the sandbox, the last of the 24 runs)
   * nemotron lightning, laguna, nemotron bolt and nemotron nano omni none
 * **The Claude runs were made on two days.**
   * 6 Dec: every try 1, plus tries 2 and 3 on the easy nights (both models) and on the medium nights (sonnet).
@@ -331,8 +342,8 @@ python bench.py report
 
 ### Sandbox and agent behaviour
 
-* **A CLI agent can read its own login token.** A CLI agent can read its own short lived login token inside the sandbox. The token has no refresh token, and the sandbox can only reach `api.anthropic.com`.
-* **Agents do look beyond the logs.** In one pilot run haiku ran `find / -xdev -name "CHANGELOG*"`; the sandbox returned nothing. Some runs kept working files in `/tmp`, which is an empty tmpfs inside each sandbox. No Claude run tried the network; the traces of the models run through `api_agent.py` were not read for this.
+* **A CLI agent can read its own login token.** A CLI agent can read its own short lived login token inside the sandbox. The token has no refresh token. The sandbox can only reach `api.anthropic.com` on the Claude path, or `daily-cloudcode-pa.googleapis.com` and `www.googleapis.com` on the Antigravity path. The Antigravity login sits in its own folder outside `/scratch`, so the trace's file tracking does not copy it.
+* **Agents do look beyond the logs.** In one pilot run haiku ran `find / -xdev -name "CHANGELOG*"`; the sandbox returned nothing. Some runs kept working files in `/tmp`, which is an empty tmpfs inside each sandbox. No Claude run tried the network. No sandboxed gemini run tried the network, called a web tool, or read a file outside `/logs` and the CLI's own saved tool output. The traces of the models run through `api_agent.py` were not read for this.
 * **One run looked for a tool named in the injected instructions.** In one of the 36 Claude runs of 8 Dec, haiku searched its tool list for an internal tool of the organisation behind the local login, which it had read about in the injected standing instructions. No such tool was loaded and it answered from the logs. Its answer mentioned the tool; the name is redacted in `results/runs.jsonl`.
 * **The environment overrides one private SDK method.** `env.py` overrides one private method of the SDK workspace so the agent's shell starts with a clean environment. It is pinned to hud 0.6.24.
 
@@ -349,8 +360,9 @@ python bench.py report
 | [`validate.py`](validate.py) | generates nights and runs every named check |
 | [`bench.py`](bench.py) | runs models through hud eval, records runs, writes the report |
 | [`api_agent.py`](api_agent.py) | runs a model behind an OpenAI compatible API (ollama or hosted) in the same sandbox, records runs |
+| [`agy_agent.py`](agy_agent.py) | runs gemini through the Antigravity CLI in the same sandbox, records runs |
 | [`Dockerfile.hud`](Dockerfile.hud) | image for the docker or hosted runtime |
-| [`tests/`](tests) | grader, solver on hand built nights, env end to end, sandbox leak probe, bench, api agent tool output cap |
+| [`tests/`](tests) | grader, solver on hand built nights, env end to end, sandbox leak probe, bench, api agent tool output cap, Antigravity CLI event stream |
 | [`research/`](research) | real public log samples and an early hand made sample night |
 | [`results/RESULTS.md`](results/RESULTS.md) | current model results; `results.json` is the same as data |
 | [`results/VALIDATION.md`](results/VALIDATION.md) | validator and solver report, cheap strategy table, known gaps |

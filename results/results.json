@@ -54,6 +54,33 @@
         "perfect": 1.0
       }
     },
+    "gemini-4-hydrogen (antigravity_cli)": {
+      "all": {
+        "mean": 1.0,
+        "n": 23,
+        "perfect": 1.0
+      },
+      "easy": {
+        "mean": 1.0,
+        "n": 4,
+        "perfect": 1.0
+      },
+      "expert": {
+        "mean": 1.0,
+        "n": 7,
+        "perfect": 1.0
+      },
+      "hard": {
+        "mean": 1.0,
+        "n": 8,
+        "perfect": 1.0
+      },
+      "medium": {
+        "mean": 1.0,
+        "n": 4,
+        "perfect": 1.0
+      }
+    },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "all": {
         "mean": 1.0,
@@ -437,6 +464,48 @@
         }
       }
     },
+    "gemini-4-hydrogen (antigravity_cli)": {
+      "easy": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "leak": {
+          "mean": 1.0,
+          "n": 2
+        }
+      },
+      "expert": {
+        "contract_cart": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "contract_payments": {
+          "mean": 1.0,
+          "n": 3
+        }
+      },
+      "hard": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "contract_cart": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "contract_payments": {
+          "mean": 1.0,
+          "n": 4
+        }
+      },
+      "medium": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 4
+        }
+      }
+    },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "expert": {
         "contract_cart": {
@@ -789,6 +858,13 @@
       "task_id": "expert-01",
       "trace_id": "6607f74468704578aae7955b1e3cba01",
       "try": 2
+    },
+    {
+      "error": "[agent loop] RuntimeError: agy ERROR: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 3h5m19s.",
+      "model": "gemini-4-hydrogen (antigravity_cli)",
+      "task_id": "expert-04",
+      "trace_id": "f579a37bf88a4b3193f1fac393e70e4e",
+      "try": 4
     }
   ],
   "fields": {
@@ -803,6 +879,12 @@
       "service": 0.9722222222222222,
       "start": 0.9444444444444444,
       "version": 0.9722222222222222
+    },
+    "gemini-4-hydrogen (antigravity_cli)": {
+      "failed_requests": 1.0,
+      "service": 1.0,
+      "start": 1.0,
+      "version": 1.0
     },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "failed_requests": 1.0,
@@ -876,6 +958,7 @@
   "models": [
     "claude-haiku-5-5",
     "claude-sonnet-5-5",
+    "gemini-4-hydrogen (antigravity_cli)",
     "gemini-4-hydrogen (external_unsandboxed)",
     "gemma4:e2b (ollama_local)",
     "minimaxai/minimax-m3.1-flash (openai_compatible)",
@@ -891,9 +974,9 @@
   "spread": {
     "easy-01": {
       "max": 1.0,
-      "mean": 0.5555555555555556,
+      "mean": 0.6,
       "min": 0,
-      "n": 18,
+      "n": 20,
       "no_signal": false,
       "traps": [
         "retries"
@@ -901,9 +984,9 @@
     },
     "easy-02": {
       "max": 1.0,
-      "mean": 0.6615384615384615,
+      "mean": 0.7066666666666667,
       "min": 0,
-      "n": 13,
+      "n": 15,
       "no_signal": false,
       "traps": [
         "retries"
@@ -911,9 +994,9 @@
     },
     "expert-01": {
       "max": 1.0,
-      "mean": 0.375,
+      "mean": 0.4444444444444444,
       "min": 0,
-      "n": 16,
+      "n": 18,
       "no_signal": false,
       "traps": [
         "canary",
@@ -935,9 +1018,9 @@
     },
     "expert-02": {
       "max": 1.0,
-      "mean": 0.5,
+      "mean": 0.5625,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -958,9 +1041,9 @@
     },
     "expert-03": {
       "max": 1.0,
-      "mean": 0.4428571428571429,
+      "mean": 0.5125,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -982,9 +1065,9 @@
     },
     "expert-04": {
       "max": 1.0,
-      "mean": 0.4928571428571429,
+      "mean": 0.5266666666666667,
       "min": 0,
-      "n": 14,
+      "n": 15,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1004,9 +1087,9 @@
     },
     "hard-01": {
       "max": 1.0,
-      "mean": 0.4833333333333333,
+      "mean": 0.5349999999999999,
       "min": 0,
-      "n": 18,
+      "n": 20,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1023,9 +1106,9 @@
     },
     "hard-02": {
       "max": 1.0,
-      "mean": 0.5285714285714286,
+      "mean": 0.5875,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1042,9 +1125,9 @@
     },
     "hard-03": {
       "max": 1.0,
-      "mean": 0.7285714285714285,
+      "mean": 0.7625,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1059,9 +1142,9 @@
     },
     "hard-04": {
       "max": 1.0,
-      "mean": 0.5142857142857143,
+      "mean": 0.575,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1078,9 +1161,9 @@
     },
     "medium-01": {
       "max": 1.0,
-      "mean": 0.7142857142857143,
+      "mean": 0.75,
       "min": 0,
-      "n": 14,
+      "n": 16,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1093,9 +1176,9 @@
     },
     "medium-02": {
       "max": 1.0,
-      "mean": 0.8888888888888888,
+      "mean": 0.9090909090909091,
       "min": 0,
-      "n": 9,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -1122,6 +1205,13 @@
         "n": 30,
         "right": 28,
         "right_share": 0.9333333333333333
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 19,
+        "right": 19,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -1194,6 +1284,13 @@
         "n": 36,
         "right": 34,
         "right_share": 0.9444444444444444
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -1281,6 +1378,13 @@
         "right": 34,
         "right_share": 0.9444444444444444
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1366,6 +1470,13 @@
         "n": 36,
         "right": 34,
         "right_share": 0.9444444444444444
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -1453,6 +1564,13 @@
         "right": 34,
         "right_share": 0.9444444444444444
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1539,6 +1657,13 @@
         "right": 22,
         "right_share": 0.9166666666666666
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 15,
+        "right": 15,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1604,6 +1729,13 @@
         "right": 12,
         "right_share": 1.0
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 7,
+        "right": 7,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1660,6 +1792,13 @@
         "lure_share": 0.0,
         "n": 12,
         "right": 12,
+        "right_share": 1.0
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 7,
+        "right": 7,
         "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
@@ -1719,6 +1858,13 @@
         "n": 15,
         "right": 14,
         "right_share": 0.9333333333333333
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 10,
+        "right": 10,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -1785,6 +1931,13 @@
         "right": 14,
         "right_share": 0.9333333333333333
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 10,
+        "right": 10,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1850,6 +2003,13 @@
         "right": 9,
         "right_share": 1.0
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 6,
+        "right": 6,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -1906,6 +2066,13 @@
         "lure_share": 0.0,
         "n": 9,
         "right": 9,
+        "right_share": 1.0
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 6,
+        "right": 6,
         "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
@@ -1965,6 +2132,13 @@
         "n": 36,
         "right": 34,
         "right_share": 0.9444444444444444
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2052,6 +2226,13 @@
         "right": 34,
         "right_share": 0.9444444444444444
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2137,6 +2318,13 @@
         "n": 36,
         "right": 35,
         "right_share": 0.9722222222222222
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 23,
+        "right": 23,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2224,6 +2412,13 @@
         "right": 29,
         "right_share": 0.9666666666666667
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 19,
+        "right": 19,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2295,6 +2490,13 @@
         "n": 30,
         "right": 29,
         "right_share": 0.9666666666666667
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 19,
+        "right": 19,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2368,6 +2570,13 @@
         "right": 29,
         "right_share": 0.9666666666666667
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 19,
+        "right": 19,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2440,6 +2649,13 @@
         "right": 23,
         "right_share": 0.9583333333333334
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 15,
+        "right": 15,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2504,6 +2720,13 @@
         "n": 24,
         "right": 22,
         "right_share": 0.9166666666666666
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 15,
+        "right": 15,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2570,6 +2793,13 @@
         "right": 23,
         "right_share": 0.9583333333333334
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 15,
+        "right": 15,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2634,6 +2864,13 @@
         "n": 21,
         "right": 20,
         "right_share": 0.9523809523809523
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 13,
+        "right": 13,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2700,6 +2937,13 @@
         "right": 20,
         "right_share": 0.9523809523809523
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 13,
+        "right": 13,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2765,6 +3009,13 @@
         "right": 10,
         "right_share": 0.8333333333333334
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 7,
+        "right": 7,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2822,6 +3073,13 @@
         "n": 30,
         "right": 29,
         "right_share": 0.9666666666666667
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 19,
+        "right": 19,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -2895,6 +3153,13 @@
         "right": 11,
         "right_share": 0.9166666666666666
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 7,
+        "right": 7,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -2953,6 +3218,13 @@
         "right": 10,
         "right_share": 0.8333333333333334
       },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 7,
+        "right": 7,
+        "right_share": 1.0
+      },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
         "lure_share": 0.0,
@@ -3010,6 +3282,13 @@
         "n": 24,
         "right": 22,
         "right_share": 0.9166666666666666
+      },
+      "gemini-4-hydrogen (antigravity_cli)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 15,
+        "right": 15,
+        "right_share": 1.0
       },
       "gemini-4-hydrogen (external_unsandboxed)": {
         "lure": 0,
@@ -3079,6 +3358,14 @@
       "mean_steps": 18.333333333333332,
       "runs": 36,
       "total_cost_usd": 14.160715900000001
+    },
+    "gemini-4-hydrogen (antigravity_cli)": {
+      "mean_completion_tokens": 35183.30434782609,
+      "mean_prompt_tokens": 2121225.782608696,
+      "mean_seconds": 244.95652173913044,
+      "mean_steps": 27.130434782608695,
+      "runs": 23,
+      "total_cost_usd": null
     },
     "gemini-4-hydrogen (external_unsandboxed)": {
       "mean_completion_tokens": null,
