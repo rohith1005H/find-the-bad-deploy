@@ -9,7 +9,9 @@ short lived access token there (no refresh token) and lets the sandbox reach onl
 The CLI runs headless inside the sandbox (`agy --print ... --output-format stream-json`), so every tool
 it calls runs there too; its event stream becomes the trace. Web and browser tools are denied by the
 settings env.py stages. Needs `agy` signed in on the host and python3-secretstorage for the system
-python (the CLI keeps its login in the desktop keyring).
+python (the CLI keeps its login in the desktop keyring). To run on another stored login instead (a second
+account, say, when the first is out of quota), set BAD_DEPLOY_AGY_LOGIN_FILE to that login's file, in the
+format the CLI writes when it has no keyring; the row's note then says so.
 
 --model is the CLI's model id, which carries the thinking level (default gemini-4-hydrogen-high); the
 row's model is the id without that suffix. Rows are labelled `antigravity_cli`. Limit: --timeout-seconds
@@ -143,6 +145,7 @@ def main() -> int:
     label, _, level = a.model.rpartition("-")  # gemini-4-hydrogen-high -> gemini-4-hydrogen, high
     if level not in ("low", "medium", "high", "xhigh"):
         label, level = a.model, "default"
+    login = "a second stored login" if os.environ.get("BAD_DEPLOY_AGY_LOGIN_FILE") else "its local login"
     by_slug = {t.slug: t for t in tasks.tasks}
     for _, tid, missing in bench.plan([label], a.task_ids.split(","), a.tries, bench.load_runs(res)):
         for n in missing:
@@ -164,7 +167,7 @@ def main() -> int:
                    "steps": info.get("steps"), "tokens": info.get("tokens"), "cost_usd": None,
                    "seconds": info.get("seconds") or round(time.time() - t0, 1),
                    "trace_id": trace.trace_id, "job_id": None, "agent": LABEL,
-                   "note": f"Antigravity CLI in the sandbox on its local login, model id {a.model} (thinking "
+                   "note": f"Antigravity CLI in the sandbox on {login}, model id {a.model} (thinking "
                            f"level {level}), web and browser tools denied, limit {a.timeout_seconds} s, stop: {stop}"}
             with open(res / "runs.jsonl", "a") as f:
                 f.write(json.dumps(row, sort_keys=True) + "\n")

@@ -76,6 +76,10 @@ def _stage_claude_login() -> None:
 # is its own mount, not /scratch: the SDK copies changed /scratch files into the trace, and the CLI's
 # home holds the token and a log that names the account.
 AGY_LOGIN = os.environ.get("BAD_DEPLOY_AGY_LOGIN") == "1"
+# Opt in: the path of another stored login to use instead of the keyring one, a file in the CLI's own
+# login file format (the one it reads when it finds no keyring). Handled the same way: renewed in a
+# throwaway copy, only the short lived access token goes into the sandbox, the stored file is not written.
+AGY_LOGIN_FILE = os.environ.get("BAD_DEPLOY_AGY_LOGIN_FILE")
 AGY_BIN = Path.home() / ".local/bin/agy"
 AGY_HOME = BASE / "agy"
 AGY_HOSTS = {"daily-cloudcode-pa.googleapis.com", "www.googleapis.com"}  # model calls; the sign in check
@@ -100,15 +104,16 @@ def _private(path: Path, text: str) -> None:
 def _stage_agy_login() -> None:
     """Write a fresh access token (about an hour, no refresh token) and the CLI settings into AGY_HOME.
 
-    The system python reads the CLI's own keyring entry (python3-secretstorage). The CLI only renews a
-    token that has expired, so the login is handed to the CLI once in a private throwaway home, marked
-    expired, in a bwrap that cannot reach the keyring; it renews the token there and the host login is
-    left as it was. Only the renewed access token goes into the sandbox.
+    The system python reads the CLI's own keyring entry (python3-secretstorage), or the login comes from
+    the file named by BAD_DEPLOY_AGY_LOGIN_FILE. The CLI only renews a token that has expired, so the
+    login is handed to the CLI once in a private throwaway home, marked expired, in a bwrap that cannot
+    reach the keyring; it renews the token there and the stored login is left as it was. Only the renewed
+    access token goes into the sandbox.
     """
     for p in AGY_HOME.iterdir():  # whatever the CLI left there on the previous task
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() and not p.is_symlink() else p.unlink()
-    login = json.loads(subprocess.run(["/usr/bin/python3", "-c", _AGY_KEYRING], capture_output=True,
-                                      text=True, check=True).stdout)
+    login = json.loads(Path(AGY_LOGIN_FILE).read_text() if AGY_LOGIN_FILE else subprocess.run(
+        ["/usr/bin/python3", "-c", _AGY_KEYRING], capture_output=True, text=True, check=True).stdout)
     old = login["token"]["access_token"]
     home, name = BASE / "agy-renew", ".gemini/antigravity-cli/antigravity-oauth-token"
     try:

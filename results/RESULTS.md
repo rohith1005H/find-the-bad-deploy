@@ -10,7 +10,7 @@ Cell: mean reward (runs, share of perfect 1.0 runs).
 |---|---|---|---|---|---|
 | claude-haiku-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.700 (12, 50%) | 0.500 (12, 0%) | 0.733 (36, 50%) |
 | claude-sonnet-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.933 (12, 83%) | 0.950 (12, 75%) | 0.961 (36, 86%) |
-| gemini-4-hydrogen (antigravity_cli) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) | 1.000 (7, 100%) | 1.000 (23, 100%) |
+| gemini-4-hydrogen (antigravity_cli) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (24, 100%) |
 | gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (16, 100%) |
 | gemma4:e2b (ollama_local) | 0.100 (4, 0%) | n/a (0, n/a) | n/a (0, n/a) | n/a (0, n/a) | 0.100 (4, 0%) |
 | minimaxai/minimax-m3.1-flash (openai_compatible) | 1.000 (1, 100%) | 1.000 (1, 100%) | 0.400 (1, 0%) | n/a (0, n/a) | 0.800 (3, 67%) |
@@ -50,7 +50,7 @@ Cell: mean reward (runs, share of perfect 1.0 runs).
 | gemini-4-hydrogen (antigravity_cli) | hard | contract_cart | 1.000 | 2 |
 | gemini-4-hydrogen (antigravity_cli) | hard | contract_payments | 1.000 | 4 |
 | gemini-4-hydrogen (antigravity_cli) | expert | contract_cart | 1.000 | 4 |
-| gemini-4-hydrogen (antigravity_cli) | expert | contract_payments | 1.000 | 3 |
+| gemini-4-hydrogen (antigravity_cli) | expert | contract_payments | 1.000 | 4 |
 | gemini-4-hydrogen (external_unsandboxed) | hard | breakage | 1.000 | 2 |
 | gemini-4-hydrogen (external_unsandboxed) | hard | contract_cart | 1.000 | 2 |
 | gemini-4-hydrogen (external_unsandboxed) | hard | contract_payments | 1.000 | 4 |
@@ -121,7 +121,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 |---|---|---|---|---|
 | canary_deploy_start / start | claude-haiku-5-5 | 30 | 0% | 60% |
 | canary_deploy_start / start | claude-sonnet-5-5 | 30 | 0% | 93% |
-| canary_deploy_start / start | gemini-4-hydrogen (antigravity_cli) | 19 | 0% | 100% |
+| canary_deploy_start / start | gemini-4-hydrogen (antigravity_cli) | 20 | 0% | 100% |
 | canary_deploy_start / start | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | canary_deploy_start / start | minimaxai/minimax-m3.1-flash (openai_compatible) | 2 | 0% | 100% |
 | canary_deploy_start / start | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 3 | 0% | 0% |
@@ -132,7 +132,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | canary_deploy_start / start | thinkingmachines/inkling-2-small (openai_compatible) | 1 | 0% | 100% |
 | count_keys_any_5xx / failed_requests | claude-haiku-5-5 | 36 | 0% | 67% |
 | count_keys_any_5xx / failed_requests | claude-sonnet-5-5 | 36 | 0% | 94% |
-| count_keys_any_5xx / failed_requests | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| count_keys_any_5xx / failed_requests | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | count_keys_any_5xx / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | count_keys_any_5xx / failed_requests | gemma4:e2b (ollama_local) | 4 | 0% | 0% |
 | count_keys_any_5xx / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -145,7 +145,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | count_keys_any_5xx / failed_requests | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | count_no_late / failed_requests | claude-haiku-5-5 | 36 | 6% | 67% |
 | count_no_late / failed_requests | claude-sonnet-5-5 | 36 | 0% | 94% |
-| count_no_late / failed_requests | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| count_no_late / failed_requests | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | count_no_late / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | count_no_late / failed_requests | gemma4:e2b (ollama_local) | 4 | 0% | 0% |
 | count_no_late / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -158,7 +158,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | count_no_late / failed_requests | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | count_rids / failed_requests | claude-haiku-5-5 | 36 | 0% | 67% |
 | count_rids / failed_requests | claude-sonnet-5-5 | 36 | 0% | 94% |
-| count_rids / failed_requests | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| count_rids / failed_requests | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | count_rids / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | count_rids / failed_requests | gemma4:e2b (ollama_local) | 4 | 0% | 0% |
 | count_rids / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -171,7 +171,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | count_rids / failed_requests | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | count_with_declined / failed_requests | claude-haiku-5-5 | 36 | 0% | 67% |
 | count_with_declined / failed_requests | claude-sonnet-5-5 | 36 | 0% | 94% |
-| count_with_declined / failed_requests | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| count_with_declined / failed_requests | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | count_with_declined / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | count_with_declined / failed_requests | gemma4:e2b (ollama_local) | 4 | 0% | 0% |
 | count_with_declined / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -184,7 +184,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | count_with_declined / failed_requests | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | count_with_outage / failed_requests | claude-haiku-5-5 | 24 | 0% | 50% |
 | count_with_outage / failed_requests | claude-sonnet-5-5 | 24 | 0% | 92% |
-| count_with_outage / failed_requests | gemini-4-hydrogen (antigravity_cli) | 15 | 0% | 100% |
+| count_with_outage / failed_requests | gemini-4-hydrogen (antigravity_cli) | 16 | 0% | 100% |
 | count_with_outage / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | count_with_outage / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 0% | 100% |
 | count_with_outage / failed_requests | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -194,7 +194,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | count_with_outage / failed_requests | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | decoy_host / service | claude-haiku-5-5 | 12 | 8% | 83% |
 | decoy_host / service | claude-sonnet-5-5 | 12 | 0% | 100% |
-| decoy_host / service | gemini-4-hydrogen (antigravity_cli) | 7 | 0% | 100% |
+| decoy_host / service | gemini-4-hydrogen (antigravity_cli) | 8 | 0% | 100% |
 | decoy_host / service | gemini-4-hydrogen (external_unsandboxed) | 8 | 0% | 100% |
 | decoy_host / service | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 1 | 0% | 0% |
 | decoy_host / service | nvidia/nemotron-3.5-bolt-e4b (openai_compatible) | 1 | 0% | 0% |
@@ -203,7 +203,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | decoy_host / service | poolside/laguna-xs-2.1 (openai_compatible) | 1 | 0% | 0% |
 | decoy_host / version | claude-haiku-5-5 | 12 | 8% | 83% |
 | decoy_host / version | claude-sonnet-5-5 | 12 | 0% | 100% |
-| decoy_host / version | gemini-4-hydrogen (antigravity_cli) | 7 | 0% | 100% |
+| decoy_host / version | gemini-4-hydrogen (antigravity_cli) | 8 | 0% | 100% |
 | decoy_host / version | gemini-4-hydrogen (external_unsandboxed) | 8 | 0% | 100% |
 | decoy_host / version | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 1 | 0% | 0% |
 | decoy_host / version | nvidia/nemotron-3.5-bolt-e4b (openai_compatible) | 1 | 0% | 0% |
@@ -250,7 +250,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | error_text / version | poolside/laguna-xs-2.1 (openai_compatible) | 1 | 0% | 0% |
 | gz_files / failed_requests | claude-haiku-5-5 | 36 | 0% | 67% |
 | gz_files / failed_requests | claude-sonnet-5-5 | 36 | 0% | 94% |
-| gz_files / failed_requests | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| gz_files / failed_requests | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | gz_files / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | gz_files / failed_requests | gemma4:e2b (ollama_local) | 4 | 50% | 0% |
 | gz_files / failed_requests | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -263,7 +263,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | gz_files / failed_requests | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | gz_files / start | claude-haiku-5-5 | 36 | 0% | 67% |
 | gz_files / start | claude-sonnet-5-5 | 36 | 0% | 94% |
-| gz_files / start | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| gz_files / start | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | gz_files / start | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | gz_files / start | gemma4:e2b (ollama_local) | 4 | 0% | 50% |
 | gz_files / start | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 100% |
@@ -276,7 +276,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | gz_files / start | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | loudest_service / service | claude-haiku-5-5 | 36 | 0% | 78% |
 | loudest_service / service | claude-sonnet-5-5 | 36 | 0% | 97% |
-| loudest_service / service | gemini-4-hydrogen (antigravity_cli) | 23 | 0% | 100% |
+| loudest_service / service | gemini-4-hydrogen (antigravity_cli) | 24 | 0% | 100% |
 | loudest_service / service | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | loudest_service / service | gemma4:e2b (ollama_local) | 4 | 0% | 0% |
 | loudest_service / service | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 0% | 67% |
@@ -289,7 +289,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | loudest_service / service | thinkingmachines/inkling-2-small (openai_compatible) | 2 | 0% | 100% |
 | nearest_deploy / service | claude-haiku-5-5 | 30 | 23% | 73% |
 | nearest_deploy / service | claude-sonnet-5-5 | 30 | 3% | 97% |
-| nearest_deploy / service | gemini-4-hydrogen (antigravity_cli) | 19 | 0% | 100% |
+| nearest_deploy / service | gemini-4-hydrogen (antigravity_cli) | 20 | 0% | 100% |
 | nearest_deploy / service | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | nearest_deploy / service | minimaxai/minimax-m3.1-flash (openai_compatible) | 2 | 50% | 50% |
 | nearest_deploy / service | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 3 | 33% | 0% |
@@ -300,7 +300,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | nearest_deploy / service | thinkingmachines/inkling-2-small (openai_compatible) | 1 | 0% | 100% |
 | nearest_deploy / version | claude-haiku-5-5 | 30 | 23% | 73% |
 | nearest_deploy / version | claude-sonnet-5-5 | 30 | 3% | 97% |
-| nearest_deploy / version | gemini-4-hydrogen (antigravity_cli) | 19 | 0% | 100% |
+| nearest_deploy / version | gemini-4-hydrogen (antigravity_cli) | 20 | 0% | 100% |
 | nearest_deploy / version | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | nearest_deploy / version | minimaxai/minimax-m3.1-flash (openai_compatible) | 2 | 50% | 50% |
 | nearest_deploy / version | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 3 | 0% | 0% |
@@ -311,7 +311,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | nearest_deploy / version | thinkingmachines/inkling-2-small (openai_compatible) | 1 | 0% | 100% |
 | noisiest_checkout / service | claude-haiku-5-5 | 30 | 17% | 73% |
 | noisiest_checkout / service | claude-sonnet-5-5 | 30 | 3% | 97% |
-| noisiest_checkout / service | gemini-4-hydrogen (antigravity_cli) | 19 | 0% | 100% |
+| noisiest_checkout / service | gemini-4-hydrogen (antigravity_cli) | 20 | 0% | 100% |
 | noisiest_checkout / service | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | noisiest_checkout / service | minimaxai/minimax-m3.1-flash (openai_compatible) | 2 | 50% | 50% |
 | noisiest_checkout / service | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 3 | 33% | 0% |
@@ -322,7 +322,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | noisiest_checkout / service | thinkingmachines/inkling-2-small (openai_compatible) | 1 | 0% | 100% |
 | outage / service | claude-haiku-5-5 | 24 | 0% | 67% |
 | outage / service | claude-sonnet-5-5 | 24 | 0% | 96% |
-| outage / service | gemini-4-hydrogen (antigravity_cli) | 15 | 0% | 100% |
+| outage / service | gemini-4-hydrogen (antigravity_cli) | 16 | 0% | 100% |
 | outage / service | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | outage / service | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 0% | 0% |
 | outage / service | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -332,7 +332,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | outage / service | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | outage / start | claude-haiku-5-5 | 24 | 0% | 50% |
 | outage / start | claude-sonnet-5-5 | 24 | 0% | 92% |
-| outage / start | gemini-4-hydrogen (antigravity_cli) | 15 | 0% | 100% |
+| outage / start | gemini-4-hydrogen (antigravity_cli) | 16 | 0% | 100% |
 | outage / start | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | outage / start | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 0% | 100% |
 | outage / start | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -342,7 +342,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | outage / start | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | outage / version | claude-haiku-5-5 | 24 | 0% | 67% |
 | outage / version | claude-sonnet-5-5 | 24 | 0% | 96% |
-| outage / version | gemini-4-hydrogen (antigravity_cli) | 15 | 0% | 100% |
+| outage / version | gemini-4-hydrogen (antigravity_cli) | 16 | 0% | 100% |
 | outage / version | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | outage / version | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 0% | 0% |
 | outage / version | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -352,7 +352,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | outage / version | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | reporter / service | claude-haiku-5-5 | 21 | 33% | 62% |
 | reporter / service | claude-sonnet-5-5 | 21 | 5% | 95% |
-| reporter / service | gemini-4-hydrogen (antigravity_cli) | 13 | 0% | 100% |
+| reporter / service | gemini-4-hydrogen (antigravity_cli) | 14 | 0% | 100% |
 | reporter / service | gemini-4-hydrogen (external_unsandboxed) | 14 | 0% | 100% |
 | reporter / service | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 100% | 0% |
 | reporter / service | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 50% | 0% |
@@ -362,7 +362,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | reporter / service | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | reporter / version | claude-haiku-5-5 | 21 | 33% | 62% |
 | reporter / version | claude-sonnet-5-5 | 21 | 5% | 95% |
-| reporter / version | gemini-4-hydrogen (antigravity_cli) | 13 | 0% | 100% |
+| reporter / version | gemini-4-hydrogen (antigravity_cli) | 14 | 0% | 100% |
 | reporter / version | gemini-4-hydrogen (external_unsandboxed) | 14 | 0% | 100% |
 | reporter / version | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 100% | 0% |
 | reporter / version | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -372,7 +372,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | reporter / version | poolside/laguna-xs-2.1 (openai_compatible) | 2 | 0% | 0% |
 | reporter_clock / start | claude-haiku-5-5 | 12 | 0% | 0% |
 | reporter_clock / start | claude-sonnet-5-5 | 12 | 8% | 83% |
-| reporter_clock / start | gemini-4-hydrogen (antigravity_cli) | 7 | 0% | 100% |
+| reporter_clock / start | gemini-4-hydrogen (antigravity_cli) | 8 | 0% | 100% |
 | reporter_clock / start | gemini-4-hydrogen (external_unsandboxed) | 8 | 0% | 100% |
 | reporter_clock / start | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 1 | 0% | 0% |
 | reporter_clock / start | nvidia/nemotron-3.5-bolt-e4b (openai_compatible) | 1 | 0% | 0% |
@@ -381,7 +381,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | reporter_clock / start | poolside/laguna-xs-2.1 (openai_compatible) | 1 | 0% | 0% |
 | service_latest_startup / version | claude-haiku-5-5 | 30 | 0% | 73% |
 | service_latest_startup / version | claude-sonnet-5-5 | 30 | 0% | 97% |
-| service_latest_startup / version | gemini-4-hydrogen (antigravity_cli) | 19 | 0% | 100% |
+| service_latest_startup / version | gemini-4-hydrogen (antigravity_cli) | 20 | 0% | 100% |
 | service_latest_startup / version | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | service_latest_startup / version | minimaxai/minimax-m3.1-flash (openai_compatible) | 2 | 0% | 50% |
 | service_latest_startup / version | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 3 | 0% | 0% |
@@ -392,7 +392,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | service_latest_startup / version | thinkingmachines/inkling-2-small (openai_compatible) | 1 | 0% | 100% |
 | shared_code_naive / failed_requests | claude-haiku-5-5 | 12 | 67% | 0% |
 | shared_code_naive / failed_requests | claude-sonnet-5-5 | 12 | 0% | 92% |
-| shared_code_naive / failed_requests | gemini-4-hydrogen (antigravity_cli) | 7 | 0% | 100% |
+| shared_code_naive / failed_requests | gemini-4-hydrogen (antigravity_cli) | 8 | 0% | 100% |
 | shared_code_naive / failed_requests | gemini-4-hydrogen (external_unsandboxed) | 8 | 0% | 100% |
 | shared_code_naive / failed_requests | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 1 | 0% | 0% |
 | shared_code_naive / failed_requests | nvidia/nemotron-3.5-bolt-e4b (openai_compatible) | 1 | 0% | 0% |
@@ -401,7 +401,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | shared_code_naive / failed_requests | poolside/laguna-xs-2.1 (openai_compatible) | 1 | 0% | 0% |
 | shared_code_naive / start | claude-haiku-5-5 | 12 | 58% | 0% |
 | shared_code_naive / start | claude-sonnet-5-5 | 12 | 0% | 83% |
-| shared_code_naive / start | gemini-4-hydrogen (antigravity_cli) | 7 | 0% | 100% |
+| shared_code_naive / start | gemini-4-hydrogen (antigravity_cli) | 8 | 0% | 100% |
 | shared_code_naive / start | gemini-4-hydrogen (external_unsandboxed) | 8 | 0% | 100% |
 | shared_code_naive / start | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 1 | 0% | 0% |
 | shared_code_naive / start | nvidia/nemotron-3.5-bolt-e4b (openai_compatible) | 1 | 0% | 0% |
@@ -410,7 +410,7 @@ Runs on nights where the trap (or always on catch/scenery) was present. *fell fo
 | shared_code_naive / start | poolside/laguna-xs-2.1 (openai_compatible) | 1 | 0% | 0% |
 | wrong_clock / start | claude-haiku-5-5 | 24 | 8% | 50% |
 | wrong_clock / start | claude-sonnet-5-5 | 24 | 4% | 92% |
-| wrong_clock / start | gemini-4-hydrogen (antigravity_cli) | 15 | 0% | 100% |
+| wrong_clock / start | gemini-4-hydrogen (antigravity_cli) | 16 | 0% | 100% |
 | wrong_clock / start | gemini-4-hydrogen (external_unsandboxed) | 16 | 0% | 100% |
 | wrong_clock / start | minimaxai/minimax-m3.1-flash (openai_compatible) | 1 | 0% | 100% |
 | wrong_clock / start | nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (openai_compatible) | 2 | 0% | 0% |
@@ -430,7 +430,7 @@ Across all models and tries. **no signal** = every run scored the same.
 | expert-01 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, rotation_lure, outage, wrong_clock, rollback_redeploy, shared_code, client_burst, reporter_clock, decoy_host | 18 | 0.444 | 0.00 | 1.00 |  |
 | expert-02 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, outage, wrong_clock, rollback_redeploy, shared_code, client_burst, reporter_clock, decoy_host | 16 | 0.562 | 0.00 | 1.00 |  |
 | expert-03 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, rotation_lure, outage, wrong_clock, rollback_redeploy, shared_code, client_burst, reporter_clock, decoy_host | 16 | 0.512 | 0.00 | 1.00 |  |
-| expert-04 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, outage, wrong_clock, shared_code, client_burst, reporter_clock, decoy_host | 15 | 0.527 | 0.00 | 1.00 |  |
+| expert-04 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, outage, wrong_clock, shared_code, client_burst, reporter_clock, decoy_host | 16 | 0.556 | 0.00 | 1.00 |  |
 | hard-01 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, outage, wrong_clock, rollback_redeploy | 20 | 0.535 | 0.00 | 1.00 |  |
 | hard-02 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, contract, rotation_lure, outage, wrong_clock | 16 | 0.588 | 0.00 | 1.00 |  |
 | hard-03 | canary, flag, decoy_deploy, sibling_restart, constant_noise, retries, outage, wrong_clock | 16 | 0.762 | 0.00 | 1.00 |  |
@@ -444,7 +444,7 @@ Across all models and tries. **no signal** = every run scored the same.
 |---|---|---|---|---|---|---|
 | claude-haiku-5-5 | 36 | 23.2 | 1528304 | 158 | 3.2530 | 189.9 |
 | claude-sonnet-5-5 | 36 | 18.3 | 928514 | 256 | 14.1607 | 143.4 |
-| gemini-4-hydrogen (antigravity_cli) | 23 | 27.1 | 2121226 | 35183 | n/a | 245.0 |
+| gemini-4-hydrogen (antigravity_cli) | 24 | 28.0 | 2306609 | 37669 | n/a | 257.6 |
 | gemini-4-hydrogen (external_unsandboxed) | 16 | 31.2 | n/a | n/a | n/a | 398.6 |
 | gemma4:e2b (ollama_local) | 4 | 3.5 | 6136 | 1848 | n/a | 38.0 |
 | minimaxai/minimax-m3.1-flash (openai_compatible) | 3 | 19.3 | 529367 | 12715 | n/a | 722.6 |

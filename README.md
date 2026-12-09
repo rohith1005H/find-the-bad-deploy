@@ -16,7 +16,7 @@ This page is the short version. The detail behind every section is in [`DETAILS.
 
 On the two top levels, hard and expert:
 
-* The strongest model tested (gemini 4 hydrogen, high thinking) scored 1.0 on all 15 of its finished runs in the sandbox, 2 tries per night. A 16th run hit the login's usage limit. It also scored 1.0 on all 16 earlier runs made outside the sandbox.
+* The strongest model tested (gemini 4 hydrogen, high thinking) scored 1.0 on all 16 of its runs in the sandbox, 2 tries per night. It also scored 1.0 on all 16 earlier runs made outside the sandbox.
 * Over 3 tries per night, sonnet scored 1.0 on 10 of 12 hard runs and 9 of 12 expert runs.
 * Over 3 tries per night, haiku scored 1.0 on 6 of 12 hard runs and 0 of 12 expert runs.
 
@@ -24,14 +24,14 @@ On the two top levels, hard and expert:
 From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). Error rows are excluded. Rows go from strongest to weakest by overall mean. How each model ran:
 
 * haiku, sonnet: `claude_cli` (the `claude` CLI in the sandbox), 3 tries per night on all 12 nights.
-* gemini, sandboxed: `antigravity_cli` (`agy_agent.py`, the Antigravity CLI in the sandbox), 2 tries per night on all 12 nights. One expert-04 try hit a usage limit and is an error row.
+* gemini, sandboxed: `antigravity_cli` (`agy_agent.py`, the Antigravity CLI in the sandbox), 2 tries per night on all 12 nights. One expert-04 try first hit a usage limit (an error row) and was rerun on a second login.
 * gemini, not sandboxed: `external_unsandboxed`, 2 older tries per night on hard and expert only, made outside the sandbox.
 * gemma, qwen: `ollama_local` (`api_agent.py`, local ollama), 2 tries per night on easy only.
 * nemotron super and nemotron lightning: `openai_compatible` (`api_agent.py`, hosted API), all 12 nights. Super: 2 tries per night on easy and medium, 3 on hard and expert (expert-01 has 2 finished). Lightning: 1 try per night on easy and medium, 3 on hard and expert.
 
 | model | easy | medium | hard | expert | all |
 |---|---|---|---|---|---|
-| gemini-4-hydrogen (antigravity_cli) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) | 1.000 (7, 100%) | 1.000 (23, 100%) |
+| gemini-4-hydrogen (antigravity_cli) | 1.000 (4, 100%) | 1.000 (4, 100%) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (24, 100%) |
 | gemini-4-hydrogen (external_unsandboxed) | n/a (0, n/a) | n/a (0, n/a) | 1.000 (8, 100%) | 1.000 (8, 100%) | 1.000 (16, 100%) |
 | claude-sonnet-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.933 (12, 83%) | 0.950 (12, 75%) | 0.961 (36, 86%) |
 | claude-haiku-5-5 | 1.000 (6, 100%) | 1.000 (6, 100%) | 0.700 (12, 50%) | 0.500 (12, 0%) | 0.733 (36, 50%) |
@@ -51,11 +51,11 @@ From `results/RESULTS.md`. Cell: mean reward (runs, share of perfect 1.0 runs). 
 | nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible) | 4% | 0% | 21% | 0% |
 | qwen3.5:4b (ollama_local) | 0% | 0% | 0% | 0% |
 
-Consistency, from `results/runs.jsonl`: nights on which every try scored 1.0. A level is filled only where the model had at least 2 tries per night. Sandboxed gemini has one finished try on expert-04, so that night is not counted.
+Consistency, from `results/runs.jsonl`: nights on which every try scored 1.0. A level is filled only where the model had at least 2 tries per night.
 
 | model | easy | medium | hard | expert |
 |---|---|---|---|---|
-| gemini-4-hydrogen, sandboxed (2 tries) | 2 of 2 | 2 of 2 | 4 of 4 | 3 of 3 |
+| gemini-4-hydrogen, sandboxed (2 tries) | 2 of 2 | 2 of 2 | 4 of 4 | 4 of 4 |
 | gemini-4-hydrogen, not sandboxed (2 tries) | n/a | n/a | 4 of 4 | 4 of 4 |
 | claude-sonnet-5-5 (3 tries) | 2 of 2 | 2 of 2 | 2 of 4 | 1 of 4 |
 | claude-haiku-5-5 (3 tries) | 2 of 2 | 2 of 2 | 1 of 4 | 0 of 4 |
@@ -82,7 +82,7 @@ Each level separates some pair of models:
 
 * Easy and medium separate the small models from the rest.
 * Hard separates nemotron super (0.350, 0 of 12 perfect) from haiku (0.700, 6 of 12) from sonnet (0.933, 10 of 12).
-* Expert separates haiku (0.500, 0 of 12) from sonnet (0.950, 9 of 12, but every try right on only 1 of 4 nights) from gemini (1.0 on all 7 finished sandboxed runs and on all 8 runs outside the sandbox).
+* Expert separates haiku (0.500, 0 of 12) from sonnet (0.950, 9 of 12, but every try right on only 1 of 4 nights) from gemini (1.0 on all 8 sandboxed runs and on all 8 runs outside the sandbox).
 
 For strong models the remaining headroom is consistency across repeated tries, not single run score. How each model failed is in [`DETAILS.md`](DETAILS.md#notes-on-the-results).
 
