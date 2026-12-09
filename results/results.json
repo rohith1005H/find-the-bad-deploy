@@ -80,6 +80,114 @@
         "n": 0,
         "perfect": null
       }
+    },
+    "gemma4:e2b (ollama_local)": {
+      "all": {
+        "mean": 0.1,
+        "n": 4,
+        "perfect": 0.0
+      },
+      "easy": {
+        "mean": 0.1,
+        "n": 4,
+        "perfect": 0.0
+      },
+      "expert": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "hard": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "medium": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      }
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+      "all": {
+        "mean": 0.05357142857142857,
+        "n": 28,
+        "perfect": 0.0
+      },
+      "easy": {
+        "mean": 0.1,
+        "n": 2,
+        "perfect": 0.0
+      },
+      "expert": {
+        "mean": 0.016666666666666666,
+        "n": 12,
+        "perfect": 0.0
+      },
+      "hard": {
+        "mean": 0.09166666666666667,
+        "n": 12,
+        "perfect": 0.0
+      },
+      "medium": {
+        "mean": 0.0,
+        "n": 2,
+        "perfect": 0.0
+      }
+    },
+    "qwen3.5:4b (ollama_local)": {
+      "all": {
+        "mean": 0.0,
+        "n": 4,
+        "perfect": 0.0
+      },
+      "easy": {
+        "mean": 0.0,
+        "n": 4,
+        "perfect": 0.0
+      },
+      "expert": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "hard": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "medium": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      }
+    },
+    "thinkingmachines/inkling-2-small (openai_compatible)": {
+      "all": {
+        "mean": 1.0,
+        "n": 2,
+        "perfect": 1.0
+      },
+      "easy": {
+        "mean": 1.0,
+        "n": 1,
+        "perfect": 1.0
+      },
+      "expert": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "hard": {
+        "mean": null,
+        "n": 0,
+        "perfect": null
+      },
+      "medium": {
+        "mean": 1.0,
+        "n": 1,
+        "perfect": 1.0
+      }
     }
   },
   "by_mode": {
@@ -192,9 +300,118 @@
           "n": 4
         }
       }
+    },
+    "gemma4:e2b (ollama_local)": {
+      "easy": {
+        "breakage": {
+          "mean": 0.2,
+          "n": 2
+        },
+        "leak": {
+          "mean": 0.0,
+          "n": 2
+        }
+      }
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+      "easy": {
+        "breakage": {
+          "mean": 0.2,
+          "n": 1
+        },
+        "leak": {
+          "mean": 0.0,
+          "n": 1
+        }
+      },
+      "expert": {
+        "contract_cart": {
+          "mean": 0.03333333333333333,
+          "n": 6
+        },
+        "contract_payments": {
+          "mean": 0.0,
+          "n": 6
+        }
+      },
+      "hard": {
+        "breakage": {
+          "mean": 0.0,
+          "n": 3
+        },
+        "contract_cart": {
+          "mean": 0.06666666666666667,
+          "n": 3
+        },
+        "contract_payments": {
+          "mean": 0.15,
+          "n": 6
+        }
+      },
+      "medium": {
+        "breakage": {
+          "mean": 0.0,
+          "n": 2
+        }
+      }
+    },
+    "qwen3.5:4b (ollama_local)": {
+      "easy": {
+        "breakage": {
+          "mean": 0.0,
+          "n": 2
+        },
+        "leak": {
+          "mean": 0.0,
+          "n": 2
+        }
+      }
+    },
+    "thinkingmachines/inkling-2-small (openai_compatible)": {
+      "easy": {
+        "leak": {
+          "mean": 1.0,
+          "n": 1
+        }
+      },
+      "medium": {
+        "breakage": {
+          "mean": 1.0,
+          "n": 1
+        }
+      }
     }
   },
-  "errors": [],
+  "errors": [
+    {
+      "error": "time limit 1200 s reached; endpoint needed about 60 s per step",
+      "model": "thinkingmachines/inkling-2-small (openai_compatible)",
+      "task_id": "hard-01",
+      "trace_id": "713c658475ce48ab8c5470156c559bda",
+      "try": 1
+    },
+    {
+      "error": "time limit 1200 s reached; endpoint needed about 60 s per step",
+      "model": "thinkingmachines/inkling-2-small (openai_compatible)",
+      "task_id": "hard-02",
+      "trace_id": "f8d0fe32436740f391ef5d7c686dd6d1",
+      "try": 1
+    },
+    {
+      "error": "Error code: 400 - Invalid request",
+      "model": "thinkingmachines/inkling-2-small (openai_compatible)",
+      "task_id": "hard-01",
+      "trace_id": "6f024fabf33d45b79fcef667590725aa",
+      "try": 1
+    },
+    {
+      "error": "time limit 3600 s reached; endpoint needed about 88 s per step",
+      "model": "thinkingmachines/inkling-2-small (openai_compatible)",
+      "task_id": "expert-01",
+      "trace_id": "4f7564320cd043f8a25741f036668766",
+      "try": 1
+    }
+  ],
   "fields": {
     "claude-haiku-5-5": {
       "failed_requests": 0.6666666666666666,
@@ -213,6 +430,30 @@
       "service": 1.0,
       "start": 1.0,
       "version": 1.0
+    },
+    "gemma4:e2b (ollama_local)": {
+      "failed_requests": 0.0,
+      "service": 0.0,
+      "start": 0.5,
+      "version": 0.0
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+      "failed_requests": 0.0,
+      "service": 0.03571428571428571,
+      "start": 0.21428571428571427,
+      "version": 0.0
+    },
+    "qwen3.5:4b (ollama_local)": {
+      "failed_requests": 0.0,
+      "service": 0.0,
+      "start": 0.0,
+      "version": 0.0
+    },
+    "thinkingmachines/inkling-2-small (openai_compatible)": {
+      "failed_requests": 1.0,
+      "service": 1.0,
+      "start": 1.0,
+      "version": 1.0
     }
   },
   "keys": 12,
@@ -220,34 +461,38 @@
   "models": [
     "claude-haiku-5-5",
     "claude-sonnet-5-5",
-    "gemini-4-hydrogen (external_unsandboxed)"
+    "gemini-4-hydrogen (external_unsandboxed)",
+    "gemma4:e2b (ollama_local)",
+    "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)",
+    "qwen3.5:4b (ollama_local)",
+    "thinkingmachines/inkling-2-small (openai_compatible)"
   ],
   "spread": {
     "easy-01": {
       "max": 1.0,
-      "mean": 1.0,
-      "min": 1.0,
-      "n": 6,
-      "no_signal": true,
+      "mean": 0.5833333333333334,
+      "min": 0,
+      "n": 12,
+      "no_signal": false,
       "traps": [
         "retries"
       ]
     },
     "easy-02": {
       "max": 1.0,
-      "mean": 1.0,
-      "min": 1.0,
-      "n": 6,
-      "no_signal": true,
+      "mean": 0.6,
+      "min": 0,
+      "n": 11,
+      "no_signal": false,
       "traps": [
         "retries"
       ]
     },
     "expert-01": {
       "max": 1.0,
-      "mean": 0.75,
+      "mean": 0.5454545454545454,
       "min": 0,
-      "n": 8,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -269,9 +514,9 @@
     },
     "expert-02": {
       "max": 1.0,
-      "mean": 0.85,
-      "min": 0.6,
-      "n": 8,
+      "mean": 0.6181818181818182,
+      "min": 0,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -292,9 +537,9 @@
     },
     "expert-03": {
       "max": 1.0,
-      "mean": 0.75,
+      "mean": 0.5636363636363636,
       "min": 0,
-      "n": 8,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -316,9 +561,9 @@
     },
     "expert-04": {
       "max": 1.0,
-      "mean": 0.825,
-      "min": 0.6,
-      "n": 8,
+      "mean": 0.6,
+      "min": 0,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -338,9 +583,9 @@
     },
     "hard-01": {
       "max": 1.0,
-      "mean": 0.825,
-      "min": 0.4,
-      "n": 8,
+      "mean": 0.6636363636363636,
+      "min": 0,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -357,9 +602,9 @@
     },
     "hard-02": {
       "max": 1.0,
-      "mean": 0.85,
-      "min": 0.4,
-      "n": 8,
+      "mean": 0.6363636363636364,
+      "min": 0,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -376,10 +621,10 @@
     },
     "hard-03": {
       "max": 1.0,
-      "mean": 1.0,
-      "min": 1.0,
-      "n": 8,
-      "no_signal": true,
+      "mean": 0.7272727272727273,
+      "min": 0,
+      "n": 11,
+      "no_signal": false,
       "traps": [
         "canary",
         "flag",
@@ -393,9 +638,9 @@
     },
     "hard-04": {
       "max": 1.0,
-      "mean": 0.775,
-      "min": 0.4,
-      "n": 8,
+      "mean": 0.5818181818181819,
+      "min": 0,
+      "n": 11,
       "no_signal": false,
       "traps": [
         "canary",
@@ -412,10 +657,10 @@
     },
     "medium-01": {
       "max": 1.0,
-      "mean": 1.0,
-      "min": 1.0,
-      "n": 6,
-      "no_signal": true,
+      "mean": 0.875,
+      "min": 0,
+      "n": 8,
+      "no_signal": false,
       "traps": [
         "canary",
         "flag",
@@ -427,10 +672,10 @@
     },
     "medium-02": {
       "max": 1.0,
-      "mean": 1.0,
-      "min": 1.0,
-      "n": 6,
-      "no_signal": true,
+      "mean": 0.8571428571428571,
+      "min": 0,
+      "n": 7,
+      "no_signal": false,
       "traps": [
         "canary",
         "flag",
@@ -463,6 +708,20 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 26,
+        "right": 5,
+        "right_share": 0.19230769230769232
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 1,
+        "right": 1,
+        "right_share": 1.0
       }
     },
     "count_keys_any_5xx / failed_requests": {
@@ -485,6 +744,34 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.07142857142857142,
+        "n": 28,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
         "right_share": 1.0
       }
     },
@@ -509,6 +796,34 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 1,
+        "lure_share": 0.03571428571428571,
+        "n": 28,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
+        "right_share": 1.0
       }
     },
     "count_rids / failed_requests": {
@@ -531,6 +846,34 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.07142857142857142,
+        "n": 28,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
         "right_share": 1.0
       }
     },
@@ -555,6 +898,34 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 1,
+        "lure_share": 0.03571428571428571,
+        "n": 28,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
+        "right_share": 1.0
       }
     },
     "count_with_outage / failed_requests": {
@@ -578,6 +949,13 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.08333333333333333,
+        "n": 24,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "decoy_host / service": {
@@ -601,6 +979,13 @@
         "n": 8,
         "right": 8,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 5,
+        "lure_share": 0.4166666666666667,
+        "n": 12,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "decoy_host / version": {
@@ -624,6 +1009,13 @@
         "n": 8,
         "right": 8,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 1,
+        "lure_share": 0.08333333333333333,
+        "n": 12,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "ending / service": {
@@ -647,6 +1039,13 @@
         "n": 10,
         "right": 10,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 5,
+        "lure_share": 0.3333333333333333,
+        "n": 15,
+        "right": 1,
+        "right_share": 0.06666666666666667
       }
     },
     "ending / version": {
@@ -670,6 +1069,13 @@
         "n": 10,
         "right": 10,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.13333333333333333,
+        "n": 15,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "error_text / service": {
@@ -693,6 +1099,13 @@
         "n": 6,
         "right": 6,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 9,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "error_text / version": {
@@ -716,6 +1129,13 @@
         "n": 6,
         "right": 6,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 9,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "gz_files / failed_requests": {
@@ -738,6 +1158,34 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 2,
+        "lure_share": 0.5,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 1,
+        "lure_share": 0.03571428571428571,
+        "n": 28,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
         "right_share": 1.0
       }
     },
@@ -762,6 +1210,34 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 2,
+        "right_share": 0.5
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 28,
+        "right": 6,
+        "right_share": 0.21428571428571427
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
+        "right_share": 1.0
       }
     },
     "loudest_service / service": {
@@ -784,6 +1260,34 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "gemma4:e2b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 28,
+        "right": 1,
+        "right_share": 0.03571428571428571
+      },
+      "qwen3.5:4b (ollama_local)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 4,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 2,
+        "right": 2,
         "right_share": 1.0
       }
     },
@@ -808,6 +1312,20 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 9,
+        "lure_share": 0.34615384615384615,
+        "n": 26,
+        "right": 1,
+        "right_share": 0.038461538461538464
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 1,
+        "right": 1,
+        "right_share": 1.0
       }
     },
     "nearest_deploy / version": {
@@ -830,6 +1348,20 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.07692307692307693,
+        "n": 26,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 1,
+        "right": 1,
         "right_share": 1.0
       }
     },
@@ -854,6 +1386,20 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 5,
+        "lure_share": 0.19230769230769232,
+        "n": 26,
+        "right": 1,
+        "right_share": 0.038461538461538464
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 1,
+        "right": 1,
+        "right_share": 1.0
       }
     },
     "outage / service": {
@@ -877,6 +1423,13 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 24,
+        "right": 1,
+        "right_share": 0.041666666666666664
       }
     },
     "outage / start": {
@@ -900,6 +1453,13 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 24,
+        "right": 5,
+        "right_share": 0.20833333333333334
       }
     },
     "outage / version": {
@@ -923,6 +1483,13 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 24,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "reporter / service": {
@@ -946,6 +1513,13 @@
         "n": 14,
         "right": 14,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 8,
+        "lure_share": 0.38095238095238093,
+        "n": 21,
+        "right": 1,
+        "right_share": 0.047619047619047616
       }
     },
     "reporter / version": {
@@ -969,6 +1543,13 @@
         "n": 14,
         "right": 14,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 2,
+        "lure_share": 0.09523809523809523,
+        "n": 21,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "reporter_clock / start": {
@@ -992,6 +1573,13 @@
         "n": 8,
         "right": 8,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 12,
+        "right": 1,
+        "right_share": 0.08333333333333333
       }
     },
     "service_latest_startup / version": {
@@ -1014,6 +1602,20 @@
         "lure_share": 0.0,
         "n": 16,
         "right": 16,
+        "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 26,
+        "right": 0,
+        "right_share": 0.0
+      },
+      "thinkingmachines/inkling-2-small (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 1,
+        "right": 1,
         "right_share": 1.0
       }
     },
@@ -1038,6 +1640,13 @@
         "n": 8,
         "right": 8,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 1,
+        "lure_share": 0.08333333333333333,
+        "n": 12,
+        "right": 0,
+        "right_share": 0.0
       }
     },
     "shared_code_naive / start": {
@@ -1061,6 +1670,13 @@
         "n": 8,
         "right": 8,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 0,
+        "lure_share": 0.0,
+        "n": 12,
+        "right": 1,
+        "right_share": 0.08333333333333333
       }
     },
     "wrong_clock / start": {
@@ -1084,6 +1700,13 @@
         "n": 16,
         "right": 16,
         "right_share": 1.0
+      },
+      "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+        "lure": 3,
+        "lure_share": 0.125,
+        "n": 24,
+        "right": 5,
+        "right_share": 0.20833333333333334
       }
     }
   },
@@ -1111,6 +1734,38 @@
       "mean_seconds": 398.625,
       "mean_steps": 31.1875,
       "runs": 16,
+      "total_cost_usd": null
+    },
+    "gemma4:e2b (ollama_local)": {
+      "mean_completion_tokens": 1848.0,
+      "mean_prompt_tokens": 6136.25,
+      "mean_seconds": 38.0,
+      "mean_steps": 3.5,
+      "runs": 4,
+      "total_cost_usd": null
+    },
+    "nvidia/nemotron-3.5-lightning-30b-a3b (openai_compatible)": {
+      "mean_completion_tokens": 5799.571428571428,
+      "mean_prompt_tokens": 819234.6428571428,
+      "mean_seconds": 110.72142857142856,
+      "mean_steps": 26.464285714285715,
+      "runs": 28,
+      "total_cost_usd": null
+    },
+    "qwen3.5:4b (ollama_local)": {
+      "mean_completion_tokens": 2973.25,
+      "mean_prompt_tokens": 215983.5,
+      "mean_seconds": 243.25,
+      "mean_steps": 22.0,
+      "runs": 4,
+      "total_cost_usd": null
+    },
+    "thinkingmachines/inkling-2-small (openai_compatible)": {
+      "mean_completion_tokens": 7461.0,
+      "mean_prompt_tokens": 565658.5,
+      "mean_seconds": 1169.55,
+      "mean_steps": 22.0,
+      "runs": 2,
       "total_cost_usd": null
     }
   }
